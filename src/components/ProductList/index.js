@@ -41,7 +41,7 @@ function ProductList({ data }) {
       {
         breakpoint: 450,
         settings: {
-          slidesToShow: 1.3,
+          slidesToShow: 1,
         },
       },
     ],
