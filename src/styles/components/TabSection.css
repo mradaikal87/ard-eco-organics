@@ -1,0 +1,322 @@
+.my-tab-section {
+  padding: 140px 0;
+}
+
+.my-tab-section .heading-section {
+  margin-bottom: 60px;
+}
+
+.my-tab-section .tabs-wrapper {
+  margin-left: 63.5px;
+}
+
+.my-tab-section .pretitle {
+  color: #007cff !important;
+  text-shadow: -3px 1px 0px rgb(255 245 245 / 60%);
+}
+
+.my-tab-section .tab-button {
+  font-family: var(--theme-font-family);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 15.64px;
+  text-transform: none;
+  color: var(--theme-primary-color);
+}
+
+.my-tab-section .tab-button.MuiTab-root {
+  color: var(--maraine);
+}
+
+.my-tab-section .active-tab {
+  font-weight: 700;
+  color: var(--theme-primary-color);
+  background-color: #007cff;
+}
+
+.my-tab-section .tab-data-wrapper {
+  background: var(--white);
+  border: 1px solid hsl(230, 20%, 59%);
+  border-radius: 12px;
+  padding: 48px 20px 24px 20px;
+}
+
+.my-tab-section .tab-data-wrapper .MuiGrid-container {
+  margin: auto;
+  padding-right: 45px;
+}
+
+.my-tab-section .tab-data-wrapper .css-1knezh7-MuiGrid-root>.MuiGrid-item:first-child,
+.my-tab-section .tab-data-wrapper .css-f6qqya>.MuiGrid-item:first-child {
+  padding-left: 32px;
+  padding-top: 12px;
+}
+
+
+.my-tab-section .tab-data-wrapper h2 {
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+
+.my-tab-section .tab-data-wrapper .description p {
+  font-style: normal;
+  font-size: 1rem;
+  line-height: 20.85px;
+  margin-bottom: 24px;
+}
+
+.my-tab-section .tab-data-wrapper .content-title,
+.my-tab-section .tab-data-wrapper .content-description,
+.my-tab-section-mobile .accordion-main-wrapper .content-title,
+.my-tab-section-mobile .accordion-main-wrapper .content-description {
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.my-tab-section-mobile .accordion-main-wrapper.Mui-expanded {
+  border-radius: 12px;
+}
+
+.my-tab-section .tab-data-wrapper .content-description {
+  margin-bottom: 24px;
+}
+
+.my-tab-section .tab-data-wrapper ul {
+  margin-bottom: 20px;
+  list-style: disc;
+}
+
+.my-tab-section .tab-data-wrapper .description ul li p {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 18.24px;
+  margin: 0;
+  color: var(--theme-primary-color);
+}
+
+.my-tab-section .tab-data-wrapper .video-wrapper {
+  padding-bottom: 20px;
+}
+
+.my-tab-section .tab-data-wrapper .video-wrapper iframe {
+  width: 100%;
+  height: 320px;
+}
+
+.my-tab-section .tab-data-wrapper .video-background {
+  height: 320px;
+  width: 80%;
+  background: #000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 18px;
+  /* cursor: pointer; */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  margin-bottom: 24px;
+}
+
+.my-tab-section .tab-data-wrapper .did-you-know-wrapper {
+  background: var(--white);
+  box-shadow: 0px 12px 20px rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  padding: 12px;
+  margin-top: 24px;
+}
+
+.my-tab-section .tab-data-wrapper .did-you-know-wrapper .did-you-know-title {
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 26px;
+  margin-bottom: 6px
+}
+
+.my-tab-section .tab-data-wrapper .did-you-know-wrapper .did-you-know-description p {
+  font-size: 0.75rem;
+  line-height: 22px;
+  color: var(--theme-primary-color);
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.my-tab-section .tab-data-wrapper .did-you-know-wrapper .did-you-know-description p:last-child {
+  margin: 0;
+}
+
+
+
+.my-tab-section-mobil .heading-section {
+  margin-bottom: 30px;
+}
+
+/* new tab */
+
+.tabs {
+  box-shadow: none;
+  font-style: normal;
+  font-weight: 400;
+  font-size: .875rem;
+  line-height: 16px;
+  text-transform: none;
+  color: var(--white);
+  ;
+  padding: 12px 15px;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  letter-spacing: 0.02857em;
+  font-family: var(--theme-font-family);
+  min-height: 48px;
+}
+
+.bottom-line {
+  border: 3px solid transparent
+}
+
+.active-tab {
+  border-color: var(--theme-primary-color);
+}
+
+.tabs:hover {
+  background: none;
+}
+
+.active-tab.tabs:hover {
+  background: #007cff;
+}
+
+.active-content.content {
+  display: block;
+}
+
+.my-tab-section-mobile .heading-section {
+  margin-bottom: 30px;
+}
+
+.my-tab-section-mobile .heading-section {
+  margin-bottom: 30px;
+  color: #fff;
+}
+
+.my-tab-section-mobile {
+  margin: 140px 0;
+}
+
+@media only screen and (min-width: 1350px) {
+
+  .my-tab-section .MuiContainer-maxWidthXl {
+    padding: 0px 75px;
+  }
+
+}
+
+@media only screen and (min-width: 1023px) and (max-width: 1199px) {
+
+  .my-tab-section .tab-data-wrapper .video-background {
+    height: 194px;
+  }
+}
+
+@media only screen and (max-width: 1280px) {
+  .my-tab-section .tabs-wrapper {
+    margin-left: 10px;
+  }
+
+  .my-tab-section {
+    padding: 190px 0;
+  }
+}
+
+@media only screen and (max-width: 1023px) {
+
+
+  .my-tab-section {
+    display: none;
+  }
+
+  .my-tab-section-mobile .accordion-main-wrapper {
+    margin-bottom: 5px;
+  }
+
+  .my-tab-section-mobile .accordion-details {
+    background: var(--white);
+    border: 1px solid hsl(230, 20%, 59%);
+    border-radius: 12px;
+    padding: 48px 20px 20px 20px;
+  }
+
+  .my-tab-section-mobile .accordion-details .embed-responsive {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .my-tab-section-mobile .accordion-details h2 {
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  .my-tab-section-mobile .accordion-details .tab-read-more {
+    margin-bottom: 40px;
+    margin-top: 20px;
+  }
+
+  .my-tab-section-mobile .accordion-details p span {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 21px !important;
+  }
+
+  .my-tab-section-mobile .accordion-details p {
+    margin-bottom: 24px;
+  }
+
+  .my-tab-section-mobile .accordion-details ul li {
+    list-style: disc;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 0.875rem;
+    line-height: 18px !important;
+    margin-left: 20px;
+  }
+
+  .my-tab-section-mobile .accordion-details .video-wrapper {
+    margin-bottom: 20px;
+  }
+
+  .my-tab-section-mobile .accordion-details .video-wrapper iframe {
+    width: 100%;
+    height: 320px;
+  }
+
+  .my-tab-section-mobile .accordion-details .did-you-know-wrapper {
+    background: var(--white);
+    box-shadow: 0px 12px 20px rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 40px;
+  }
+
+  .my-tab-section-mobile .accordion-summary {
+    color: var(--maraine);
+  }
+
+  .my-tab-section-mobile .accordion-summary.Mui-expanded {
+    color: var(--maraine);
+    background-color: #007cff;
+    border-bottom: 2px solid var(--maraine);
+  }
+}
+
+@media only screen and (max-width:800px) {
+  .my-tab-section-mobile {
+    margin-bottom: 70px;
+  }
+
+
+}

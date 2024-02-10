@@ -1,0 +1,458 @@
+.my-hero-banner .hero-wrapper {
+    padding: 73px 0 280px 0;
+    background-color: var(--theme-primary-color);
+    /* height: 899px; */
+    border-radius: 20px;
+    margin-bottom: 160px;
+}
+
+.my-hero-banner .hero-wrapper h1 {
+    font-family: var(--theme-font-family);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 2.25rem;
+    line-height: 50.51px;
+    text-align: center;
+    color: var(--white) !important;
+    margin-bottom: 24px;
+    padding: 0 187px;
+}
+
+.my-hero-banner .hero-wrapper h1 span {
+    color: #007cff !important;
+    font-weight: 700;
+}
+
+.my-hero-banner .hero-wrapper .form-wrapper {
+    padding: 0 408px;
+    text-align: center;
+}
+
+.my-hero-banner #recapDiv {
+    display: none;
+    margin-bottom: 60px;
+}
+
+.my-hero-banner .hero-wrapper .form-wrapper .form-field-wrapper {
+    /* display: flex !important;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%; */
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.my-hero-banner .hero-wrapper .form-wrapper .form-field-wrapper input {
+    font-family: Arial, Helvetica, sans-serif !important;
+
+}
+
+.my-hero-banner .hero-wrapper .form-wrapper input[type="email"] {
+    position: relative;
+    width: 92%;
+    padding: 20px;
+    border-radius: 8px;
+
+}
+
+.my-hero-banner .hero-wrapper .form-wrapper input[type="email"]::placeholder {
+    color: #757ca3;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 1.125rem;
+    line-height: 22px;
+}
+
+.my-hero-banner .hero-wrapper .form-wrapper button {
+    background-color: rgb(250, 183, 0);
+    color: var(--theme-primary-color);
+    padding: 12px 24px;
+    font-family: var(--theme-font-family);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 1.25rem;
+    line-height: 22px;
+    border-radius: 4px;
+    position: absolute;
+    text-align: center;
+    margin-top: -114px;
+    bottom: 5px;
+    right: 0;
+    border-color: transparent !important;
+    cursor: pointer;
+}
+
+.my-hero-banner .description {
+    color: var(--White, #FFF);
+    font-family: "Hanken Grotesk";
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 30px;
+    padding: 0 70px;
+    text-align: left !important;
+}
+
+.my-hero-banner .title {
+    color: var(--White, #FFF);
+    font-size: 60px !important;
+    font-weight: 700 !important;
+    line-height: normal !important;
+}
+
+.my-hero-banner .title span {
+    color: var(--Gold-100, #FAB700);
+}
+
+.my-hero-banner .hero-banner-button {
+    padding: 0 70px;
+    margin: 40px 0;
+}
+
+.my-hero-banner .button-model:hover {
+    color: #fff;
+}
+
+/* Advoisor page */
+
+.advoisor-page-banner {
+    margin-bottom: 34px !important;
+}
+
+@media only screen and (max-width: 1440px) {
+    .my-hero-banner .hero-wrapper .form-wrapper {
+        padding: 0 364px;
+        margin-bottom: 30px;
+    }
+}
+
+@media only screen and (max-width: 1280px) {
+
+    .my-hero-banner .hero-wrapper h1,
+    .my-hero-banner .hero-wrapper .form-wrapper {
+        padding: 0 160px;
+    }
+
+    .my-hero-banner .hero-wrapper .form-wrapper #zcampaignOptinForm input[type="email"] {
+        width: 93%;
+    }
+}
+
+@media only screen and (max-width: 1024px) {
+    .my-hero-banner .hero-wrapper .form-wrapper #zcampaignOptinForm input[type="email"] {
+        width: 98%;
+    }
+
+    .my-hero-banner .hero-wrapper .form-wrapper input[type="email"] {
+        position: relative;
+        width: 94%;
+    }
+}
+
+@media only screen and (max-width: 768px) {
+
+    .my-hero-banner .hero-wrapper h1,
+    .my-hero-banner .hero-wrapper .form-wrapper {
+        padding: 0 80px;
+    }
+
+    .my-hero-banner .hero-wrapper .form-wrapper #zcampaignOptinForm input[type="button"] {
+        left: 80%;
+    }
+
+    .my-hero-banner {
+        margin-bottom: 0px;
+    }
+
+    .my-hero-banner .hero-wrapper .form-wrapper input[type="email"] {
+        width: 92%;
+    }
+}
+
+@media only screen and (max-width: 555px) {
+
+    .my-hero-banner .hero-wrapper h1,
+    .my-hero-banner .hero-wrapper .form-wrapper {
+        padding: 0 10px;
+    }
+
+    .my-hero-banner .hero-wrapper .form-wrapper #zcampaignOptinForm input[type="button"] {
+        left: auto;
+        right: 3%;
+    }
+
+    .my-hero-banner .hero-wrapper .form-wrapper #zcampaignOptinForm input[type="email"] {
+        width: 85%;
+    }
+
+    .my-hero-banner #recapDiv {
+        margin-bottom: 98px;
+    }
+
+    .my-hero-banner .hero-wrapper {
+        margin-bottom: 84px;
+    }
+
+    .my-hero-banner .hero-wrapper .form-wrapper input[type="email"] {
+        width: 86%;
+    }
+
+    .my-hero-banner .description {
+        padding: 0 24px;
+    }
+
+    .advoisor-page-banner .hero-banner-button {
+        text-align: center;
+    }
+
+    .advoisor-page-banner.my-hero-banner .hero-wrapper h1 {
+        font-size: 40px !important;
+    }
+}
+
+/* .video-section  */
+
+.video-section .video-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.video-section .video-wrapper.iframe-stories,
+.video-section .video-wrapper iframe {
+    height: 600px;
+    width: 100%;
+    background-color: var(--black);
+    border-radius: 20px;
+    position: relative;
+    margin: 0 40px;
+    margin-top: -480px;
+}
+
+@media only screen and (max-width:1024px) and (min-width: 900px) {
+
+    .video-section .video-wrapper.iframe-stories,
+    .video-section .video-wrapper iframe {
+        height: 500px;
+    }
+}
+
+.video-section .video-wrapper.iframe-stories {
+    width: auto;
+}
+
+@media only screen and (max-width: 768px) {
+
+    .video-section .video-wrapper.iframe-stories,
+    .video-section .video-wrapper iframe {
+        height: 360px;
+        margin-top: -600px;
+    }
+}
+
+@media only screen and (max-width: 500px) {
+
+    .video-section .video-wrapper.iframe-stories,
+    .video-section .video-wrapper iframe {
+        height: 256px;
+    }
+}
+
+
+
+.two-column-banner.my-hero-banner .hero-wrapper {
+    background-color: transparent;
+    margin-bottom: 0;
+    padding: 0;
+}
+
+.two-column-banner.my-hero-banner .hero-wrapper h1 {
+    padding: 0 70px;
+    text-align: left !important;
+    font-size: 56px !important;
+    color: #007cff !important;
+    text-shadow: -3px 3px 3px rgba(255, 255, 255, 0.6);
+}
+
+.two-column-banner .video-section .video-wrapper iframe {
+    height: 375px;
+    border-radius: 0;
+    margin: 0 50px;
+}
+
+.two-column-banner.my-hero-banner .MuiGrid-container {
+    padding: 110px 0 80px 0;
+    border-radius: 12px;
+    height: 100vh;
+}
+
+.two-column-banner.my-hero-banner .hero-wrapper .form-wrapper {
+    padding: 0;
+    padding-left: 15px;
+}
+
+.two-column-banner.my-hero-banner .hero-wrapper .form-wrapper #zcampaignOptinForm input[type="email"] {
+    width: 100%;
+}
+
+.two-column-banner.my-hero-banner form {
+    margin-left: 54px;
+    max-width: 80%;
+    margin-right: auto;
+}
+
+.two-column-banner.my-hero-banner .content-column {
+    align-self: center;
+}
+
+.two-column-banner.my-hero-banner .zcsffieldsdiv>div:nth-child(2) {
+    position: absolute;
+    right: 18%;
+}
+
+.two-column-banner.my-hero-banner .video-column {
+    width: 100%;
+    align-self: center;
+}
+
+.two-column-banner .video-background {
+    height: 492px;
+    margin: 0 50px;
+    width: 50%;
+
+}
+
+.two-column-banner.my-hero-banner .video-background,
+.my-tab-section-mobile .video-background {
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* cursor: pointer; */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: 20px;
+}
+
+.my-tab-section-mobile .video-background {
+    height: 149px;
+    width: 300px;
+    margin: auto;
+    margin-bottom: 20px;
+}
+
+@media only screen and (min-width: 1200px) {
+    .two-column-banner .video-background {
+        height: 530px;
+        margin: 0 50px;
+        width: 375px;
+    }
+}
+
+@media only screen and (min-width: 991px) and (max-width: 1199px) {
+    .two-column-banner.my-hero-banner .zcsffieldsdiv>div:nth-child(2) {
+        right: 13%;
+    }
+
+    .two-column-banner .video-background {
+        height: 591px;
+        width: 390px;
+    }
+
+    .two-column-banner .video-section {
+        display: flex;
+        justify-content: center;
+    }
+}
+
+@media only screen and (max-width: 991px) {
+    .two-column-banner.my-hero-banner {
+        margin-bottom: 70px;
+    }
+
+    .two-column-banner.my-hero-banner .hero-wrapper .form-wrapper {
+        margin-bottom: 40px;
+    }
+
+    .two-column-banner .video-background {
+        margin: 0 50px;
+        height: 455px;
+        width: 330px;
+    }
+
+    .two-column-banner .video-section {
+        display: flex;
+        justify-content: center;
+    }
+}
+
+@media only screen and (max-width: 800px) {
+
+    .two-column-banner.my-hero-banner form {
+        margin: 0;
+        max-width: 100%;
+        padding: 0 10px;
+    }
+
+    .two-column-banner.my-hero-banner .hero-wrapper .form-wrapper #zcampaignOptinForm input[type="button"] {
+        right: -88px;
+    }
+
+    .two-column-banner.my-hero-banner .hero-wrapper h1 {
+
+        font-size: 40px !important;
+    }
+
+    .two-column-banner.my-hero-banner .MuiGrid-container {
+        padding-top: 50px;
+    }
+
+    .my-hero-banner .hero-wrapper .form-wrapper button {
+        width: 100%;
+        margin-top: 22px;
+        position: relative;
+    }
+
+
+}
+
+
+@media only screen and (max-width: 554px) {
+    .two-column-banner.my-hero-banner .hero-wrapper .form-wrapper #zcampaignOptinForm input[type=button] {
+        right: -85px;
+    }
+
+    .two-column-banner.my-hero-banner .hero-wrapper .form-wrapper {
+        padding-left: 0;
+    }
+
+    .two-column-banner .video-section .video-wrapper iframe,
+    .two-column-banner.my-hero-banner .video-background {
+        width: 300px;
+        height: 365px;
+    }
+
+    .two-column-banner.my-hero-banner .hero-wrapper h1 {
+        padding: 0 24px;
+    }
+
+    .two-column-banner.my-hero-banner .hero-wrapper {
+        padding: 90px 0 40px;
+    }
+
+    .two-column-banner.my-hero-banner {
+        margin-bottom: 100px;
+    }
+
+    .two-column-banner.my-hero-banner .video-column {
+        padding-bottom: 50px;
+    }
+}
+
+@media only screen and (max-width: 428px) {
+
+    .two-column-banner.my-hero-banner .video-background {
+        margin: 0 22px;
+    }
+}

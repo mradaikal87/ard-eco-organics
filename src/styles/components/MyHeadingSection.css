@@ -1,0 +1,127 @@
+.heading-section {
+  text-align: center;
+  margin-bottom: 50px;
+  max-width: 63%;
+  margin: auto;
+}
+
+/* .heading-section .pretitle {
+  font-weight: 500;
+  line-height: 36.48px;
+} */
+
+.heading-section .title {
+  padding: 0 100px;
+  font-weight: 700;
+}
+
+.heading-section .description {
+  padding: 24px 148px 0;
+  max-width: 661px;
+  margin: auto;
+  font-family: var(--theme-p-font-family);
+  line-height: var(--theme-p-line-height);
+}
+
+.fullwidth-heading-section .description p {
+  margin-top: 0;
+  letter-spacing: 0;
+}
+
+.heading-section .description p {
+  margin: 0;
+  font-family: var(--theme-p-font-family);
+  line-height: var(--theme-p-line-height);
+  letter-spacing: 0;
+}
+
+/* .heading-section .button-model,
+.fullwidth-heading-section .button-model {
+  margin-top: 40px;
+} */
+
+
+.fullwidth-heading-section .description {
+  margin-top: 24px;
+}
+
+.heading-section span,
+.fullwidth-heading-section span {
+  color: #007cff;
+}
+
+@media only screen and (min-width: 1534px) {
+
+  .heading-section {
+    max-width: 964px;
+  }
+
+}
+
+@media only screen and (max-width: 1200px) {
+  .heading-section .description {
+    padding: 24px 75px 0;
+  }
+
+  .heading-section .title {
+    padding: 0 50px;
+  }
+}
+
+@media only screen and (max-width: 768px) {
+  .heading-section .title {
+    padding: 0;
+  }
+
+  .heading-section .description {
+    padding: 24px 0 0;
+  }
+
+  .heading-section .font-h2 {
+    margin-bottom: 4px;
+  }
+}
+
+@media only screen and (max-width: 600px) {
+
+  .heading-section {
+    max-width: 85%;
+  }
+
+  .hero-banner-section .MuiGrid-container.contact-header .title {
+    line-height: 65px;
+    max-width: 126px;
+    font-size: 3rem;
+  }
+}
+
+/* Contact page starts */
+
+.hero-banner-section .MuiGrid-container.contact-header {
+  padding-left: 0;
+  padding-top: 120px;
+}
+
+.hero-banner-section .MuiGrid-container.contact-header .MuiGrid-item:last-child {
+  align-self: end;
+}
+
+.hero-banner-section .MuiGrid-container.contact-header .MuiGrid-item img {
+  padding-left: 24px;
+}
+
+.contact-header .title {
+  line-height: 78px;
+  font-size: 3.75rem;
+}
+
+/* 
+@media only screen and (max-width: 900px) {
+
+  .contact-header img {
+    margin-left: 35px;
+  }
+} */
+
+
+/* Contact page ends */

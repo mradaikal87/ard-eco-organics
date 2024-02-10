@@ -1,0 +1,15 @@
+.page-404 {
+    padding-top: 180px;
+    padding-bottom: 100px;
+    text-align: center;
+}
+
+.page-404 h1 {
+    color: var(--theme-tertiary-color);
+    padding-bottom: 25px;
+}
+
+.page-404 a:hover {
+    text-decoration: underline;
+    color: var(--theme-anchor-hover-color);
+}

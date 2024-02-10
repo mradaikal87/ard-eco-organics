@@ -1,0 +1,233 @@
+header.my-header {
+  border-bottom: none;
+  top: 0;
+  width: 100% !important;
+  height: auto !important;
+  z-index: 2 !important;
+  background-color: transparent !important;
+  color: #fff;
+  padding: 20px 0 20px 0;
+  transition: 0.2s ease-in-out;
+  min-height: 98px;
+  position: relative;
+  box-shadow: none;
+  padding-bottom: 14px;
+}
+
+.fixed-header {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+}
+
+.fixed-header header {
+  box-shadow: 0 3px 6px #00000029 !important;
+  background: var(--white) !important;
+}
+
+header .header-logo-link {
+  flex-grow: 1;
+  margin-right: 2px;
+  display: flex;
+}
+
+header.my-header .MuiContainer-root {
+  padding: 0 40px 0 65px;
+}
+
+header.my-header .my-main-menu:hover,
+header.my-header .MuiMenuItem-root.Mui-menuitems {
+  color: #fff;
+  border-bottom: 4px solid #007cff;
+}
+
+header.my-header .my-main-menu {
+  color: #fff;
+  border: 4px solid transparent;
+  letter-spacing: 0.02857em;
+  border-radius: 8px;
+  margin: 0 30px;
+  transition: all 0.15s ease 0s;
+  white-space: nowrap;
+  min-width: min-content;
+  font-family: var(--theme-font-family);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.125rem;
+  line-height: 22px;
+  box-shadow: none;
+  cursor: pointer;
+  word-break: break-word;
+  background: transparent;
+  transition: 0.5s;
+}
+
+header.my-header .dropdown-menu-wrapper {
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+
+header.my-header .dropdown-menu-title {
+  position: relative;
+}
+
+header.my-header .arrow-button svg {
+  margin-bottom: -7px;
+}
+
+header.my-header .dropdown-menu-list {
+  position: absolute;
+  /* top: 50px; */
+  z-index: 1;
+  left: 0;
+  list-style: none;
+  padding: 18px 0 8px 0;
+  background-color: #fff;
+  border-radius: 4px;
+  box-shadow: 1px 2px 6px #00000029;
+}
+
+header.my-header .dropdown-menu-list li {
+  margin-bottom: 10px;
+}
+
+header.my-header .button-myyellow,
+.my-mobile-tab-view .button-myyellow {
+  background: var(--button-bg-color);
+  color: var(--theme-primary-color);
+  font-family: var(--theme-font-family);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 22px;
+  box-shadow: none;
+  padding: 10px 24px;
+  border-radius: 4px;
+  margin: 7px;
+}
+
+header.my-header .button-myyellow:hover {
+  color: var(--theme-primary-color);
+}
+
+header.my-header .Mui-menuitems div.MuiBox-root {
+  width: 100%;
+}
+
+header.my-header .my-header-right {
+  /* display: flex; */
+  align-items: center;
+  margin-left: 10px;
+}
+
+header.my-header button:hover {
+  background-color: transparent !important;
+}
+
+.my-mobile-tab-view ul button {
+  color: var(--theme-primary-color);
+  margin: auto;
+}
+
+.my-mobile-tab-view .MuiPaper-rounded {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.my-mobile-tab-view ul {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.my-mobile-tab-view ul li {
+  background: none !important;
+}
+
+.MuiMenu-list .dropdown-menu-wrapper .arrow-button svg {
+  margin-bottom: -7px;
+}
+
+.MuiMenu-list .dropdown-menu-wrapper .arrow-button:hover {
+  color: var(--theme-anchor-hover-color);
+}
+
+.MuiMenu-list .dropdown-menu-wrapper .dropdown-menu-title {
+  margin: 0;
+}
+
+.MuiMenu-list .dropdown-menu-wrapper .dropdown-menu-list {
+  list-style: none;
+  padding: 0;
+}
+
+.MuiMenu-list .dropdown-menu-wrapper .dropdown-menu-list li {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.MuiMenu-list .dropdown-menu-wrapper .dropdown-menu-list li a {
+  margin: 0;
+}
+
+
+@media only screen and (max-width: 1199px) {
+  .MuiMenu-list .my-main-menu {
+    margin-top: 16px;
+    margin-bottom: 16px;
+    letter-spacing: 0.02857em;
+    padding: 6px 8px;
+    font-size: 0.875rem;
+    line-height: 1.75;
+  }
+
+  .desktop-button {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 768px) {
+
+  header.my-header .my-mobile-tab-view .mobile-menu-wrapper {
+    width: 100% !important;
+  }
+
+  header.my-header .MuiContainer-root {
+    padding: 0 26px;
+  }
+
+  header.my-header .my-mobile-tab-view .MuiMenu-paper.MuiPaper-elevation {
+    width: 100% !important;
+    background-color: #7339ee !important;
+    color: var(--theme-primary-color) !important;
+    top: 0 !important;
+    width: 100% !important;
+    left: 20px !important;
+  }
+
+  header.my-header .my-mobile-tab-view a {
+    color: var(--theme-primary-color);
+  }
+
+  header.my-header .MuiBox-root {
+    justify-content: space-between;
+  }
+
+
+
+  header.my-header .MuiBox-root button {
+    border-radius: 10px;
+    font-weight: 500;
+    font-size: 1rem;
+    letter-spacing: -0.00625em;
+
+  }
+}
+
+@media only screen and (max-width: 600px) {
+
+  header.my-header .MuiContainer-root {
+    padding: 0 16px;
+  }
+}

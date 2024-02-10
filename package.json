@@ -1,0 +1,51 @@
+{
+  "name": "anandportfolio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@cloudcannon/react-connector": "^2.0.0",
+    "@emotion/react": "^11.10.6",
+    "@emotion/styled": "^11.10.6",
+    "@fortawesome/fontawesome-svg-core": "^6.3.0",
+    "@fortawesome/free-brands-svg-icons": "^6.3.0",
+    "@fortawesome/free-regular-svg-icons": "^6.3.0",
+    "@fortawesome/free-solid-svg-icons": "^6.3.0",
+    "@fortawesome/react-fontawesome": "^0.2.0",
+    "@mui/icons-material": "^5.11.0",
+    "@mui/joy": "^5.0.0-alpha.71",
+    "@mui/lab": "^5.0.0-alpha.119",
+    "@mui/material": "^5.11.8",
+    "@mui/x-date-pickers": "^6.18.5",
+    "@next/font": "13.1.5",
+    "aos": "^2.3.4",
+    "dayjs": "^1.11.10",
+    "eslint": "8.32.0",
+    "eslint-config-next": "13.1.5",
+    "font-awesome": "^4.7.0",
+    "gleap": "^8.6.4",
+    "gray-matter": "^4.0.3",
+    "lodash": "^4.17.21",
+    "material-icons-react": "^1.0.4",
+    "next": "14.0.3",
+    "next-sitemap": "^4.0.5",
+    "react": "^18",
+    "react-dom": "^18",
+    "react-google-recaptcha": "^2.1.0",
+    "react-slick": "^0.29.0",
+    "slick-carousel": "^1.8.1",
+    "remark-html": "^16.0.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.4",
+    "universal-cookie": "^4.0.4"
+  },
+  "devDependencies": {
+    "eslint": "^8",
+    "eslint-config-next": "14.0.3"
+  }
+}
