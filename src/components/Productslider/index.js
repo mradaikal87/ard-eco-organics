@@ -5,7 +5,7 @@ import React, { Fragment } from "react";
 import Slider from "react-slick";
 import LaunchIcon from "@mui/icons-material/Launch";
 
-function ProductList({ data }) {
+function Productslider({ data }) {
   const router = useRouter();
   const settings = {
     dots: false,
@@ -47,7 +47,7 @@ function ProductList({ data }) {
     ],
   };
   return (
-    <Box component="section" className="product-section">
+    <Box component="section" className="Productslider-section">
       <Container>
         {data?.title && <Typography variant="h3">{data?.title}</Typography>}
         <>
@@ -125,4 +125,4 @@ function ProductList({ data }) {
   );
 }
 
-export default ProductList;
+export default Productslider;
