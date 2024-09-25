@@ -10,6 +10,13 @@ module.exports = {
       parser: "frontmatter",
       output: true,
     },
+    posts: {
+      name: "ShopList",
+      path: "src/_ShopList",
+      parser: "frontmatter",
+      output: true,
+      url: "/shop/[slug]",
+    },
     pages: {
       name: "Pages",
       path: "src/_pages",

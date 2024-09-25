@@ -17,7 +17,7 @@ function HomePage({ data, layoutData }) {
               switch (componentdata?.componentName) {                
                 case "BannerCarousel":
                   return <BannerCarouselSection data={componentdata?.items} />;
-                case "Productslider":
+                case "shopcategory":
                   return <Productslider data={componentdata?.items} />;
               }
             })()}

@@ -12,7 +12,7 @@ function Productslider({ data }) {
     infinite: true,
     speed: 500,
     slidesToShow: 4,
-    autoplay: true,
+    autoplay: false,
     slidesToScroll: 1,
     autoplayspeed: 2000,
     responsive: [
@@ -55,67 +55,64 @@ function Productslider({ data }) {
             {data?.product &&
               data?.product?.map((item, index) => (
                 <React.Fragment key={index}>
-                  <Box
-                    key={index}
-                    component={"div"}
-                    className="post-box"
-                    onClick={() => router.push("#")}
+                  <Link
+                    href={
+                      item?.link != null && item?.link != "#"
+                        ? `${item?.link}`
+                        : "#"
+                    }
+                    style={{
+                      width: "95%",
+                    }}
+                    aria-label={item?.productTitle}
                   >
-                    {/* <Link
-                        href={
-                          item?.fields?.slug != null &&
-                          item?.fields?.slug != "#"
-                            ? `news/${item?.fields?.slug}`
-                            : "#"
-                        }
-                        aria-label={item?.productTitle}
-                      > */}
-                    <Box
-                      component={"div"}
-                      className="post-image"
-                      sx={{
-                        backgroundImage: item?.productImage
-                          ? `url(${item?.productImage})`
-                          : "",
-                      }}
-                    ></Box>
-                    {/* </Link> */}
-                    <Box component={"div"} className="post-content">
-                      <Link href={"#"} aria-label={item?.productTitle}>
-                        {item?.productTitle && (
-                          <Typography variant="h5" className="title">
-                            {item?.productTitle}
-                          </Typography>
-                        )}
-                      </Link>
-                      {item?.price && (
-                        <Box
-                          className="description"
-                          dangerouslySetInnerHTML={{
-                            __html: item?.price,
-                          }}
-                        />
-                      )}
-                      {item?.excerpt && (
-                        <Box
-                          className="news-description"
-                          dangerouslySetInnerHTML={{
-                            __html: item?.excerpt,
-                          }}
-                        />
-                      )}
-                      {item?.slug && (
-                        <Link
-                          href={item?.slug ? item?.slug : ""}
-                          className="news-seemore-button"
-                          aria-label="See More"
-                          target="_blank"
-                        >
-                          See More <LaunchIcon className="news-launch-icon" />
+                    <Box key={index} component={"div"} className="post-box">
+                      <Box
+                        component={"div"}
+                        className="post-image"
+                        sx={{
+                          backgroundImage: item?.productImage
+                            ? `url(${item?.productImage})`
+                            : "",
+                        }}
+                      ></Box>
+                      <Box component={"div"} className="post-content">
+                        <Link href={"#"} aria-label={item?.productTitle}>
+                          {item?.productTitle && (
+                            <Typography variant="h5" className="title">
+                              {item?.productTitle}
+                            </Typography>
+                          )}
                         </Link>
-                      )}
+                        {item?.price && (
+                          <Box
+                            className="description"
+                            dangerouslySetInnerHTML={{
+                              __html: item?.price,
+                            }}
+                          />
+                        )}
+                        {item?.excerpt && (
+                          <Box
+                            className="news-description"
+                            dangerouslySetInnerHTML={{
+                              __html: item?.excerpt,
+                            }}
+                          />
+                        )}
+                        {item?.link && (
+                          <Link
+                            href={item?.link ? item?.link : ""}
+                            className="news-seemore-button"
+                            aria-label="See More"
+                            target="_blank"
+                          >
+                            See More <LaunchIcon className="news-launch-icon" />
+                          </Link>
+                        )}
+                      </Box>
                     </Box>
-                  </Box>
+                  </Link>
                 </React.Fragment>
               ))}
           </Slider>

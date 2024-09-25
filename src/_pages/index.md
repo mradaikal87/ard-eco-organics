@@ -8,31 +8,24 @@ components:
   - componentName: BannerCarousel
     items:
       carousel:
-        - carouselBackgroundImage: /images/computer/materials/Harddisk.jpg
-        - carouselBackgroundImage: /images/computer/offers/offer.jpg
-        - carouselBackgroundImage: /images/computer/offers/offer2.webp
-  - componentName: ProductList
+        - carouselBackgroundImage: /images/banner-slider-image/shop-1.jpg
+        - carouselBackgroundImage: /images/banner-slider-image/shop-2.webp
+        - carouselBackgroundImage: /images/banner-slider-image/shop-2.webp
+        - carouselBackgroundImage: /images/banner-slider-image/shop-4.avif
+  - componentName: shopcategory
     items:
-      title: Electronics
+      title: 
       product:
-        - productImage: /images/computer/products/monitor/monitor.png
-          productTitle: Monitors
-          price: Start from 4000.Rs
-          offer:
-        - productImage: /images/computer/products/printer/printer.png
-          productTitle: Printer
-          price: 4000.Rs
-        - productImage: /images/computer/products/keyboard/keyboard.png
-          productTitle: Keyboard
-          price: Start from 300.Rs
-        - productImage: /images/computer/products/CCTV/cctv.png
-          productTitle: CCTV
-          price: Start from 700.Rs
-       
-        - productImage: /images/computer/products/Headphone/headphone.png
-          productTitle: Head phones
-          price: 100.Rs
-        - productImage: /images/computer/products/speakers/speakers.png
-          productTitle: Home Theaters
-          price: 100.Rs
+        - productImage: /images/Category-slider/Maligaiadai-1.jpg
+          productTitle: Maligai Store   
+          link: /shop       
+        - productImage: /images/Category-slider/vegetable-shop-1.jpg
+          productTitle: Vegetable Shop
+        - productImage: /images/Category-slider/medical-1.jpg
+          productTitle: Medicals Shop
+        - productImage: /images/Category-slider/electrical-1.jpg
+          productTitle: Electical Shop
+        - productImage: /images/Category-slider/food-shop-1.jpg
+          productTitle: Food shop
+
 ---

@@ -7,7 +7,7 @@ export default function BannerCarouselSection({ data }) {
     slidesToShow: 1,
     slidesToScroll: 1,
     autoplay: true,
-    autoplaySpeed: 2000,
+    autoplaySpeed: 2500,
     arrows: false,
     dots: true,
     pauseOnHover: true,
@@ -30,8 +30,8 @@ export default function BannerCarouselSection({ data }) {
                       : ""
                   })`,
                   backgroundSize: "cover",
-                  height: "600px",
-                  
+
+                  height: "500px",
                 }}
               >
                 <Box className="carousel-detail">
