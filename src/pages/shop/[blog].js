@@ -8,7 +8,6 @@ import { Seo } from "@/components/Seo/Seo";
 import Layout from "@/components/Layout";
 import { getLayoutData } from "../../../utils/layoutData";
 import ThemeBannerSection from "@/components/ThemeBannerSection/ThemeBannerSection";
-import ThemeSocialShare from "@/components/ThemeSocialShare/ThemeSocialShare";
 const BlogPost = ({ post, layoutData }) => {
   return (
     <Layout layoutData={layoutData}>
