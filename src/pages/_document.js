@@ -1,4 +1,5 @@
 import { Html, Head, Main, NextScript } from "next/document";
+import Script from "next/script"; // Import the Script component from Next.js
 
 export default function Document() {
   return (
@@ -12,8 +13,28 @@ export default function Document() {
           type="image/png"
         />
 
+        {/* Google Analytics */}
+        <Script
+          async
+          src="https://www.googletagmanager.com/gtag/js?id=G-NRVR14Y2Z6"
+        />
+        <Script
+          id="google-analytics"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'G-NRVR14Y2Z6');
+            `,
+          }}
+        />
+
         {/* Google Tag Manager */}
-        <script
+        <Script
+          id="google-tag-manager"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -24,7 +45,6 @@ export default function Document() {
             `,
           }}
         />
-        {/* End Google Tag Manager */}
       </Head>
       <body>
         {/* Google Tag Manager (noscript) */}
@@ -37,7 +57,7 @@ export default function Document() {
           ></iframe>
         </noscript>
         {/* End Google Tag Manager (noscript) */}
-        
+
         <Main />
         <NextScript />
       </body>
