@@ -2,7 +2,7 @@ import React, { Fragment } from "react";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkHtml from "remark-html";
-import { getShopList } from "../../../lib/shopList";
+import { getProductList } from "../../../lib/product";
 import { CallToActionSection } from "@/components/CallToActionSection/CallToActionSection";
 import { Seo } from "@/components/Seo/Seo";
 import Layout from "@/components/Layout";
@@ -39,7 +39,7 @@ const BlogPost = ({ post, layoutData }) => {
 };
 
 export async function getStaticProps({ params }) {
-  const posts = await getShopList();
+  const posts = await getProductList();
   const post = posts.find(({ slug }) => slug === params?.blog);
 
   const content = await unified()
@@ -61,7 +61,7 @@ export async function getStaticProps({ params }) {
 }
 
 export async function getStaticPaths() {
-  const posts = await getShopList();
+  const posts = await getProductList();
 
   const paths = posts.map(post => {
     return {

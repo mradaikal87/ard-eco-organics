@@ -8,17 +8,20 @@ export default function Document() {
         {/* Fav icon */}
         <link
           rel="icon"
-          href="/images/favicon.png"
+          href="/fav-icon.jpg"
           sizes="16x16"
           type="image/png"
         />
-
+        <link
+          href="https://unpkg.com/aos@2.3.1/dist/aos.css"
+          rel="stylesheet"
+        ></link>
         {/* Google Analytics */}
-        <Script
+        {/* <Script
           async
           src="https://www.googletagmanager.com/gtag/js?id=G-NRVR14Y2Z6"
-        />
-        <Script
+        /> */}
+        {/* <Script
           id="google-analytics"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
@@ -29,10 +32,10 @@ export default function Document() {
               gtag('config', 'G-NRVR14Y2Z6');
             `,
           }}
-        />
+        /> */}
 
         {/* Google Tag Manager */}
-        <Script
+        {/* <Script
           id="google-tag-manager"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
@@ -44,20 +47,21 @@ export default function Document() {
               })(window,document,'script','dataLayer','GTM-THW8CNLL');
             `,
           }}
-        />
+        /> */}
       </Head>
       <body>
         {/* Google Tag Manager (noscript) */}
-        <noscript>
+        {/* <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-THW8CNLL"
             height="0"
             width="0"
             style={{ display: "none", visibility: "hidden" }}
           ></iframe>
-        </noscript>
+        </noscript> */}
         {/* End Google Tag Manager (noscript) */}
 
+ 
         <Main />
         <NextScript />
       </body>

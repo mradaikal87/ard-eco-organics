@@ -2,7 +2,7 @@ import React from "react";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkHtml from "remark-html";
-import { getShopList } from "../../../lib/shopList";
+import { getProductList } from "../../../lib/product";
 import Layout from "@/components/Layout";
 import { getLayoutData } from "../../../utils/layoutData";
 import Link from "next/link";
@@ -11,8 +11,6 @@ import LaunchIcon from "@mui/icons-material/Launch";
 import { Height } from "@mui/icons-material";
 
 const ShopBlogs = ({ posts, layoutData }) => {
-  console.log(posts);
-
   return (
     <Layout layoutData={layoutData}>
       <Container>
@@ -91,7 +89,7 @@ const ShopBlogs = ({ posts, layoutData }) => {
 };
 
 export async function getStaticProps({ params }) {
-  const posts = await getShopList();
+  const posts = await getProductList();
 
   const parsedPosts = await Promise.all(
     posts.map(async post => {

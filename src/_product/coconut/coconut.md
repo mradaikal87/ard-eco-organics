@@ -1,13 +1,13 @@
 ---
-metaTitle: ' Vinoth Maligai Shop'
+metaTitle: ' 🌴 ARD Coco - Coconut'
 metaDescription: >-
   All products are available
 metaKeyword: >-
   All products are available
 sem: false
 socialCard: ../../../public/homepage.png
-hubTitle: ' Vinoth Maligai Shop'
-slug: vinoth-maligai-shop
+hubTitle: ' Coconut'
+slug: coconut
 category: Business
 country: Bulqaria
 year: 2023
@@ -19,7 +19,7 @@ blogBannerImage: /images/ecosystem-banner.svg
 components:
   - componentName: ThemeBannerSection
     items:
-      hubTitle: ' Vinoth Maligai Shop'
+      hubTitle: ' Coconut'
       heroImageDescription: >-
         Cryptocurrency, often referred to as crypto, is a form of digital
         currency.

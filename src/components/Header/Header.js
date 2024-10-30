@@ -16,12 +16,22 @@ import Link from "next/link";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { KeyboardArrowUp } from "@mui/icons-material";
 import HomeIcon from "@mui/icons-material/Home";
-
+import { useSelector } from "react-redux";
+import cartImage from "../../../public/images/cart.png";
+import { selectCartItems } from "../../../redux/slice/cartSlice";
 const cache = createCache({
   key: "css",
   prepend: true,
 });
 export default function Layout(data, ...props) {
+  const cartItems = useSelector(selectCartItems); // Access the cart items
+  const itemCount = cartItems?.reduce(
+    (total, item) => total + item?.quantity,
+    0
+  );
+  // console.log("CardItem header", cartItems);
+  // console.log("itemCount header", itemCount);
+
   // /**** menu open/close function mobile *****/
   const [anchorElNav, setAnchorElNav] = React.useState(null);
   const [fixedHeader, setFixedHeader] = useState(false);
@@ -68,71 +78,10 @@ export default function Layout(data, ...props) {
 
   const logoUrl = "/";
   const logoAltText = "lotbuy Logo";
-  const logo = "./images/logo-png.png/";
-  // const buttonBgColor = data?.fields?.button?.fields?.buttonBackgroundColor;
+  const logo = "/logo-dark.jpg";
 
   const buttonOpenInNewWindow = false;
-  // const menu = data?.fields?.menus;
-  // console.log(data?.fields?.menus);
 
-  // const menuStatic = [
-  //   {
-  //     menuLink: "/features/",
-  //     menuTitle: "Features",
-  //     menu: [
-  //       {
-  //         menu: "DDS",
-  //         menuLink: "/features/delayed-delivery-service",
-  //       },
-  //       {
-  //         menu: "myLockbox",
-  //         menuLink: "/features/mylockbox",
-  //       },
-  //       {
-  //         menu: "myJournal",
-  //         menuLink: "/features/myjournal",
-  //       },
-  //       {
-  //         menu: "Timecapsule",
-  //         menuLink: "/features/time-capsule",
-  //       },
-  //       {
-  //         menu: "Digital Estate Management",
-  //         menuLink: "/features/digital-estate-management",
-  //       },
-  //       {
-  //         menu: "Digital Asset Inheritance",
-  //         menuLink: "/features/digital-asset-inheritance",
-  //       },
-  //     ],
-  //   },
-  //   {
-  //     menu: "Ecosystem",
-  //     menuLink: "/ecosystem/",
-  //   },
-  //   {
-  //     menu: "Pre-registration",
-  //     menuLink: "/registration/",
-  //   },
-  //   {
-  //     menu: "Whitepaper",
-  //     menuLink: "/whitepaper",
-  //   },
-  //   {
-  //     menuTitle: "Hub",
-  //     menu: [
-  //       {
-  //         menu: "FAQ",
-  //         menuLink: "/faq",
-  //       },
-  //       {
-  //         menu: "Blog",
-  //         menuLink: "/blog",
-  //       },
-  //     ],
-  //   },
-  // ];
-  console.log();
   return (
     <>
       <section
@@ -425,7 +374,7 @@ export default function Layout(data, ...props) {
                   })}
                 {/* Single menu ends */}
               </Box>
-              {data?.data[4]?.button && (
+              {/* {data?.data[4]?.button && (
                 <Box
                   className="my-header-right desktop-button"
                   sx={{ flexGrow: 0, lg: "flex", md: "none" }}
@@ -453,7 +402,10 @@ export default function Layout(data, ...props) {
                     );
                   })}
                 </Box>
-              )}
+              )} */}
+              <Box className="cart-data">
+                <span> {itemCount}</span>
+              </Box>
 
               {/* desktop menu ends */}
             </Toolbar>

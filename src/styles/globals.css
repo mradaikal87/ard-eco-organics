@@ -1,13 +1,14 @@
 @import "~slick-carousel/slick/slick.css";
 @import "~slick-carousel/slick/slick-theme.css";
 
-
 @import "../styles/components/MyHeader.css";
 @import "../styles/components/MyHeadingSection.css";
 @import "../styles/components/MyHeroBanner.css";
 @import "../styles/components/Productslider.css";
-
+@import "../styles/components/BannerSection.css";
+@import "../styles/components/contentSecction.css";
 @import "../styles/components/TabSection.css";
+@import "../styles/components/CtaSection.css";
 
 @import "../styles/pages/404.css";
 
@@ -179,7 +180,6 @@ body {
   margin: 0;
   padding: 0 !important;
   /* background-image: url("../../public/images/Anand/bg.jpg"); */
-  background: linear-gradient(90deg, rgba(98, 98, 106, 1) 0%, rgba(89, 89, 91, 1) 26%, rgba(121, 121, 124, 1) 46%, rgba(208, 208, 208, 1) 100%);
   background-position: inherit;
   background-size: cover;
   font-size: 16px;
@@ -461,14 +461,19 @@ a:hover {
   border-radius: 4px;
   font-size: 1.25rem;
   line-height: 22px;
-  background: #007cff !important;
+  background: #a2d61f !important;
   color: #fff !important;
   transition: 0.6s;
   text-transform: capitalize;
 }
 
 .btn:hover {
-  background: linear-gradient(160deg, rgb(0, 176, 233), rgb(0, 90, 155) 2.55%, rgb(0, 176, 233)) !important;
+  background: linear-gradient(
+    160deg,
+    rgb(95 234 204),
+    rgb(8 235 30) 2.55%,
+    rgb(40 130 178)
+  ) !important;
 }
 
 .component-loading {
@@ -488,7 +493,6 @@ img {
 }
 
 @media only screen and (max-width: 768px) {
-
   h1,
   .font-h1 {
     font-size: 2.25rem;

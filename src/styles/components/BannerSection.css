@@ -1,0 +1,29 @@
+.banner-section {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  min-height: 400px;
+}
+.banner-section .banner-content {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+  height: 400px;
+  align-items: center;
+}
+.banner-section .Heading {
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 30px;
+}
+.banner-section .description {
+  font-size: 18px;
+  color: #fff;
+  width: 60%;
+  margin: auto auto 30px;
+}
+.banner-section .banner-bg {
+  background-color: #00000033;
+  padding: 100px 0;
+}

@@ -1,5 +1,5 @@
 .Productslider-section {
-  padding: 80px 0 180px;
+  padding: 80px 0 ;
   position: relative;
 }
 
@@ -68,7 +68,8 @@
   border-radius: 10px;
   background: #fff;
   margin: 0 8px 28px;
-  /* cursor: pointer; */
+  border: 1px solid var(--usafa-blue-02, #005a9b);
+
 }
 
 .Productslider-section .post-box .post-image {

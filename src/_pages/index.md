@@ -1,31 +1,66 @@
 ---
-metaTitle: Lotbuy-Home
+metaTitle: ARD CoCo-Home
 metaDescription: Enjoy to Buy.
 metaKeyword: Shopping
 sem: false
 socialCard:
 components:
-  - componentName: BannerCarousel
+  - componentName: BannerSection
     items:
-      carousel:
-        - carouselBackgroundImage: /images/banner-slider-image/shop-1.jpg
-        - carouselBackgroundImage: /images/banner-slider-image/shop-2.webp
-        - carouselBackgroundImage: /images/banner-slider-image/shop-2.webp
-        - carouselBackgroundImage: /images/banner-slider-image/shop-4.avif
-  - componentName: shopcategory
-    items:
-      title: 
-      product:
-        - productImage: /images/Category-slider/Maligaiadai-1.jpg
-          productTitle: Maligai Store   
-          link: /shop       
-        - productImage: /images/Category-slider/vegetable-shop-1.jpg
-          productTitle: Vegetable Shop
-        - productImage: /images/Category-slider/medical-1.jpg
-          productTitle: Medicals Shop
-        - productImage: /images/Category-slider/electrical-1.jpg
-          productTitle: Electical Shop
-        - productImage: /images/Category-slider/food-shop-1.jpg
-          productTitle: Food shop
+      title: Nurture Health, Naturally. Shop Now!
+      description: Welcome to ARD Coco – Your One-Stop Destination for Premium Coconut Products! 🌴 Pure Coconut Oil | Fresh Coconuts | Eco-Friendly Coco Peat 🌴
+      textalign: center
+      backgroundImage: /images/coco-tree.png
+      button:
+        buttonName: Contact Us
+        buttonLink: #
+        buttonBackgroundColor: "#194BFB"
+        buttonTextColor: "#fff"
 
+  - componentName: productCategory
+    items:
+      title:
+      product:
+        - productImage: /images/Category-slider/coconut.jpg
+          productTitle: Coconut
+          link: /product/coconut
+          tag: coconut
+        - productImage: /images/Category-slider/cocoOil.webp
+          productTitle: Coconut Oil
+          link: "#"
+          tag: cocooil
+        - productImage: /images/Category-slider/cooopeat.jpg
+          productTitle: Coco peat
+          link: "#"
+          tag: cocopeat
+
+
+  - componentName: contentSection
+    items:
+      title: About Us
+      subTilte: Welcome to ARD coco – Your Trusted Source for Natural Coconut Products
+      textAlign: center
+      description:
+        - Our ARD Coco, we are dedicated to unlocking the natural potential of coconuts to offer you the finest, eco-friendly products. Our       passion lies in delivering premium-quality, organic, and sustainably sourced coconut-based solutions that promote health, well-being, and environmental responsibility.
+      button:
+        buttonName: About Us
+        buttonLink: #
+        buttonBackgroundColor: "#194BFB"
+        buttonTextColor: "#fff"
+        textAlign: center
+
+  - componentName: callToAction
+    items:
+      title: Experience the Goodness of Nature Today!
+      description:
+        Discover the purity of coconuts with ARD Coco’s natural, organic, and eco-friendly products. Whether you're seeking premium coconut oil, fresh coconuts, or sustainable coco peat solutions, we have something just for you.</br> <br/> 🌴 Shop Now and embrace the benefits of nature in every product.
+        </br> <br/>🌱 Partner with us to make sustainable living a reality. </br> <br/> let’s grow together – for your well-being and the planet’s future!
+      backgroundImage: /asset/cta-image.webp
+      imagePosition:
+      button:
+        buttonName: Contact Us
+        buttonUrl: "#"
+        buttonBackgroundColor: "#FAB700"
+        buttonTextColor: "#080D22"
+        openInNewWindow:
 ---

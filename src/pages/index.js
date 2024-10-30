@@ -3,10 +3,15 @@ import { getMarkdownData } from "../../utils/markdown";
 import { Fragment } from "react";
 import { getLayoutData } from "../../utils/layoutData";
 import Layout from "@/components/Layout";
-import BannerCarouselSection from "@/components/BannerCarouselSection/BannerCarouselSection";
 import { Seo } from "@/components/Seo/Seo";
 import Productslider from "@/components/Productslider";
-function HomePage({ data, layoutData }) {
+import BannerSection from "@/components/BannerSection";
+import ContentSection from "@/components/ContentSection";
+import { CallToActionSection } from "@/components/CallToActionSection/CallToActionSection";
+import { getProductList } from "../../lib/product";
+import ProductCard from "@/components/ProductCard/ProductCard";
+
+function HomePage({ data, layoutData, product }) {
   return (
     <Layout layoutData={layoutData}>
       <Seo data={data} />
@@ -14,11 +19,20 @@ function HomePage({ data, layoutData }) {
         return (
           <Fragment key={i}>
             {(() => {
-              switch (componentdata?.componentName) {                
-                case "BannerCarousel":
-                  return <BannerCarouselSection data={componentdata?.items} />;
-                case "shopcategory":
-                  return <Productslider data={componentdata?.items} />;
+              switch (componentdata?.componentName) {
+                case "BannerSection":
+                  return <BannerSection data={componentdata?.items} />;
+                case "productCategory":
+                  return (
+                    <>
+                      <Productslider data={componentdata?.items} />
+                      <ProductCard data={product} />
+                    </>
+                  );
+                case "contentSection":
+                  return <ContentSection data={componentdata?.items} />;
+                case "callToAction":
+                  return <CallToActionSection data={componentdata?.items} />;
               }
             })()}
           </Fragment>
@@ -31,10 +45,13 @@ function HomePage({ data, layoutData }) {
 export async function getStaticProps() {
   const { content, data } = getMarkdownData();
   const layoutData = getLayoutData();
+  const product = await getProductList();
+
   return {
     props: {
       content,
       layoutData,
+      product,
       data: {
         ...data,
       },

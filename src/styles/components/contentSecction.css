@@ -1,0 +1,24 @@
+.content-section {
+  padding: 0 0 80px ;
+}
+.content-section .head-section {
+  text-align: center;
+}
+.content-section .head-section .Heading {
+  width: 80%;
+  margin: auto;
+}
+.content-section .head-section .sub-title {
+  width: 80%;
+  margin: auto;
+}
+.content-section .description p {
+  margin-bottom: 20px;
+}
+.content-section .description .list-item {
+  margin-bottom: 10px;
+}
+.content-section .content-button {
+  display: flex;
+  justify-content: center;
+}
