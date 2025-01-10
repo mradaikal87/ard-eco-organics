@@ -5,6 +5,7 @@ export default function ContentSection(props) {
   return (
     <Box
       component={"section"}
+      id="about"
       className="content-section"
       sx={{
         backgroundImage: `url(${
@@ -13,7 +14,7 @@ export default function ContentSection(props) {
       }}
     >
       <Container>
-        <Box className="head-section" data-aos="fade-right">
+        <Box className="head-section">
           {props?.data?.title && (
             <Typography
               variant="h2"

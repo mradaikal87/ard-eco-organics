@@ -37,8 +37,7 @@ header.my-header .MuiContainer-root {
 
 header.my-header .my-main-menu:hover,
 header.my-header .MuiMenuItem-root.Mui-menuitems {
-  color: #fff;
-  border-bottom: 4px solid #007cff;
+  border-bottom: 4px solid #00ff66;
 }
 
 header.my-header .my-main-menu {
