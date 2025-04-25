@@ -11,5 +11,4 @@ slug: 25-kg-coco
 price: 1500
 tag: coconut
 featuredImage: /images/Category-slider/coconut.jpg
-date: 2023-03-20
 ---

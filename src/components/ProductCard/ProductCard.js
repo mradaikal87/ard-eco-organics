@@ -34,8 +34,7 @@ export default function ProductCard(props) {
   const selectedTag = useSelector((state) => state.tag.value);
 
   const filteredProduct = props.data.filter((item) => item.tag === selectedTag);
-  // console.log(filteredProduct, "filterProduct");
-  // console.log(selectedTag, "selectedTag");
+
   const [open, setOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [quantity, setQuantity] = useState(1); // Default quantity is 1

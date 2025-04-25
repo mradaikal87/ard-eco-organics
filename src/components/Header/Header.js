@@ -29,8 +29,7 @@ export default function Layout(data, ...props) {
     (total, item) => total + item?.quantity,
     0
   );
-  // console.log("CardItem header", cartItems);
-  // console.log("itemCount header", itemCount);
+
 
   // /**** menu open/close function mobile *****/
   const [anchorElNav, setAnchorElNav] = React.useState(null);

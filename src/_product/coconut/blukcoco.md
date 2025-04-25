@@ -9,7 +9,6 @@ socialCard: ../../../public/homepage.png
 Title: 'Bulk Coconut Bag'
 slug: bulk-coconut
 price: 10
-tag: coconut
+tag: coconuts
 featuredImage: /images/Category-slider/coconut.jpg
-date: 2023-03-20
 ---
