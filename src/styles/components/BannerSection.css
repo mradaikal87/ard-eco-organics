@@ -27,3 +27,13 @@
   background-color: #00000033;
   padding: 100px 0;
 }
+@media (max-width: 768px) {
+  .banner-section .description {
+    width: 80%;
+  }
+}
+@media (max-width: 600px) {
+  .banner-section .description {
+    width: 100%;
+  }
+}

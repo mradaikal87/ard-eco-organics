@@ -7,8 +7,10 @@ import {
   IconButton,
   Menu,
   Container,
+  Typography,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
+import CloseIcon from "@mui/icons-material/Close";
 import createCache from "@emotion/cache";
 import { Fragment } from "react";
 import Image from "next/image";
@@ -19,6 +21,9 @@ import HomeIcon from "@mui/icons-material/Home";
 import { useSelector } from "react-redux";
 import cartImage from "../../../public/images/cart.png";
 import { selectCartItems } from "../../../redux/slice/cartSlice";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faX } from "@fortawesome/free-solid-svg-icons";
+import { useRouter } from "next/router";
 const cache = createCache({
   key: "css",
   prepend: true,
@@ -30,16 +35,26 @@ export default function Layout(data, ...props) {
     0
   );
 
-
   // /**** menu open/close function mobile *****/
   const [anchorElNav, setAnchorElNav] = React.useState(null);
   const [fixedHeader, setFixedHeader] = useState(false);
   const [loading, setLoadingStatus] = useState(true);
+  const [openCart, setOpencart] = useState(true);
   const [expand, setExpand] = useState(false);
   const [count, setCount] = useState("");
   const [mobileDropdownCount, setMobileDropdownCount] = useState("");
   const [dropdownexpand, setDropdownExpand] = useState("");
   const [expan, setExpan] = useState([]);
+  const roueter = useRouter();
+  const handleOpenCart = () => {
+    setOpencart(prev => !prev);
+  };
+  useEffect(() => {
+    setOpencart(false);
+  }, [roueter.query.slug]);
+  const handleCloseCart = () => {
+    setOpencart(false);
+  };
   useEffect(() => {
     setLoadingStatus(false);
     if (data) {
@@ -77,10 +92,9 @@ export default function Layout(data, ...props) {
 
   const logoUrl = "/";
   const logoAltText = "lotbuy Logo";
-  const logo = "/logo-dark.jpg";
+  const logo = "/logo.png";
 
   const buttonOpenInNewWindow = false;
-
   return (
     <>
       <section
@@ -90,7 +104,7 @@ export default function Layout(data, ...props) {
       >
         {/* {data?. } */}
         <AppBar className="my-header">
-          <Container maxWidth="xl">
+          <Container maxWidth="lg">
             <Toolbar disableGutters>
               {/*  logo section starts */}
               <Link
@@ -120,22 +134,33 @@ export default function Layout(data, ...props) {
                   />
                 )}
               </Link>
-              {/* logo section end */}
-              {/* mobile menu starts */}
-              {/* flexGrow: 1 */}
-              <Box sx={{ display: { xs: "flex", lg: "none" } }}>
-                <IconButton
-                  size="large"
-                  aria-label="Menu Icon"
-                  onClick={handleOpenNavMenu}
-                  color="inherit"
-                >
-                  <MenuIcon
-                    sx={{
-                      fontSize: "3.5rem",
-                    }}
-                  />
-                </IconButton>
+              {/* mobile menu start */}
+              <Box sx={{ display: { xs: "flex", md: "none" } }}>
+                {!anchorElNav ? (
+                  <IconButton
+                    size="large"
+                    aria-label="Menu Icon"
+                    onClick={handleOpenNavMenu}
+                  >
+                    <MenuIcon
+                      sx={{
+                        fontSize: "3.5rem",
+                      }}
+                    />
+                  </IconButton>
+                ) : (
+                  <IconButton
+                    size="large"
+                    aria-label="Menu Icon"
+                    onClick={handleOpenNavMenu}
+                  >
+                    <CloseIcon
+                      sx={{
+                        fontSize: "3.5rem",
+                      }}
+                    />
+                  </IconButton>
+                )}
 
                 <Menu
                   className="my-mobile-tab-view"
@@ -269,7 +294,7 @@ export default function Layout(data, ...props) {
               {/* mobile menu ends */}
 
               {/* desktop menu starts */}
-              <Box sx={{ flexGrow: 0, display: { xs: "none", lg: "flex" } }}>
+              <Box sx={{ flexGrow: 0, display: { xs: "none", md: "flex" } }}>
                 {/* Single menu starts */}
                 {data &&
                   expan?.data?.map((page, index) => {
@@ -402,10 +427,75 @@ export default function Layout(data, ...props) {
                   })}
                 </Box>
               )} */}
-              <Box className="cart-data">
+              <Box className="cart-data" onClick={handleOpenCart}>
                 <span> {itemCount}</span>
               </Box>
+              {openCart && (
+                <Box className="cart-data-popup">
+                  <Box className="cart-data-popup-inner">
+                    <Box className="cart-header">
+                      <Typography variant="h5" className="heading">
+                        Added to basket
+                      </Typography>
+                      <FontAwesomeIcon
+                        icon={faX}
+                        className="close-icon"
+                        onClick={handleCloseCart}
+                      />
+                    </Box>
+                    <Box className="cart-details">
+                      {cartItems?.length > 0 ? (
+                        <>
+                          {cartItems?.map((item, index) => {
+                            return (
+                              <Box className="cart-item" key={index}>
+                                <Image
+                                  src={item?.featuredImage}
+                                  alt={item?.title}
+                                  width={100}
+                                  height={100}
+                                />
 
+                                <Box className="cart-item-details">
+                                  <Link href={`/product/${item?.slug}`}>
+                                    <Typography variant="h6" className="title">
+                                      {item?.title}
+                                    </Typography>
+                                  </Link>
+                                  {item?.quantity && (
+                                    <Typography variant="h6" className="price">
+                                      Quantity: {item?.quantity}
+                                    </Typography>
+                                  )}
+                                  <Typography variant="body1" className="price">
+                                    ₹{item?.price} <span>EXC. Taxes</span>
+                                  </Typography>
+                                </Box>
+                              </Box>
+                            );
+                          })}
+
+                          <Box className="cart-button">
+                            <Link href="/cart" className="button-myyellow btn">
+                              View Cart
+                            </Link>
+                            <Link
+                              href="/checkout"
+                              className="button-myyellow btn"
+                            >
+                              Checkout
+                            </Link>
+                          </Box>
+                        </>
+                      ) : (
+                        <Typography variant="h6" className="empty-cart">
+                          Your cart is empty
+                        </Typography>
+                      )}
+                    </Box>
+                  </Box>
+                </Box>
+              )}
               {/* desktop menu ends */}
             </Toolbar>
           </Container>

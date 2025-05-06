@@ -27,8 +27,8 @@ components:
           tag: coconut
         - productImage: /images/Category-slider/cocoOil.webp
           productTitle: Coconut Oil
-          link: "#"
-          tag: cocooil
+          link: "/product/coconut-oil"
+          tag: coconut-oil
         - productImage: /images/Category-slider/cooopeat.jpg
           productTitle: Coco peat
           link: "#"
@@ -44,7 +44,7 @@ components:
         - Our ARD Coco, we are dedicated to unlocking the natural potential of coconuts to offer you the finest, eco-friendly products. Our       passion lies in delivering premium-quality, organic, and sustainably sourced coconut-based solutions that promote health, well-being, and environmental responsibility.
       button:
         buttonName: Products
-        buttonLink: #
+        buttonLink: /product
         buttonBackgroundColor: "#194BFB"
         buttonTextColor: "#fff"
         textAlign: center

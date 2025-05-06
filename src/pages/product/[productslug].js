@@ -4,29 +4,52 @@ import remarkHtml from "remark-html";
 import React, { Fragment } from "react";
 import Layout from "@/components/Layout";
 import { getProductList } from "../../../lib/product"; // Fetch data during build time
+import { getLayoutData } from "../../../utils/layoutData";
 import { Seo } from "@/components/Seo/Seo";
 import BannerSection from "@/components/BannerSection";
-import ContentSection from "@/components/ContentSection";
-import { CallToActionSection } from "@/components/CallToActionSection/CallToActionSection";
-import { getLayoutData } from "../../../utils/layoutData";
-import Image from "next/image";
+import ProductWrapper from "@/components/ProductCard/ProductWrapper";
 
 function Page({ layoutData, page, product }) {
+  let productData = "";
+  if (page?.tag) {
+    productData = product?.filter(item => item.tag === page?.tag);
+  } else {
+    productData = product;
+  }
   return (
     <Layout layoutData={layoutData}>
-      <h1 className="text-3xl font-bold mb-4">{page.Title}</h1>
+      <Seo data={page} />
+      {page?.components?.map((componentdata, i) => (
+        <Fragment key={i}>
+          {(() => {
+            switch (componentdata?.componentName) {
+              case "BannerSection":
+                return (
+                  <>
+                    <BannerSection data={componentdata?.items} />;
+                    {!page?.tag && (
+                      <ProductWrapper
+                        data={componentdata?.items}
+                        pageData={productData}
+                        tag={page?.tag ? page?.tag : ""}
+                      />
+                    )}
+                  </>
+                );
+              case "Productsection":
+                return (
+                  <ProductWrapper
+                    data={componentdata?.items}
+                    pageData={productData}
+                  />
+                );
 
-      {page.featuredImage && (
-        <Image
-          src={page.featuredImage}
-          alt={page.Title}
-          width={800}
-          height={500}
-          className="rounded"
-        />
-      )}
-
-      <p className="mt-4 text-lg font-semibold">Price: ₹{page.price}</p>
+              default:
+                return null;
+            }
+          })()}
+        </Fragment>
+      ))}{" "}
     </Layout>
   );
 }

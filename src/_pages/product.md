@@ -5,19 +5,29 @@ metaKeyword: About
 sem: false
 socialCard: /images/ecosystem.png
 components:
-  - componentName: contentSection
+  - componentName: BannerSection
     items:
-      title: About Us
-      subTilte: Welcome to ARD coco – Your Trusted Source for Natural Coconut Products
-      textAlign: center
-      description:
-        - Our ARD Coco, we are dedicated to unlocking the natural potential of coconuts to offer you the finest, eco-friendly products. Our       passion lies in delivering premium-quality, organic, and sustainably sourced coconut-based solutions that promote health, well-being, and environmental responsibility.
+      title: Our Products
+      description: Welcome to ARD Coco – Your One-Stop Destination for Premium Coconut Products! 🌴 Pure Coconut Oil | Fresh Coconuts | Eco-Friendly Coco Peat 🌴
+      textalign: center
+      backgroundImage: /images/coco-tree.png
       button:
-        buttonName: Products
+        buttonName: Contact Us
         buttonLink: #
         buttonBackgroundColor: "#194BFB"
         buttonTextColor: "#fff"
-        textAlign: center
+  - componentName: Productsection
+    items:
+      title: Coconut
+      tag: coconut
+      link: /product/coconut
+      marginBottom: "0"
+  - componentName: Productsection
+    items:
+      title: Coconut Oil
+      tag: coconut-oil
+      link: 
+      marginBottom: "100px"
 
   - componentName: callToAction
     items:

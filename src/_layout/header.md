@@ -2,9 +2,9 @@
 - menu: "Home"
   menuLink: "/"
 - menu: "About"
-  menuLink: "#about"
+  menuLink: "/about"
 - menu: "Products"
-  menuLink: "#"
+  menuLink: "/product"
 - menu: "Contact"
   menuLink: "#"
 - button:

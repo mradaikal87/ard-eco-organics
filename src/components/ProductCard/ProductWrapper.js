@@ -1,0 +1,39 @@
+import { Box, Container, Typography } from "@mui/material";
+import React from "react";
+import ProductCard from "./ProductCard";
+import Link from "next/link";
+
+export default function ProductWrapper({ data, pageData, tag, ...props }) {
+  let product = pageData?.filter(item =>
+    item.tag === data?.tag ? data?.tag : tag
+  );
+
+  return (
+    <Box
+      component={"section"}
+      className={`product-wrapper ${props?.Class ? props?.Class : ""}`}
+      sx={{
+        marginBottom: data?.marginBottom ? data?.marginBottom : "0px",
+      }}
+    >
+      <Container maxWidth="lg">
+        <div className="product-header">
+          {data?.title && (
+            <Typography
+              variant="h2"
+              className="Heading "
+              sx={{ color: data?.titleTextColor }}
+              dangerouslySetInnerHTML={{ __html: data?.title }}
+            />
+          )}
+          {data?.linkText && (
+            <Link href={data?.link || "#"} className="view-all">
+              {data?.linkText || ""}
+            </Link>
+          )}
+        </div>
+        <ProductCard data={product} pageData={pageData} />
+      </Container>
+    </Box>
+  );
+}

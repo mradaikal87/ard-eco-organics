@@ -6,9 +6,9 @@ metaKeyword: >-
   All products are available
 sem: false
 socialCard: ../../../public/homepage.png
-Title: 'Bulk Coconut Bag'
-slug: bulk-coconut
+Title: 'Coconut'
+slug: coconut
 price: 10
-tag: coconuts
+tag: coconut
 featuredImage: /images/Category-slider/coconut.jpg
 ---

@@ -54,7 +54,6 @@ function Productslider({ data }) {
   const handleTagClick = tag => {
     dispatch(setTag(tag)); // Store the tag in Redux
   };
-
   return (
     <Box component="section" className="Productslider-section">
       <Container>
@@ -63,27 +62,27 @@ function Productslider({ data }) {
           <Slider {...settings}>
             {data?.product?.map((item, index) => (
               <Fragment key={index}>
-                {/* <Link
-                  href={item?.link ? item?.link : "#"}
-                  style={{
-                    width: "95%",
-                  }}
-                  aria-label={item?.productTitle}
-                > */}
+          
                 <Box
                   component={"div"}
                   className="post-box"
                   onClick={() => handleTagClick(item?.tag)}
                 >
-                  <Box
-                    component={"div"}
+                  <Link
+                    href={item?.link ? item?.link : ""}
                     className="post-image"
-                    sx={{
-                      backgroundImage: item?.productImage
-                        ? `url(${item?.productImage})`
-                        : "",
-                    }}
-                  ></Box>
+                    aria-label="See More"
+                  >
+                    <Box
+                      component={"div"}
+                        className="post-image"
+                      sx={{
+                        backgroundImage: item?.productImage
+                          ? `url(${item?.productImage})`
+                          : "",
+                      }}
+                    ></Box>
+                  </Link>
                   <Box component={"div"} className="post-content">
                     <Link href={"#"} aria-label={item?.productTitle}>
                       {item?.productTitle && (
@@ -113,14 +112,12 @@ function Productslider({ data }) {
                         href={item?.link ? item?.link : ""}
                         className="news-seemore-button"
                         aria-label="See More"
-                        target="_blank"
                       >
                         See More <LaunchIcon className="news-launch-icon" />
                       </Link>
                     )}
                   </Box>
                 </Box>
-                {/* </Link> */}
               </Fragment>
             ))}
           </Slider>

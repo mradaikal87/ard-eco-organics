@@ -9,20 +9,62 @@ const cartSlice = createSlice({
     addToCart: (state, action) => {
       const existingItem = state.items.find(item => item?.title === action.payload.title);
       if (existingItem) {
-        existingItem.quantity += action.payload.quantity; // Update quantity if item exists
+        existingItem.quantity += action.payload.quantity; 
       } else {
-        state.items.push(action.payload); // Add new item to cart
+        state.items.push(action.payload);
       }
     },
-    // You can add more reducers for removeFromCart, clearCart, etc.
   },
 });
 
-// Export the action to add an item to the cart
 export const { addToCart } = cartSlice.actions;
 
-// Selector to get cart items
 export const selectCartItems = (state) => state?.cart?.items;
 
-// Export the reducer to be used in the store
-export default cartSlice?.reducer; // Ensure this is exporting the reducer
+export default cartSlice?.reducer;
+
+//localStorage version
+
+// import { createSlice } from '@reduxjs/toolkit';
+
+// const loadCartFromLocalStorage = () => {
+//   try {
+//     const serializedCart = localStorage.getItem('cart');
+//     return serializedCart ? JSON.parse(serializedCart) : [];
+//   } catch (e) {
+//     console.warn('Error loading cart from localStorage', e);
+//     return [];
+//   }
+// };
+
+// const saveCartToLocalStorage = (cart) => {
+//   try {
+//     const serializedCart = JSON.stringify(cart);
+//     localStorage.setItem('cart', serializedCart);
+//   } catch (e) {
+//     console.warn('Error saving cart to localStorage', e);
+//   }
+// };
+
+// const cartSlice = createSlice({
+//   name: 'cart',
+//   initialState: {
+//     items: loadCartFromLocalStorage(),
+//   },
+//   reducers: {
+//     addToCart: (state, action) => {
+//       const existingItem = state.items.find(item => item?.title === action.payload.title);
+//       if (existingItem) {
+//         existingItem.quantity += action.payload.quantity;
+//       } else {
+//         state.items.push(action.payload);
+//       }
+//       saveCartToLocalStorage(state.items);
+//     },
+//     // Optional: clearCart or removeItem can also save to localStorage
+//   },
+// });
+
+// export const { addToCart } = cartSlice.actions;
+// export const selectCartItems = (state) => state?.cart?.items;
+// export default cartSlice.reducer;

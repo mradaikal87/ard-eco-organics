@@ -26,7 +26,7 @@ function HomePage({ data, layoutData, product }) {
                   return (
                     <>
                       <Productslider data={componentdata?.items} />
-                      <ProductCard data={product} />
+                      {/* <ProductCard data={product} /> */}
                     </>
                   );
                 case "contentSection":

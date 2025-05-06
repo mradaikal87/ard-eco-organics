@@ -14,6 +14,8 @@ import BannerSection from "@/components/BannerSection";
 import ContentSection from "@/components/ContentSection";
 import { CallToActionSection } from "@/components/CallToActionSection/CallToActionSection";
 import ProductCard from "@/components/ProductCard/ProductCard";
+import ProductWrapper from "@/components/ProductCard/ProductWrapper";
+import { getcocoOilProduct } from "../../lib/cocoOil";
 
 function Page({ layoutData, page, product }) {
   return (
@@ -23,7 +25,17 @@ function Page({ layoutData, page, product }) {
         <Fragment key={i}>
           {(() => {
             switch (componentdata?.componentName) {
-           
+              case "BannerSection":
+                return <BannerSection data={componentdata?.items} />;
+
+              case "Productsection":
+                return (
+                  <ProductWrapper
+                    data={componentdata?.items}
+                    pageData={product}
+                  />
+                );
+
               case "contentSection":
                 return <ContentSection data={componentdata?.items} />;
               case "callToAction":
@@ -49,17 +61,21 @@ export async function getStaticProps({ params }) {
     }
 
     const layoutData = getLayoutData();
-    const product = await getProductList();
+    const products = await getProductList();
+    const cocoOil = await getcocoOilProduct();
 
     const content = await unified()
       .use(remarkParse)
       .use(remarkHtml)
       .process(currentPage.content);
 
+    const product = [...products, ...cocoOil];
+
     return {
       props: {
         layoutData,
         product,
+        cocoOil,
         page: {
           ...currentPage,
           html: content.value,

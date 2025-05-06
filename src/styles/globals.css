@@ -9,6 +9,9 @@
 @import "../styles/components/contentSecction.css";
 @import "../styles/components/TabSection.css";
 @import "../styles/components/CtaSection.css";
+@import "../styles/components/productCard.css";
+@import "../styles/components/product.css";
+@import "../styles/components/cartPop.css";
 
 @import "../styles/pages/404.css";
 
