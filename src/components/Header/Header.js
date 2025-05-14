@@ -258,7 +258,7 @@ export default function Layout(data, ...props) {
                             return (
                               <Link
                                 className="button-myyellow btn"
-                                target="_blank"
+                                target={item.newwindow ? "_blank" : ""}
                                 key={i}
                                 rel="noreferrer"
                                 style={{
@@ -434,7 +434,7 @@ export default function Layout(data, ...props) {
                         return (
                           <Link
                             className="button-myyellow btn"
-                            target="_blank"
+                            target={item.newwindow ? "_blank" : ""}
                             key={i}
                             rel="noreferrer"
                             style={{

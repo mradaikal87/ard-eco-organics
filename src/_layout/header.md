@@ -9,7 +9,7 @@
   menuLink: /contact
 - button:
     - buttonName: login
-      buttonlink: "#"
+      buttonlink: "/login"
       buttonBgColor: "007cdd"
       newwindow: false
     - buttonName: sign up
