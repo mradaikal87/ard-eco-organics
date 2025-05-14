@@ -18,7 +18,6 @@ function Page({ layoutData, page, product }) {
     productData = product;
   }
 
-  console.log("productData", productData);
   return (
     <Layout layoutData={layoutData}>
       <Seo data={page} />
@@ -105,8 +104,6 @@ export async function getStaticPaths() {
     .map(page => ({
       params: { productslug: page.slug },
     }));
-
-  console.log("paths", paths);
 
   return {
     paths,
