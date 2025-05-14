@@ -8,6 +8,7 @@ import { getLayoutData } from "../../../utils/layoutData";
 import { Seo } from "@/components/Seo/Seo";
 import BannerSection from "@/components/BannerSection";
 import ProductWrapper from "@/components/ProductCard/ProductWrapper";
+import { getcocoOilProduct } from "../../../lib/cocoOil";
 
 function Page({ layoutData, page, product }) {
   let productData = "";
@@ -16,6 +17,8 @@ function Page({ layoutData, page, product }) {
   } else {
     productData = product;
   }
+
+  console.log("productData", productData);
   return (
     <Layout layoutData={layoutData}>
       <Seo data={page} />
@@ -26,7 +29,11 @@ function Page({ layoutData, page, product }) {
               case "BannerSection":
                 return (
                   <>
-                    <BannerSection data={componentdata?.items} />;
+                    <BannerSection
+                      data={componentdata?.items}
+                      class="product-banner"
+                    />
+                    ;
                     {!page?.tag && (
                       <ProductWrapper
                         data={componentdata?.items}
@@ -57,7 +64,11 @@ function Page({ layoutData, page, product }) {
 export async function getStaticProps({ params }) {
   if (params?.productslug) {
     const pages = await getProductList();
-    const currentPage = pages.find(({ slug }) => slug === params?.productslug);
+    const cocoOilpages = await getcocoOilProduct();
+    const allPages = [...pages, ...cocoOilpages];
+    const currentPage = allPages.find(
+      ({ slug }) => slug === params?.productslug
+    );
 
     if (!currentPage) {
       return { notFound: true };
@@ -72,7 +83,7 @@ export async function getStaticProps({ params }) {
     return {
       props: {
         layoutData: layoutData, // Add actual layout data here
-        product: pages,
+        product: allPages,
         page: {
           ...currentPage,
           html: content.value,
@@ -86,12 +97,16 @@ export async function getStaticProps({ params }) {
 
 export async function getStaticPaths() {
   const pages = await getProductList();
+  const cocoOilpages = await getcocoOilProduct();
+  const allPages = [...pages, ...cocoOilpages];
 
-  const paths = pages
+  const paths = allPages
     .filter(page => page?.slug)
     .map(page => ({
       params: { productslug: page.slug },
     }));
+
+  console.log("paths", paths);
 
   return {
     paths,

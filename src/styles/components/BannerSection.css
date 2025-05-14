@@ -3,6 +3,8 @@
   background-repeat: no-repeat;
   background-size: cover;
   min-height: 400px;
+  position: relative;
+  
 }
 .banner-section .banner-content {
   display: flex;
@@ -11,6 +13,10 @@
   text-align: center;
   height: 400px;
   align-items: center;
+}
+.banner-section .banner-content{
+  position: relative;
+  z-index: 1; 
 }
 .banner-section .Heading {
   font-weight: 700;
@@ -27,6 +33,15 @@
   background-color: #00000033;
   padding: 100px 0;
 }
+.banner-section .banner-opacity {
+  background-color: #00000038;
+  position: absolute;
+  height: 100%;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 0;
+}
 @media (max-width: 768px) {
   .banner-section .description {
     width: 80%;
@@ -36,4 +51,7 @@
   .banner-section .description {
     width: 100%;
   }
+}
+.banner-section.product-banner .banner-bg {
+  padding: 0;
 }

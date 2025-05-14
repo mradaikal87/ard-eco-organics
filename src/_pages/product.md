@@ -10,10 +10,11 @@ components:
       title: Our Products
       description: Welcome to ARD Coco – Your One-Stop Destination for Premium Coconut Products! 🌴 Pure Coconut Oil | Fresh Coconuts | Eco-Friendly Coco Peat 🌴
       textalign: center
-      backgroundImage: /images/coco-tree.png
+      backgroundImage: /images/banner/product-banner.jpg
+      banneropacity: true
       button:
         buttonName: Contact Us
-        buttonLink: #
+        buttonLink: /contact
         buttonBackgroundColor: "#194BFB"
         buttonTextColor: "#fff"
   - componentName: Productsection

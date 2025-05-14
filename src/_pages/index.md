@@ -13,7 +13,7 @@ components:
       backgroundImage: /images/coco-tree.png
       button:
         buttonName: Contact Us
-        buttonLink: #
+        buttonLink: /contact
         buttonBackgroundColor: "#194BFB"
         buttonTextColor: "#fff"
 

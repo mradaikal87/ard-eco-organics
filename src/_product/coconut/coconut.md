@@ -12,7 +12,8 @@ components:
       title: Nurture Health, Naturally. Shop Now!
       description: Welcome to ARD Coco – Your One-Stop Destination for Premium Coconut Products! 🌴 Pure Coconut Oil | Fresh Coconuts | Eco-Friendly Coco Peat 🌴
       textalign: center
-      backgroundImage: /images/coco-tree.png
+      backgroundImage: /images/banner/coconut-banner.png
+      banneropacity: true
       button:
         buttonName: Contact Us
         buttonLink: #

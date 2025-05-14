@@ -95,6 +95,7 @@ export default function Layout(data, ...props) {
   const logo = "/logo.png";
 
   const buttonOpenInNewWindow = false;
+
   return (
     <>
       <section
@@ -105,21 +106,11 @@ export default function Layout(data, ...props) {
         {/* {data?. } */}
         <AppBar className="my-header">
           <Container maxWidth="lg">
-            <Toolbar disableGutters>
+            <Toolbar disableGutters className="my-header-inner">
               {/*  logo section starts */}
               <Link
                 className="header-logo-link"
                 href={`${logoUrl}`}
-                style={{
-                  flexGrow: 1,
-                  marginRight: 2,
-                  display: "flex",
-                  fontFamily: "monospace",
-                  fontWeight: 700,
-                  letterSpacing: ".3rem",
-                  color: "inherit",
-                  textDecoration: "none",
-                }}
                 aria-label="Logo"
               >
                 {logoUrl && (
@@ -135,7 +126,7 @@ export default function Layout(data, ...props) {
                 )}
               </Link>
               {/* mobile menu start */}
-              <Box sx={{ display: { xs: "flex", md: "none" } }}>
+              <Box className="mobile-menu-btn">
                 {!anchorElNav ? (
                   <IconButton
                     size="large"
@@ -278,7 +269,7 @@ export default function Layout(data, ...props) {
                                     ? item?.buttonTextColor
                                     : "",
                                 }}
-                                href={item?.buttonLink ? item?.buttonLink : ""}
+                                href={item?.buttonlink ? item?.buttonlink : ""}
                                 aria-label={item?.buttonName}
                               >
                                 {item?.buttonName}
@@ -292,9 +283,11 @@ export default function Layout(data, ...props) {
                 </Menu>
               </Box>
               {/* mobile menu ends */}
-
               {/* desktop menu starts */}
-              <Box sx={{ flexGrow: 0, display: { xs: "none", md: "flex" } }}>
+              <Box
+                sx={{ flexGrow: 0, display: { xs: "none", md: "flex" } }}
+                className="my-header-desktopmenu"
+              >
                 {/* Single menu starts */}
                 {data &&
                   expan?.data?.map((page, index) => {
@@ -426,7 +419,43 @@ export default function Layout(data, ...props) {
                     );
                   })}
                 </Box>
-              )} */}
+              )} */}{" "}
+              <Box>
+                <Box
+                  className="my-header-right"
+                  sx={{ width: "100%", flexGrow: 0 }}
+                >
+                  {data?.data[4]?.button && (
+                    <Box
+                      className="my-header-right "
+                      sx={{ flexGrow: 0, lg: "flex", md: "none" }}
+                    >
+                      {data?.data[4]?.button?.map((item, i) => {
+                        return (
+                          <Link
+                            className="button-myyellow btn"
+                            target="_blank"
+                            key={i}
+                            rel="noreferrer"
+                            style={{
+                              backgroundColor: item?.buttonBgColor
+                                ? item?.buttonBgColor
+                                : "",
+                              color: item?.buttonTextColor
+                                ? item?.buttonTextColor
+                                : "",
+                            }}
+                            href={item?.buttonlink ? item?.buttonlink : ""}
+                            aria-label={item?.buttonName}
+                          >
+                            {item?.buttonName}
+                          </Link>
+                        );
+                      })}
+                    </Box>
+                  )}
+                </Box>
+              </Box>
               <Box className="cart-data" onClick={handleOpenCart}>
                 <span> {itemCount}</span>
               </Box>

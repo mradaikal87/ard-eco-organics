@@ -5,7 +5,7 @@ export default function BannerSection(props) {
   return (
     <Box
       component={"section"}
-      className="banner-section"
+      className={`banner-section ${props?.class || ""}`}
       sx={{
         backgroundImage: `url(${
           props?.data?.backgroundImage ? props?.data?.backgroundImage : ""
@@ -56,36 +56,43 @@ export default function BannerSection(props) {
               )}
               {props?.data?.button && (
                 <Button
-                disableTouchRipple
-                component="a" // Use the "a" component to create a link
-                href={props?.data?.button?.buttonLink ? props?.data?.button?.buttonLink : "/"}
-                target="_blank" // Add the target attribute to open the link in a new tab
-                className="static-cta-button btn"
-                aria-label={props?.data?.button?.buttonName}
-                gtmlinkname={props?.data?.button?.buttonName}
-                gtmlinkcontext="Static Cta Section"
-                sx={{
-                  backgroundColor: props?.data?.button?.buttonBackgroundColor,
-                  color: props?.data?.button?.buttonTextColor,
-                  transition: "0.6s",
-                  "&:hover": {
-                    backgroundColor:
-                    props?.data?.button?.buttonBackgroundHoverColor
+                  disableTouchRipple
+                  component="a" // Use the "a" component to create a link
+                  href={
+                    props?.data?.button?.buttonLink
+                      ? props?.data?.button?.buttonLink
+                      : "/"
+                  }
+                  target="_blank" // Add the target attribute to open the link in a new tab
+                  className="static-cta-button btn"
+                  aria-label={props?.data?.button?.buttonName}
+                  gtmlinkname={props?.data?.button?.buttonName}
+                  gtmlinkcontext="Static Cta Section"
+                  sx={{
+                    backgroundColor: props?.data?.button?.buttonBackgroundColor,
+                    color: props?.data?.button?.buttonTextColor,
+                    transition: "0.6s",
+                    "&:hover": {
+                      backgroundColor: props?.data?.button
+                        ?.buttonBackgroundHoverColor
                         ? props?.data?.button?.buttonBackgroundHoverColor
                         : "",
-                    color: props?.data?.button?.textHoverColor
-                      ? props?.data?.button?.textHoverColor
-                      : "",
-                  },
-                }}
-                endIcon={props?.data?.button?.ButtonIcon}
-              >
-                {props?.data?.button?.buttonName}
-              </Button>
+                      color: props?.data?.button?.textHoverColor
+                        ? props?.data?.button?.textHoverColor
+                        : "",
+                    },
+                  }}
+                  endIcon={props?.data?.button?.ButtonIcon}
+                >
+                  {props?.data?.button?.buttonName}
+                </Button>
               )}
             </Box>
           </Box>
         </Container>
+        {props?.data?.banneropacity && (
+          <Box component={"div"} className="banner-opacity " />
+        )}
       </Box>
     </Box>
   );

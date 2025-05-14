@@ -16,6 +16,7 @@ import { CallToActionSection } from "@/components/CallToActionSection/CallToActi
 import ProductCard from "@/components/ProductCard/ProductCard";
 import ProductWrapper from "@/components/ProductCard/ProductWrapper";
 import { getcocoOilProduct } from "../../lib/cocoOil";
+import ContactForm from "@/components/ContactForm";
 
 function Page({ layoutData, page, product }) {
   return (
@@ -40,6 +41,8 @@ function Page({ layoutData, page, product }) {
                 return <ContentSection data={componentdata?.items} />;
               case "callToAction":
                 return <CallToActionSection data={componentdata?.items} />;
+              case "contectform":
+                return <ContactForm data={componentdata?.items} />;
               default:
                 return null;
             }

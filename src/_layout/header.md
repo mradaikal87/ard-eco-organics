@@ -6,14 +6,14 @@
 - menu: "Products"
   menuLink: "/product"
 - menu: "Contact"
-  menuLink: "#"
+  menuLink: /contact
 - button:
     - buttonName: login
       buttonlink: "#"
       buttonBgColor: "007cdd"
       newwindow: false
     - buttonName: sign up
-      buttonlink: "#"
+      buttonlink: /signup
       buttonBgColor: "007cdd"
-      newwindow: true
+      newwindow: false
 ---

@@ -1,36 +1,37 @@
 // pages/api/sendEmail.js
 import nodemailer from 'nodemailer';
 
-export default async (req, res) => {
+export default async function handler(req, res) {
   if (req.method === 'POST') {
-    const { firstName, lastName, mobileNumber, email, message } = req.body;
+    // ✅ Match these names exactly with frontend
+    const { firstName, lastName, email, phone, enquiry } = req.body;
 
-    // Create the transporter for the email service
     const transporter = nodemailer.createTransport({
-      service: 'gmail', // Use the service you're using (e.g., gmail, outlook)
+      service: 'gmail',
       auth: {
-        user: process.env.EMAIL_USER,  // Your email address
-        pass: process.env.EMAIL_PASS,  // Your email password or app password
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
       },
     });
 
     const mailOptions = {
-      from: email,
-      to: process.env.RECEIVER_EMAIL, // Receiver email address
+      from: process.env.EMAIL_USER,
+      to: process.env.RECEIVER_EMAIL,
       subject: `New Contact Form Submission from ${firstName} ${lastName}`,
       text: `
         First Name: ${firstName}
         Last Name: ${lastName}
-        Mobile Number: ${mobileNumber}
         Email: ${email}
-        Message: ${message}
+        Phone: ${phone}
+        Message: ${enquiry}
       `,
       html: `
+        <h3>New Contact Form Submission</h3>
         <p><strong>First Name:</strong> ${firstName}</p>
         <p><strong>Last Name:</strong> ${lastName}</p>
-        <p><strong>Mobile Number:</strong> ${mobileNumber}</p>
         <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Message:</strong> ${message}</p>
+        <p><strong>Phone:</strong> ${phone}</p>
+        <p><strong>Message:</strong> ${enquiry}</p>
       `,
     };
 
@@ -38,10 +39,11 @@ export default async (req, res) => {
       await transporter.sendMail(mailOptions);
       return res.status(200).json({ success: true });
     } catch (error) {
-      console.error('Error sending email:', error);
+      console.error('Email send error:', error);
       return res.status(500).json({ success: false, error: 'Failed to send email' });
     }
   } else {
-    return res.status(405).json({ success: false, error: 'Method Not Allowed' });
+    res.setHeader('Allow', ['POST']);
+    return res.status(405).end(`Method ${req.method} Not Allowed`);
   }
-};
+}

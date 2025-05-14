@@ -29,7 +29,7 @@ components:
       imagePosition:
       button:
         buttonName: Contact Us
-        buttonUrl: "#"
+        buttonUrl: /contact
         buttonBackgroundColor: "#FAB700"
         buttonTextColor: "#080D22"
         openInNewWindow:
