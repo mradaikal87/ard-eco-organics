@@ -23,14 +23,14 @@ export default async function handler(req, res) {
         longitude,
       } = req.body;
 
-      // Ensure all required address fields are present
+      // Check required address fields
       if (!address1 || !city || !state || !zipCode || !country) {
         return res
           .status(400)
           .json({ error: "All required address fields must be provided." });
       }
 
-      // ✅ Check if email already exists
+      // Check for duplicate email
       const existingUser = await User.findOne({ email });
       if (existingUser) {
         return res
