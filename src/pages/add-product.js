@@ -22,12 +22,12 @@ import IconButton from "@mui/material/IconButton";
 export default function AddProduct() {
   const [formData, setFormData] = useState({
     name: "",
-    category: "",
-    quantity: "",
-    description: "",
-    price: "",
+    Category: "",
+    Quantity: "",
+    Description: "",
+    Price: "",
     Weight: "",
-    slug: "",
+    Slug: "",
   });
   const [imageFile, setImageFile] = useState(null);
   const [message, setMessage] = useState("");
@@ -73,12 +73,12 @@ export default function AddProduct() {
         fetchProducts();
         setFormData({
           name: "",
-          category: "",
-          quantity: "",
-          description: "",
-          price: "",
+          Category: "",
+          Quantity: "",
+          Description: "",
+          Price: "",
           Weight: "",
-          slug: "",
+          Slug: "",
         });
 
         setImageFile(null);
@@ -177,10 +177,10 @@ export default function AddProduct() {
           </Grid>
           <Grid item xs={12}>
             <TextField
-              name="slug"
+              name="Slug"
               label="Slug (e.g., product-name)"
               fullWidth
-              value={formData.slug}
+              value={formData.Slug}
               onChange={handleChange}
             />
           </Grid>
@@ -261,7 +261,7 @@ export default function AddProduct() {
                     <TableCell>{prod.Quantity}</TableCell>
                     <TableCell>{prod.Price}</TableCell>
                     <TableCell>{prod.weight}</TableCell>
-                    <TableCell>{prod.slug}</TableCell>
+                    <TableCell>{prod.Slug}</TableCell>
                     <TableCell>
                       {prod.ProductImage ? (
                         <img

@@ -58,7 +58,7 @@ export default async function handler(req, res) {
         Quantity: Number(Quantity),
         Description,
         Price: Number(Price),
-        Weight,
+        Weight:Number(Weight),
         slug,
         ProductImage,
       });

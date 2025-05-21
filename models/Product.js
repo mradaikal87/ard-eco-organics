@@ -6,8 +6,8 @@ const ProductSchema = new mongoose.Schema({
   Quantity: Number,
   Description: String,
   Price: Number,
-  weight: String,
-  slug: String,
+  Weight: Number,
+  Slug: String,
   ProductImage: String,
 });
 
