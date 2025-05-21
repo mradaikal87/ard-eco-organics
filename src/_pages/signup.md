@@ -1,5 +1,5 @@
 ---
-metaTitle: ARD CoCo-signup
+metaTitle: ARD Eco Organics - signup
 metaDescription: Earn for sharing your data and allow loved ones to inherit what you earn.
 metaKeyword: Sign up
 sem: false

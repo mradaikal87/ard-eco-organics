@@ -1,7 +1,7 @@
 ---
-metaTitle: About
+metaTitle: ARD Eco Organics - Contact
 metaDescription: Earn for sharing your data and allow loved ones to inherit what you earn.
-metaKeyword: About
+metaKeyword: Contact
 sem: false
 socialCard: /images/ecosystem.png
 components:

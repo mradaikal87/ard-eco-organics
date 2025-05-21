@@ -4,9 +4,9 @@ import ProductCard from "./ProductCard";
 import Link from "next/link";
 
 export default function ProductWrapper({ data, pageData, tag, ...props }) {
-  let product = pageData?.filter(item =>
-    item.tag === data?.tag ? data?.tag : tag
-  );
+  let product = pageData
+    ?.filter(item => item.tag === (data?.tag ?? tag)) // Filter by tag
+    ?.sort((a, b) => a.weight - b.weight);
 
   return (
     <Box

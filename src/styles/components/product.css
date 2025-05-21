@@ -1,16 +1,14 @@
-.product-wrapper{
-    padding: 80px 0 0px;
+.product-wrapper {
+  padding: 80px 0 0px;
+  position: relative;
+  min-height: 400px;
 }
-.product-wrapper .Heading{
-    font-size: 38px;
+.product-wrapper .Heading {
+  font-size: 38px;
 }
-.product-wrapper:last-child{
-    margin-bottom: 80px;
+.product-wrapper:last-child {
+  margin-bottom: 80px;
 }
-.product-wrapper .product-header{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 40px;
-
+.product-wrapper .product-header {
+  margin-bottom: 40px;
 }

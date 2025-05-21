@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const ProductSchema = new mongoose.Schema({
   name: String,
@@ -6,7 +6,9 @@ const ProductSchema = new mongoose.Schema({
   Quantity: Number,
   Description: String,
   Price: Number,
+  weight: String,
+  slug: String,
   ProductImage: String,
-}, { timestamps: true });
+});
 
-export default mongoose.models.Product || mongoose.model('Product', ProductSchema);
+export default mongoose.models.Product || mongoose.model("Product", ProductSchema);

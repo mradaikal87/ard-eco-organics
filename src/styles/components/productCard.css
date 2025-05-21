@@ -12,8 +12,9 @@
   margin-top: 10px;
   padding: 10px;
   border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); */
   transition: box-shadow 0.3s ease-in-out;
+  justify-content: center;
 }
 .read-more {
   color: #000000;
@@ -22,4 +23,25 @@
 .read-more:hover {
   color: #fab700;
   text-decoration: underline;
+}
+.flip-card {
+  perspective: 1000px;
+}
+.flip-card-inner {
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+  position: relative;
+}
+.flip-card.flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+.flip-card-front,
+.flip-card-back {
+  position: absolute;
+  width: 100%;
+  backface-visibility: hidden;
+  border-radius: 8px;
+}
+.flip-card-back {
+  transform: rotateY(180deg);
 }

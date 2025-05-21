@@ -9,6 +9,7 @@ import { Seo } from "@/components/Seo/Seo";
 import BannerSection from "@/components/BannerSection";
 import ProductWrapper from "@/components/ProductCard/ProductWrapper";
 import { getcocoOilProduct } from "../../../lib/cocoOil";
+import { getvermiProduct } from "../../../lib/vermicompost";
 
 function Page({ layoutData, page, product }) {
   let productData = "";
@@ -17,7 +18,7 @@ function Page({ layoutData, page, product }) {
   } else {
     productData = product;
   }
-
+  console.log("productData", product);
   return (
     <Layout layoutData={layoutData}>
       <Seo data={page} />
@@ -64,7 +65,8 @@ export async function getStaticProps({ params }) {
   if (params?.productslug) {
     const pages = await getProductList();
     const cocoOilpages = await getcocoOilProduct();
-    const allPages = [...pages, ...cocoOilpages];
+    const vermipages = await getvermiProduct();
+    const allPages = [...pages, ...cocoOilpages, ...vermipages];
     const currentPage = allPages.find(
       ({ slug }) => slug === params?.productslug
     );
@@ -97,7 +99,8 @@ export async function getStaticProps({ params }) {
 export async function getStaticPaths() {
   const pages = await getProductList();
   const cocoOilpages = await getcocoOilProduct();
-  const allPages = [...pages, ...cocoOilpages];
+  const vermipages = await getvermiProduct();
+  const allPages = [...pages, ...cocoOilpages, ...vermipages];
 
   const paths = allPages
     .filter(page => page?.slug)

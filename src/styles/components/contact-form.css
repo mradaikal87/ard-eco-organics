@@ -1,5 +1,4 @@
 .contact-form {
-  height: 100vh;
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -29,6 +28,17 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
+}
+.contact-form .product-item {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.contact-form .product-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 10px;
 }
 
 @media only screen and (max-width: 800px) {

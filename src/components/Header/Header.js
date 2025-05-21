@@ -20,10 +20,17 @@ import { KeyboardArrowUp } from "@mui/icons-material";
 import HomeIcon from "@mui/icons-material/Home";
 import { useSelector } from "react-redux";
 import cartImage from "../../../public/images/cart.png";
-import { selectCartItems } from "../../../redux/slice/cartSlice";
+import {
+  selectCartItems,
+  removeFromCart,
+} from "../../../redux/slice/cartSlice";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX } from "@fortawesome/free-solid-svg-icons";
 import { useRouter } from "next/router";
+import { useDispatch } from "react-redux";
+// import {  } from '@/redux/slide/cartSlice';
+import DeleteIcon from "@mui/icons-material/Delete";
+
 const cache = createCache({
   key: "css",
   prepend: true,
@@ -34,6 +41,8 @@ export default function Layout(data, ...props) {
     (total, item) => total + item?.quantity,
     0
   );
+
+  const dispatch = useDispatch();
 
   // /**** menu open/close function mobile *****/
   const [anchorElNav, setAnchorElNav] = React.useState(null);
@@ -499,20 +508,31 @@ export default function Layout(data, ...props) {
                                   <Typography variant="body1" className="price">
                                     ₹{item?.price} <span>EXC. Taxes</span>
                                   </Typography>
+
+                                  <DeleteIcon
+                                    onClick={() =>
+                                      dispatch(
+                                        removeFromCart({ title: item.title })
+                                      )
+                                    }
+                                    style={{
+                                      cursor: "pointer",
+                                      color: "red",
+                                      marginLeft: "auto",
+                                    }}
+                                  />
                                 </Box>
                               </Box>
                             );
                           })}
 
                           <Box className="cart-button">
-                            <Link href="/cart" className="button-myyellow btn">
-                              View Cart
-                            </Link>
                             <Link
-                              href="/checkout"
+                              href="/contact"
                               className="button-myyellow btn"
+                              onClick={handleCloseCart}
                             >
-                              Checkout
+                              Send Enquiry
                             </Link>
                           </Box>
                         </>

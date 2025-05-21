@@ -17,6 +17,7 @@ import ProductCard from "@/components/ProductCard/ProductCard";
 import ProductWrapper from "@/components/ProductCard/ProductWrapper";
 import { getcocoOilProduct } from "../../lib/cocoOil";
 import ContactForm from "@/components/ContactForm";
+import { getvermiProduct } from "../../lib/vermicompost";
 
 function Page({ layoutData, page, product }) {
   return (
@@ -66,13 +67,14 @@ export async function getStaticProps({ params }) {
     const layoutData = getLayoutData();
     const products = await getProductList();
     const cocoOil = await getcocoOilProduct();
+    const vermi = await getvermiProduct();
 
     const content = await unified()
       .use(remarkParse)
       .use(remarkHtml)
       .process(currentPage.content);
 
-    const product = [...products, ...cocoOil];
+    const product = [...products, ...cocoOil, ...vermi];
 
     return {
       props: {

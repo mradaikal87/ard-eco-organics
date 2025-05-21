@@ -1,5 +1,5 @@
 ---
-metaTitle: Product
+metaTitle: ARD Eco Organics - Product
 metaDescription: Earn for sharing your data and allow loved ones to inherit what you earn.
 metaKeyword: About
 sem: false
@@ -8,7 +8,7 @@ components:
   - componentName: BannerSection
     items:
       title: Our Products
-      description: Welcome to ARD Coco – Your One-Stop Destination for Premium Coconut Products! 🌴 Pure Coconut Oil | Fresh Coconuts | Eco-Friendly Coco Peat 🌴
+      description: Welcome to ARD Eco Organics – Your One-Stop Destination for Premium Coconut Products! 🌴 Pure Coconut Oil | Fresh Coconuts | Eco-Friendly Coco Peat 🌴
       textalign: center
       backgroundImage: /images/banner/product-banner.jpg
       banneropacity: true
@@ -29,12 +29,18 @@ components:
       tag: coconut-oil
       link: 
       marginBottom: "100px"
+  - componentName: Productsection
+    items:
+      title: Vermi Compost
+      tag: vermi-compost
+      link: 
+      marginBottom: "100px"
 
   - componentName: callToAction
     items:
       title: Experience the Goodness of Nature Today!
       description:
-        Discover the purity of coconuts with ARD Coco’s natural, organic, and eco-friendly products. Whether you're seeking premium coconut oil, fresh coconuts, or sustainable coco peat solutions, we have something just for you.</br> <br/> 🌴 Shop Now and embrace the benefits of nature in every product.
+        Discover the purity of coconuts with ARD Eco Organics’s natural, organic, and eco-friendly products. Whether you're seeking premium coconut oil, fresh coconuts, or sustainable coco peat solutions, we have something just for you.</br> <br/> 🌴 Shop Now and embrace the benefits of nature in every product.
         </br> <br/>🌱 Partner with us to make sustainable living a reality. </br> <br/> let’s grow together – for your well-being and the planet’s future!
       backgroundImage: /asset/cta-image.webp
       imagePosition:

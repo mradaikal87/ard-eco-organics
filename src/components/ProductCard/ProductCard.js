@@ -47,7 +47,8 @@ export default function ProductCard({ pageData, ...props }) {
   const [open, setOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [quantity, setQuantity] = useState(1); // Default quantity is 1
-
+  const [flippedIndex, setFlippedIndex] = useState(null);
+  ("filteredProduct", selectedProduct);
   const handleOpen = product => {
     setSelectedProduct(product);
     setOpen(true);
@@ -78,6 +79,14 @@ export default function ProductCard({ pageData, ...props }) {
     }
   };
 
+  const handleFlip = index => {
+    setFlippedIndex(index);
+  };
+
+  const handleUnflip = () => {
+    setFlippedIndex(null);
+  };
+
   const displayproduct =
     filteredProduct?.length > 0 ? filteredProduct : props?.data;
   return (
@@ -86,7 +95,6 @@ export default function ProductCard({ pageData, ...props }) {
       className={`product-card-section ${props?.Class ? props?.Class : ""}`}
     >
       <Container maxWidth="lg">
-        {/* Slick Slider Wrapper */}
         {pageData?.title && (
           <Typography variant="h3">{pageData?.title}</Typography>
         )}
@@ -95,51 +103,100 @@ export default function ProductCard({ pageData, ...props }) {
           {displayproduct.map((product, index) => {
             if (!product.price) return null;
             return (
-              <Grid2 key={index} md={3} sm={6} xs={12}>
-                <Card
-                  sx={{
-                    maxWidth: 345,
-                    margin: "auto",
-                    boxShadow: 3,
-                    borderRadius: 2,
-                  }}
+              <Grid2
+                key={index}
+                md={3}
+                sm={6}
+                xs={12}
+                onMouseEnter={() => handleFlip(index)}
+                onMouseLeave={() => handleUnflip(index)}
+              >
+                <div
+                  className={`flip-card ${
+                    flippedIndex === index ? "flipped" : ""
+                  }`}
                 >
-                  <CardMedia
-                    component="img"
-                    height="200"
-                    image={product.featuredImage}
-                    alt={product.Title}
-                  />
-                  <CardContent>
-                    <Typography gutterBottom variant="h6" component="div">
-                      {product.Title}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {product.description}
-                    </Typography>
-                    <Typography
-                      variant="h5"
-                      sx={{ marginTop: 1, fontWeight: "bold" }}
-                    >
-                      ₹{product.price}
-                    </Typography>
-                  </CardContent>
-                  <CardActions className="card-actions">
-                    <div
-                      size="small"
-                      className="add-to-cart"
-                      onClick={() => handleOpen(product)}
-                    >
-                      <FontAwesomeIcon icon={faCartShopping} />
+                  <div className="flip-card-inner">
+                    {/* Front Side */}
+                    <div className="flip-card-front">
+                      <Card
+                        sx={{
+                          maxWidth: 345,
+                          margin: "auto",
+                          boxShadow: 3,
+                          borderRadius: 2,
+                        }}
+                      >
+                        <CardMedia
+                          component="img"
+                          height="200"
+                          image={product.featuredImage}
+                          alt={product.Title}
+                        />
+                        <CardContent>
+                          <Typography gutterBottom variant="h6" component="div">
+                            {product.Title}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {product.description}
+                          </Typography>
+                          <Typography
+                            variant="h5"
+                            sx={{ marginTop: 1, fontWeight: "bold" }}
+                          >
+                            ₹{product.price}
+                          </Typography>
+                        </CardContent>
+                        {/* <CardActions className="card-actions">
+                          <Button
+                            onClick={() => handleFlip(index)}
+                            className="read-more"
+                          >
+                            View Details
+                          </Button>
+                        </CardActions> */}
+                      </Card>
                     </div>
-                    <Link
-                      href={`/product/${product?.slug}`}
-                      className="read-more"
-                    >
-                      View Details
-                    </Link>
-                  </CardActions>
-                </Card>
+
+                    {/* Back Side */}
+                    <div className="flip-card-back">
+                      <Card
+                        sx={{
+                          maxWidth: 345,
+                          margin: "auto",
+                          boxShadow: 3,
+                          borderRadius: 2,
+                          padding: 2,
+                          height: "100%",
+                        }}
+                      >
+                        <CardMedia
+                          component="img"
+                          height="200"
+                          image={product.productImage}
+                          alt={product.Title}
+                        />
+
+                        <Typography variant="h6" gutterBottom>
+                          {product.Title}
+                        </Typography>
+                        <Typography variant="body2" paragraph>
+                          {product.longDescription ||
+                            "More product details can go here..."}
+                        </Typography>
+                        <div className="card-actions">
+                          <div
+                            size="small"
+                            className="add-to-cart"
+                            onClick={() => handleOpen(product)}
+                          >
+                            <FontAwesomeIcon icon={faCartShopping} />
+                          </div>
+                        </div>
+                      </Card>
+                    </div>
+                  </div>
+                </div>
               </Grid2>
             );
           })}
@@ -178,7 +235,9 @@ export default function ProductCard({ pageData, ...props }) {
               <Table sx={{ marginTop: 2 }}>
                 <TableBody>
                   <TableRow>
-                    <TableCell>Price per Piece</TableCell>
+                    <TableCell>
+                      Price per {selectedProduct?.weight}{selectedProduct?.tag === "coconut" ? "kg / bag" : ""}
+                    </TableCell>
                     <TableCell>₹{selectedProduct?.price}/piece</TableCell>
                   </TableRow>
                   <TableRow>
@@ -201,8 +260,8 @@ export default function ProductCard({ pageData, ...props }) {
             </DialogContentText>
           </DialogContent>
 
-          <DialogActions>
-            <Button onClick={handleConfirm} color="secondary" autoFocus>
+          <DialogActions sx={{ justifyContent: "center" }}>
+            <Button className="btn" onClick={handleConfirm}>
               Confirm
             </Button>
           </DialogActions>

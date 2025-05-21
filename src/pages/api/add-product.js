@@ -1,102 +1,110 @@
-import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
-import connectToDatabase from '../../../lib/mongodb';
-import Product from '../../../models/Product'; // you'll need to create this
+// /pages/api/product.js
 
-// Ensure the upload folder exists
-const uploadDir = path.join(process.cwd(), 'public/uploads');
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+import connectToDatabase from "../../../lib/mongodb";
+import Product from "../../../models/Product";
+
+// Ensure upload directory exists
+const uploadDir = path.join(process.cwd(), "public/uploads");
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
 // Multer config
 const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
+  destination: (req, file, cb) => {
     cb(null, uploadDir);
   },
-  filename: function (req, file, cb) {
-    cb(null, Date.now() + '-' + file.originalname);
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + "-" + file.originalname);
   },
 });
 const upload = multer({ storage });
 
+// Disable default body parser for file uploads
 export const config = {
   api: {
     bodyParser: false,
   },
 };
 
-// export default async function handler(req, res) {
-//   if (req.method === 'POST') {
-//     await connectToDatabase(); // ✅ connect to MongoDB
-
-//     upload.single('ProductImage')(req, res, async function (err) {
-//       if (err) {
-//         return res.status(500).json({ success: false, error: err.message });
-//       }
-
-//       const { name, Category, Quantity, Description, Price } = req.body;
-//       const ProductImage = req.file ? `/uploads/${req.file.filename}` : null;
-
-//       try {
-//         const product = await Product.create({
-//           name,
-//           Category,
-//           Quantity: Number(Quantity),
-//           Description,
-//           Price: Number(Price),
-//           ProductImage,
-//         });
-
-//         res.status(200).json({ success: true, product });
-//       } catch (dbError) {
-//         console.error('MongoDB Error:', dbError);
-//         res.status(500).json({ success: false, error: 'Failed to save to database' });
-//       }
-//     });
-//   } else {
-//     res.status(405).json({ success: false, error: `Method '${req.method}' Not Allowed` });
-//   }
-// }
-
+// Helper to wrap middleware in a promise
+const runMiddleware = (req, res, fn) => {
+  return new Promise((resolve, reject) => {
+    fn(req, res, (result) => {
+      if (result instanceof Error) {
+        return reject(result);
+      }
+      return resolve(result);
+    });
+  });
+};
 
 export default async function handler(req, res) {
-  await connectToDatabase(); // ensure DB connection for all methods
+  await connectToDatabase();
 
-  if (req.method === 'POST') {
-    upload.single('ProductImage')(req, res, async function (err) {
-      if (err) {
-        return res.status(500).json({ success: false, error: err.message });
-      }
+  if (req.method === "POST") {
+    try {
+      await runMiddleware(req, res, upload.single("ProductImage"));
 
-      const { name, Category, Quantity, Description, Price } = req.body;
+      const { name, Category, Quantity, Description, Price, Weight, slug } = req.body;
       const ProductImage = req.file ? `/uploads/${req.file.filename}` : null;
 
-      try {
-        const product = await Product.create({
-          name,
-          Category,
-          Quantity: Number(Quantity),
-          Description,
-          Price: Number(Price),
-          ProductImage,
-        });
+      const product = await Product.create({
+        name,
+        Category,
+        Quantity: Number(Quantity),
+        Description,
+        Price: Number(Price),
+        Weight,
+        slug,
+        ProductImage,
+      });
 
-        res.status(200).json({ success: true, product });
-      } catch (dbError) {
-        console.error('MongoDB Error:', dbError);
-        res.status(500).json({ success: false, error: 'Failed to save to database' });
-      }
-    });
-  } else if (req.method === 'GET') {
+      return res.status(201).json({ success: true, product });
+    } catch (err) {
+      console.error("Upload or DB Error:", err);
+      return res.status(500).json({ success: false, error: err.message || "Server Error" });
+    }
+  }
+
+  else if (req.method === "GET") {
     try {
       const products = await Product.find({});
-      res.status(200).json(products);
+      return res.status(200).json(products);
     } catch (err) {
-      res.status(500).json({ success: false, error: 'Failed to fetch products' });
+      return res.status(500).json({ success: false, error: "Failed to fetch products" });
     }
-  } else {
-    res.status(405).json({ success: false, error: `Method '${req.method}' Not Allowed` });
+  }
+
+  else if (req.method === "DELETE") {
+    const { id } = req.query;
+
+    try {
+      const product = await Product.findById(id);
+      if (!product) {
+        return res.status(404).json({ success: false, error: "Product not found" });
+      }
+
+      // Delete image from file system if exists
+      if (product.ProductImage) {
+        const imagePath = path.join(process.cwd(), "public", product.ProductImage);
+        if (fs.existsSync(imagePath)) {
+          fs.unlinkSync(imagePath);
+        }
+      }
+
+      await Product.findByIdAndDelete(id);
+      return res.status(200).json({ success: true, message: "Product deleted" });
+    } catch (err) {
+      console.error("Delete Error:", err);
+      return res.status(500).json({ success: false, error: "Failed to delete product" });
+    }
+  }
+
+  else {
+    return res.status(405).json({ success: false, error: `Method ${req.method} Not Allowed` });
   }
 }

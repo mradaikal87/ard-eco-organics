@@ -12,6 +12,10 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import SignupForm from "../SignupForm/SignupForm";
 import LoginForm from "../LoginForm/LoginForm";
+import { useSelector } from "react-redux";
+import { selectCartItems } from "../../../redux/slice/cartSlice";
+import Link from "next/link";
+import Image from "next/image";
 
 const validationSchema = Yup.object({
   firstName: Yup.string().required("First name is required"),
@@ -26,6 +30,8 @@ const validationSchema = Yup.object({
 });
 
 export default function ContactForm(props) {
+  const cartItems = useSelector(selectCartItems); // Access the cart items
+
   const formik = useFormik({
     initialValues: {
       firstName: "",
@@ -33,6 +39,7 @@ export default function ContactForm(props) {
       email: "",
       phone: "",
       enquiry: "",
+      OrderProduct: [], // Include cart items in the initial values"",
     },
     validationSchema: validationSchema,
     onSubmit: async (values, { resetForm }) => {
@@ -40,7 +47,11 @@ export default function ContactForm(props) {
         const response = await fetch("/api/sendEmail", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(values),
+          // body: JSON.stringify(values),
+          body: JSON.stringify({
+            ...values,
+            OrderProduct: cartItems.length > 0 ? cartItems : [],
+          }), // Include cartItems
         });
 
         const result = await response.json();
@@ -149,6 +160,51 @@ export default function ContactForm(props) {
                       }
                       helperText={formik.touched.phone && formik.errors.phone}
                     />
+                  </Grid>
+                  <Grid item xs={12}>
+                    {cartItems?.length > 0 ? (
+                      <>
+                        {cartItems?.map((item, index) => {
+                          return (
+                            <Box className="product-item" key={index}>
+                              <Image
+                                src={item?.featuredImage}
+                                alt={item?.title}
+                                width={100}
+                                height={100}
+                              />
+
+                              <Box className="product-details">
+                                {/* <Link href={`/product/${item?.slug}`}> */}
+                                <Typography
+                                  variant="h6"
+                                  className="product-title"
+                                >
+                                  {item?.title}
+                                </Typography>
+                                {/* </Link> */}
+                                {item?.quantity && (
+                                  <Typography
+                                    variant="h6"
+                                    className="product-price"
+                                  >
+                                    Quantity: {item?.quantity}
+                                  </Typography>
+                                )}
+                                <Typography
+                                  variant="body1"
+                                  className="product-price"
+                                >
+                                  ₹{item?.price} <span>EXC. Taxes</span>
+                                </Typography>
+                              </Box>
+                            </Box>
+                          );
+                        })}
+                      </>
+                    ) : (
+                      ""
+                    )}
                   </Grid>
                   <Grid item xs={12}>
                     <TextField

@@ -6,9 +6,7 @@ metaKeyword: >-
   All products are available
 sem: false
 socialCard: ../../../public/homepage.png
-Title: 'Bulk Coconut Bag'
 slug: coconut-oil
-price: 10
 tag: coconut-oil
 components:
   - componentName: BannerSection
@@ -22,4 +20,10 @@ components:
         buttonLink: #
         buttonBackgroundColor: "#194BFB"
         buttonTextColor: "#fff"
+  - componentName: Productsection
+    items:
+      title: Coconut Oil
+      tag: coconut-oil
+      link: /product/coconut-oil
+      marginBottom: "0"
 ---
