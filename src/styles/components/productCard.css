@@ -1,3 +1,53 @@
+.flip-card {
+  perspective: 1000px;
+  margin: 20px 0;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+  min-height: 400px;
+}
+
+.flip-card.flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card-front,
+.flip-card-back {
+  position: absolute;
+  width: 100%;
+  backface-visibility: hidden;
+  top: 0;
+  left: 0;
+  height: 85%;
+}
+.flip-card-back .MuiPaper-rounded {
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+}
+.flip-card-front .MuiPaper-rounded {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.flip-card-front {
+  z-index: 2;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  width: 90%;
+}
 .add-to-cart {
   background-color: #fab700;
   align-items: center;
@@ -5,43 +55,7 @@
   padding: 10px;
   border-radius: 10px;
 }
-.card-actions {
-  justify-content: space-between;
-  display: flex;
-  align-items: center;
-  margin-top: 10px;
-  padding: 10px;
-  border-radius: 10px;
-  /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); */
-  transition: box-shadow 0.3s ease-in-out;
-  justify-content: center;
-}
-.read-more {
-  color: #000000;
-  transition: 0.6s ease;
-}
-.read-more:hover {
-  color: #fab700;
-  text-decoration: underline;
-}
-.flip-card {
-  perspective: 1000px;
-}
-.flip-card-inner {
-  transition: transform 0.6s;
-  transform-style: preserve-3d;
-  position: relative;
-}
-.flip-card.flipped .flip-card-inner {
-  transform: rotateY(180deg);
-}
-.flip-card-front,
-.flip-card-back {
-  position: absolute;
-  width: 100%;
-  backface-visibility: hidden;
-  border-radius: 8px;
-}
 .flip-card-back {
   transform: rotateY(180deg);
+  z-index: 1;
 }

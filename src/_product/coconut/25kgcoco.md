@@ -12,6 +12,6 @@ longDescription: Contains approximately 31–36 coconuts per bag (25kg)
 slug: 25-kg-coco
 price: 1500
 tag: coconut
-featuredImage: /images/Category-slider/coconut.jpg
-productImage: /images/product/coconut/ard-coco-bag.avif
+featuredImage: /images/product/coconut/ard-coco-bag.avif
+
 ---

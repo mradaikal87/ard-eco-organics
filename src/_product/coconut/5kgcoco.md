@@ -12,7 +12,7 @@ longDescription: Contains approximately 6–7 coconuts per bag (5kg)
 price: 350
 slug: five-kg-coco
 tag: coconut
-featuredImage: /images/Category-slider/coconut.jpg
-productImage: /images/product/coconut/ard-coco-bag.avif
+featuredImage:  /images/product/coconut/ard-coco-bag.avif
+
 
 ---

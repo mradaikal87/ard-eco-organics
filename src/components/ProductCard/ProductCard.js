@@ -19,20 +19,17 @@ import {
   TextField,
 } from "@mui/material";
 import React, { useState } from "react";
-import { useDispatch, useSelector } from "react-redux"; // Import useSelector to get the tag from Redux
+import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../../../redux/slice/cartSlice";
 import CloseIcon from "@mui/icons-material/Close";
-// Import Slick Slider Styles
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCartShopping } from "@fortawesome/free-solid-svg-icons";
-import Link from "next/link";
 import Grid2 from "@mui/material/Unstable_Grid2";
 
 export default function ProductCard({ pageData, ...props }) {
   const dispatch = useDispatch();
-
   const selectedTag = useSelector(state => state.tag.value);
 
   let filteredProduct = [];
@@ -40,19 +37,17 @@ export default function ProductCard({ pageData, ...props }) {
     filteredProduct = props?.data?.filter(item => item.tag === pageData.tag);
   } else if (props?.product) {
     filteredProduct = props?.product.filter(item => item.tag === selectedTag);
-  } else {
-    filteredProduct = []; // or just leave it as an empty array
   }
 
   const [open, setOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [quantity, setQuantity] = useState(1); // Default quantity is 1
+  const [quantity, setQuantity] = useState(1);
   const [flippedIndex, setFlippedIndex] = useState(null);
-  ("filteredProduct", selectedProduct);
+
   const handleOpen = product => {
     setSelectedProduct(product);
     setOpen(true);
-    setQuantity(1); // Reset quantity when opening modal
+    setQuantity(1);
   };
 
   const handleClose = () => {
@@ -74,8 +69,8 @@ export default function ProductCard({ pageData, ...props }) {
         featuredImage: selectedProduct.featuredImage,
         slug: selectedProduct.slug,
       };
-      dispatch(addToCart(cartItem)); // Dispatch action to add to cart
-      handleClose(); // Close the dialog
+      dispatch(addToCart(cartItem));
+      handleClose();
     }
   };
 
@@ -89,28 +84,24 @@ export default function ProductCard({ pageData, ...props }) {
 
   const displayproduct =
     filteredProduct?.length > 0 ? filteredProduct : props?.data;
+
   return (
     <Box
-      component={"section"}
-      className={`product-card-section ${props?.Class ? props?.Class : ""}`}
+      component="section"
+      className={`product-card-section ${props?.Class || ""}`}
     >
       <Container maxWidth="lg">
         {pageData?.title && (
-          <Typography variant="h3">{pageData?.title}</Typography>
+          <Typography variant="h3" gutterBottom>
+            {pageData?.title}
+          </Typography>
         )}
 
         <Grid2 container spacing={2}>
-          {displayproduct.map((product, index) => {
+          {displayproduct?.map((product, index) => {
             if (!product.price) return null;
             return (
-              <Grid2
-                key={index}
-                md={3}
-                sm={6}
-                xs={12}
-                onMouseEnter={() => handleFlip(index)}
-                onMouseLeave={() => handleUnflip(index)}
-              >
+              <Grid2 key={index} md={3} sm={6} xs={12}>
                 <div
                   className={`flip-card ${
                     flippedIndex === index ? "flipped" : ""
@@ -134,7 +125,7 @@ export default function ProductCard({ pageData, ...props }) {
                           alt={product.Title}
                         />
                         <CardContent>
-                          <Typography gutterBottom variant="h6" component="div">
+                          <Typography gutterBottom variant="h6">
                             {product.Title}
                           </Typography>
                           <Typography variant="body2" color="text.secondary">
@@ -142,19 +133,26 @@ export default function ProductCard({ pageData, ...props }) {
                           </Typography>
                           <Typography
                             variant="h5"
-                            sx={{ marginTop: 1, fontWeight: "bold" }}
+                            sx={{ mt: 1, fontWeight: "bold" }}
                           >
                             ₹{product.price}
                           </Typography>
                         </CardContent>
-                        {/* <CardActions className="card-actions">
+                        <CardActions className="card-actions">
                           <Button
                             onClick={() => handleFlip(index)}
-                            className="read-more"
+                            className="read-more btn "
                           >
                             View Details
                           </Button>
-                        </CardActions> */}
+                          <div
+                            size="small"
+                            className="add-to-cart"
+                            onClick={() => handleOpen(product)}
+                          >
+                            <FontAwesomeIcon icon={faCartShopping} />
+                          </div>
+                        </CardActions>
                       </Card>
                     </div>
 
@@ -166,17 +164,18 @@ export default function ProductCard({ pageData, ...props }) {
                           margin: "auto",
                           boxShadow: 3,
                           borderRadius: 2,
-                          padding: 2,
+                          p: 2,
                           height: "100%",
                         }}
                       >
-                        <CardMedia
-                          component="img"
-                          height="200"
-                          image={product.productImage}
-                          alt={product.Title}
-                        />
-
+                        {product.productImage && (
+                          <CardMedia
+                            component="img"
+                            height="200"
+                            image={product.productImage}
+                            alt={product.Title}
+                          />
+                        )}
                         <Typography variant="h6" gutterBottom>
                           {product.Title}
                         </Typography>
@@ -185,6 +184,14 @@ export default function ProductCard({ pageData, ...props }) {
                             "More product details can go here..."}
                         </Typography>
                         <div className="card-actions">
+                          <Button
+                            size="small"
+                            className="go-back btn"
+                            onClick={handleUnflip}
+                            sx={{ mr: 1 }}
+                          >
+                            Go Back
+                          </Button>
                           <div
                             size="small"
                             className="add-to-cart"
@@ -202,7 +209,7 @@ export default function ProductCard({ pageData, ...props }) {
           })}
         </Grid2>
 
-        {/* Modal for Add to Cart */}
+        {/* Modal */}
         <Dialog open={open} onClose={handleClose}>
           <DialogTitle
             sx={{
@@ -212,14 +219,9 @@ export default function ProductCard({ pageData, ...props }) {
             }}
           >
             {selectedProduct?.Title}
-            <Button onClick={handleClose} color="primary">
+            <Button onClick={handleClose}>
               <CloseIcon
-                sx={{
-                  color: "#000",
-                  "&:hover": {
-                    color: "#f50057",
-                  },
-                }}
+                sx={{ color: "#000", "&:hover": { color: "#f50057" } }}
               />
             </Button>
           </DialogTitle>
@@ -231,12 +233,12 @@ export default function ProductCard({ pageData, ...props }) {
                 image={selectedProduct?.featuredImage}
                 alt={selectedProduct?.Title}
               />
-              {/* Quantity Selection and Total Calculation */}
-              <Table sx={{ marginTop: 2 }}>
+              <Table sx={{ mt: 2 }}>
                 <TableBody>
                   <TableRow>
                     <TableCell>
-                      Price per {selectedProduct?.weight}{selectedProduct?.tag === "coconut" ? "kg / bag" : ""}
+                      Price per {selectedProduct?.weight}
+                      {selectedProduct?.tag === "coconut" ? "kg / bag" : ""}
                     </TableCell>
                     <TableCell>₹{selectedProduct?.price}/piece</TableCell>
                   </TableRow>
@@ -259,7 +261,6 @@ export default function ProductCard({ pageData, ...props }) {
               </Table>
             </DialogContentText>
           </DialogContent>
-
           <DialogActions sx={{ justifyContent: "center" }}>
             <Button className="btn" onClick={handleConfirm}>
               Confirm
