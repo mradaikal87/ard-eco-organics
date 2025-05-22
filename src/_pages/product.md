@@ -28,13 +28,13 @@ components:
       title: Coconut Oil
       tag: coconut-oil
       link: 
-      marginBottom: "100px"
+      marginBottom: "0px"
   - componentName: Productsection
     items:
       title: Vermi Compost
       tag: vermi-compost
       link: 
-      marginBottom: "100px"
+      marginBottom: "0px"
 
   - componentName: callToAction
     items:

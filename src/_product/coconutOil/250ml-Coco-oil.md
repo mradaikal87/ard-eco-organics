@@ -13,6 +13,6 @@ price: 350
 slug: 250ml-coconut-0il
 tag: coconut-oil
 featuredImage: /images/product/ard-coco-oil.png
-productImage: /images/product/ard-coco-oil.png
+# productImage: /images/product/ard-coco-oil.png
 
 ---

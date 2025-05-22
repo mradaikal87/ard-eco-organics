@@ -13,6 +13,6 @@ price: 250
 slug: five-kg-vermi-compost
 tag: vermi-compost
 featuredImage: /images/product/ard-vermi-compost-bag.png
-productImage: /images/product/ard-vermi-compost-bag.png
+# productImage: /images/product/ard-vermi-compost-bag.png
 
 ---
