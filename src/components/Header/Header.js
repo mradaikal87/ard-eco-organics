@@ -534,6 +534,13 @@ export default function Layout(data, ...props) {
                             >
                               Send Enquiry
                             </Link>
+                            <Link
+                              href="/checkout"
+                              className="button-myyellow btn"
+                              onClick={handleCloseCart}
+                            >
+                              Checkout
+                            </Link>
                           </Box>
                         </>
                       ) : (
