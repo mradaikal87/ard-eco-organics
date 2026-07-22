@@ -58,8 +58,21 @@ export default function Header({ data: headerData }) {
   const [initialCartFetched, setInitialCartFetched] = useState(false);
   const roueter = useRouter();
   const handleOpenCart = () => {
+    if (!session) {
+      roueter.push('/login?callbackUrl=' + encodeURIComponent(window.location.pathname + '?openCart=true'));
+      return;
+    }
     setOpencart(prev => !prev);
   };
+
+  useEffect(() => {
+    if (session && roueter.query.openCart === 'true') {
+      setOpencart(true);
+      // Clean up the URL so it doesn't reopen the cart on manual refresh
+      const { openCart, ...restQuery } = roueter.query;
+      roueter.replace({ pathname: roueter.pathname, query: restQuery }, undefined, { shallow: true });
+    }
+  }, [session, roueter.query.openCart, roueter]);
 
   useEffect(() => {
     if (session?.user?.email && !initialCartFetched) {

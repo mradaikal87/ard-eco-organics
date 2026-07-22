@@ -22,6 +22,8 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../../../redux/slice/cartSlice";
 import CloseIcon from "@mui/icons-material/Close";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/router";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -31,6 +33,8 @@ import Grid2 from "@mui/material/Unstable_Grid2";
 export default function ProductCard({ pageData, ...props }) {
   const dispatch = useDispatch();
   const selectedTag = useSelector(state => state.tag.value);
+  const { data: session } = useSession();
+  const router = useRouter();
 
   let filteredProduct = [];
   if (pageData?.tag) {
@@ -45,6 +49,10 @@ export default function ProductCard({ pageData, ...props }) {
   const [flippedIndex, setFlippedIndex] = useState(null);
 
   const handleOpen = product => {
+    if (!session) {
+      router.push('/login?callbackUrl=' + encodeURIComponent(router.asPath));
+      return;
+    }
     setSelectedProduct(product);
     setOpen(true);
     setQuantity(1);

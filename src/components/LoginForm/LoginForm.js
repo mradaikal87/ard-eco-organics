@@ -76,7 +76,8 @@ export default function LoginForm() {
       });
 
       if (!res.error) {
-        router.push("/");
+        const { callbackUrl } = router.query;
+        router.push(callbackUrl || "/");
       } else {
         setError(res.error);
       }
@@ -193,7 +194,7 @@ export default function LoginForm() {
           variant="outlined"
           fullWidth
           startIcon={<GoogleIcon />}
-          onClick={() => signIn("google", { callbackUrl: "/" })}
+          onClick={() => signIn("google", { callbackUrl: router.query.callbackUrl || "/" })}
           sx={{ py: 1.5, mb: 3, fontWeight: "bold", fontSize: "1rem", color: "#444", borderColor: "#ccc", '&:hover': { borderColor: "#888", backgroundColor: "#f9f9f9" } }}
         >
           Sign in with Google
