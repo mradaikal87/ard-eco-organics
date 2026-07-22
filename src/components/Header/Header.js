@@ -18,29 +18,31 @@ import Link from "next/link";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { KeyboardArrowUp } from "@mui/icons-material";
 import HomeIcon from "@mui/icons-material/Home";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import cartImage from "../../../public/images/cart.png";
 import {
   selectCartItems,
   removeFromCart,
+  setCart,
+  clearCart,
 } from "../../../redux/slice/cartSlice";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX } from "@fortawesome/free-solid-svg-icons";
 import { useRouter } from "next/router";
-import { useDispatch } from "react-redux";
-// import {  } from '@/redux/slide/cartSlice';
 import DeleteIcon from "@mui/icons-material/Delete";
+import { useSession, signOut } from "next-auth/react";
 
 const cache = createCache({
   key: "css",
   prepend: true,
 });
 export default function Header({ data: headerData }) {
+  const { data: session } = useSession();
   const cartItems = useSelector(selectCartItems); // Access the cart items
   const itemCount = cartItems?.reduce(
     (total, item) => total + item?.quantity,
     0
-  );
+  ) || 0;
 
   const dispatch = useDispatch();
 
@@ -53,10 +55,38 @@ export default function Header({ data: headerData }) {
   const [count, setCount] = useState("");
   const [mobileDropdownCount, setMobileDropdownCount] = useState("");
   const [dropdownexpand, setDropdownExpand] = useState("");
+  const [initialCartFetched, setInitialCartFetched] = useState(false);
   const roueter = useRouter();
   const handleOpenCart = () => {
     setOpencart(prev => !prev);
   };
+
+  useEffect(() => {
+    if (session?.user?.email && !initialCartFetched) {
+      fetch('/api/cart')
+        .then(res => res.json())
+        .then(data => {
+          if (data.cart) {
+            dispatch(setCart(data.cart));
+          }
+          setInitialCartFetched(true);
+        })
+        .catch(err => console.error("Error syncing cart:", err));
+    }
+  }, [session, initialCartFetched]);
+
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  useEffect(() => {
+    if (session?.user?.email && initialCartFetched && !isLoggingOut) {
+      fetch('/api/cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cart: cartItems || [] })
+      }).catch(err => console.error("Error updating cart:", err));
+    }
+  }, [cartItems, session, initialCartFetched, isLoggingOut]);
+
   useEffect(() => {
     setOpencart(false);
   }, [roueter.query.slug]);
@@ -65,7 +95,37 @@ export default function Header({ data: headerData }) {
   };
   useEffect(() => {
     setLoadingStatus(false);
-  }, []);
+    
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setFixedHeader(true);
+      } else {
+        setFixedHeader(false);
+      }
+    };
+
+    const handleStorageChange = (e) => {
+      if (e.key === 'cart') {
+        try {
+          const newCart = e.newValue ? JSON.parse(e.newValue) : [];
+          dispatch(setCart(newCart));
+        } catch (error) {
+          console.error("Error parsing cart from storage event", error);
+        }
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("storage", handleStorageChange);
+    
+    // Check initial scroll position
+    handleScroll();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("storage", handleStorageChange);
+    };
+  }, [dispatch]);
 
   const handleOpenNavMenu = event => {
     setAnchorElNav(event.currentTarget);
@@ -128,7 +188,9 @@ export default function Header({ data: headerData }) {
                     // src={logoUrl.src}
                     src={logo}
                     style={{
-                      width: "35%",
+                      minWidth: "120px",
+                      maxWidth: "142px",
+                      width: "100%",
                       height: "auto",
                     }}
                   />
@@ -466,7 +528,32 @@ export default function Header({ data: headerData }) {
                 </Box>
               </Box>
               <Box sx={{ display: 'flex', gap: 2, mr: 3, alignItems: 'center', display: { xs: "none", md: "flex" } }}>
-                <Link href="/login" style={{ color: "#000", textDecoration: "none", fontWeight: 600, fontSize: "16px" }}>Login</Link>
+                {session ? (
+                  <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: 'rgba(0,0,0,0.04)', borderRadius: '50px', p: 0.5, pr: 2 }}>
+                    <Box sx={{ width: 32, height: 32, bgcolor: '#fab700', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', mr: 1.5, color: '#fff', fontWeight: 700 }}>
+                      {session?.user?.name ? session.user.name.charAt(0).toUpperCase() : session?.user?.email?.charAt(0).toUpperCase()}
+                    </Box>
+                    <Typography sx={{ color: "#222", fontWeight: 600, fontSize: "15px", textTransform: "capitalize", whiteSpace: "nowrap" }}>
+                      {session?.user?.name || session?.user?.email?.split('@')[0]}
+                    </Typography>
+                    <Box sx={{ width: '1px', height: '16px', bgcolor: 'rgba(0,0,0,0.1)', mx: 2 }} />
+                    <Typography 
+                      onClick={async () => {
+                        setIsLoggingOut(true);
+                        await signOut({ redirect: false });
+                        dispatch(clearCart());
+                        window.location.href = "/";
+                      }} 
+                      sx={{ color: "#d32f2f", cursor: "pointer", fontWeight: 600, fontSize: "14px", whiteSpace: "nowrap", '&:hover': { color: "#b71c1c" } }}
+                    >
+                      Logout
+                    </Typography>
+                  </Box>
+                ) : (
+                  <Link href="/login" style={{ color: "#000", textDecoration: "none", fontWeight: 600, fontSize: "16px" }}>
+                    Login
+                  </Link>
+                )}
               </Box>
               <Box className="cart-data" onClick={handleOpenCart}>
                 <span> {itemCount}</span>

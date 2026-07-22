@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { selectCartItems, removeFromCart } from "../../redux/slice/cartSlice";
+import { selectCartItems, removeFromCart, clearCart } from "../../redux/slice/cartSlice";
 import {
   Box, Typography, Button, Divider, Grid, Paper, TextField, IconButton, Container, CircularProgress
 } from "@mui/material";
@@ -24,6 +24,14 @@ function CheckoutFormContent({ total }) {
   const elements = useElements();
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState(null);
+  const [formData, setFormData] = useState({
+    firstName: '', lastName: '', email: '', phone: '',
+    address: '', apartment: '', city: '', state: '', zip: '', country: ''
+  });
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
 
   const getSubtotal = () =>
     cartItems?.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0) || 0;
@@ -45,7 +53,7 @@ function CheckoutFormContent({ total }) {
     const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: `${window.location.origin}/success`,
+        return_url: `${window.location.origin}/thank-you`,
       },
       redirect: 'if_required', // Prevent immediate redirect to save order first
     });
@@ -62,17 +70,60 @@ function CheckoutFormContent({ total }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             orderId: paymentIntent.id,
-            customerName: 'Customer', // Would pull from form state in a real app
-            email: 'customer@example.com', // Would pull from form state
+            customerName: `${formData.firstName} ${formData.lastName}`.trim() || 'Guest',
+            email: formData.email || 'customer@example.com',
             amount: total,
             status: 'Paid',
             items: cartItems
           })
         });
-        window.location.href = '/success';
+
+        // Send confirmation email
+        try {
+          await fetch('/api/sendEmail', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              firstName: formData.firstName || 'Customer',
+              lastName: formData.lastName || '',
+              email: formData.email,
+              phone: formData.phone || 'N/A',
+              address: formData.address,
+              apartment: formData.apartment,
+              city: formData.city,
+              state: formData.state,
+              zip: formData.zip,
+              country: formData.country,
+              totalAmount: total,
+              subtotal: getSubtotal(),
+              shippingCost: shippingCost,
+              orderId: paymentIntent.id,
+              enquiry: `Order successfully placed and paid. Order ID: ${paymentIntent.id}`,
+              OrderProduct: cartItems
+            })
+          });
+        } catch (e) {
+          console.error("Error sending confirmation email:", e);
+        }
+
+        // Clear cart locally
+        dispatch(clearCart());
+        
+        // Try clearing backend cart
+        try {
+          await fetch('/api/cart', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cart: [] })
+          });
+        } catch(e) {
+          console.error(e);
+        }
+
+        window.location.href = '/thank-you';
       } catch (err) {
         console.error("Error saving order:", err);
-        window.location.href = '/success'; // still redirect if it paid successfully
+        window.location.href = '/thank-you'; // still redirect if it paid successfully
       }
     }
     setIsLoading(false);
@@ -89,10 +140,10 @@ function CheckoutFormContent({ total }) {
               Contact Information
             </Typography>
             <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}><TextField fullWidth label="First Name" variant="outlined" required /></Grid>
-              <Grid item xs={12} sm={6}><TextField fullWidth label="Last Name" variant="outlined" required /></Grid>
-              <Grid item xs={12}><TextField fullWidth label="Email Address" type="email" variant="outlined" required /></Grid>
-              <Grid item xs={12}><TextField fullWidth label="Phone Number" type="tel" variant="outlined" required /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="First Name" name="firstName" value={formData.firstName} onChange={handleChange} variant="outlined" required /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Last Name" name="lastName" value={formData.lastName} onChange={handleChange} variant="outlined" required /></Grid>
+              <Grid item xs={12}><TextField fullWidth label="Email Address" name="email" value={formData.email} onChange={handleChange} type="email" variant="outlined" required /></Grid>
+              <Grid item xs={12}><TextField fullWidth label="Phone Number" name="phone" value={formData.phone} onChange={handleChange} type="tel" variant="outlined" required /></Grid>
             </Grid>
           </Paper>
 
@@ -102,12 +153,12 @@ function CheckoutFormContent({ total }) {
               Shipping Address
             </Typography>
             <Grid container spacing={2}>
-              <Grid item xs={12}><TextField fullWidth label="Street Address" variant="outlined" required /></Grid>
-              <Grid item xs={12}><TextField fullWidth label="Apartment, suite, etc. (optional)" variant="outlined" /></Grid>
-              <Grid item xs={12} sm={6}><TextField fullWidth label="City" variant="outlined" required /></Grid>
-              <Grid item xs={12} sm={6}><TextField fullWidth label="State / Province" variant="outlined" required /></Grid>
-              <Grid item xs={12} sm={6}><TextField fullWidth label="Postal / Zip Code" variant="outlined" required /></Grid>
-              <Grid item xs={12} sm={6}><TextField fullWidth label="Country" variant="outlined" required /></Grid>
+              <Grid item xs={12}><TextField fullWidth label="Street Address" name="address" value={formData.address} onChange={handleChange} variant="outlined" required /></Grid>
+              <Grid item xs={12}><TextField fullWidth label="Apartment, suite, etc. (optional)" name="apartment" value={formData.apartment} onChange={handleChange} variant="outlined" /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="City" name="city" value={formData.city} onChange={handleChange} variant="outlined" required /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="State / Province" name="state" value={formData.state} onChange={handleChange} variant="outlined" required /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Postal / Zip Code" name="zip" value={formData.zip} onChange={handleChange} variant="outlined" required /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Country" name="country" value={formData.country} onChange={handleChange} variant="outlined" required /></Grid>
             </Grid>
           </Paper>
 

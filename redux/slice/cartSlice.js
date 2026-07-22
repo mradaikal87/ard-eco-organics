@@ -79,11 +79,15 @@ const cartSlice = createSlice({
       if (typeof window !== 'undefined') {
         localStorage.removeItem('cart');
       }
+    },
+    setCart: (state, action) => {
+      state.items = action.payload;
+      saveCartToLocalStorage(state.items);
     }
   },
 });
 
-export const { addToCart, removeFromCart, clearCart } = cartSlice.actions;
+export const { addToCart, removeFromCart, clearCart, setCart } = cartSlice.actions;
 
 export const selectCartItems = (state) => state.cart.items;
 

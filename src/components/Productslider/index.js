@@ -71,10 +71,15 @@ function Productslider({ data }) {
                 <Box
                   component={"div"}
                   className="post-box"
-                  onClick={() => handleTagClick(item?.tag)}
+                  onClick={() => {
+                    handleTagClick(item?.tag);
+                    if(item?.link) {
+                      router.push(item?.link);
+                    }
+                  }}
+                  sx={{ cursor: "pointer" }}
                 >
-                  <Link
-                    href={item?.link ? item?.link : ""}
+                  <Box
                     className="post-image"
                     aria-label="See More"
                   >
@@ -87,15 +92,13 @@ function Productslider({ data }) {
                           : "",
                       }}
                     ></Box>
-                  </Link>
+                  </Box>
                   <Box component={"div"} className="post-content">
-                    <Link href={"#"} aria-label={item?.productTitle}>
-                      {item?.productTitle && (
-                        <Typography variant="h5" className="title">
-                          {item?.productTitle}
-                        </Typography>
-                      )}
-                    </Link>
+                    {item?.productTitle && (
+                      <Typography variant="h5" className="title">
+                        {item?.productTitle}
+                      </Typography>
+                    )}
                     {item?.price && (
                       <Box
                         className="description"
@@ -113,13 +116,12 @@ function Productslider({ data }) {
                       />
                     )}
                     {item?.link && (
-                      <Link
-                        href={item?.link ? item?.link : ""}
+                      <span
                         className="news-seemore-button"
                         aria-label="See More"
                       >
                         See More <LaunchIcon className="news-launch-icon" />
-                      </Link>
+                      </span>
                     )}
                   </Box>
                 </Box>

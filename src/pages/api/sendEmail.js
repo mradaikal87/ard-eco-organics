@@ -1,76 +1,13 @@
-// // pages/api/sendEmail.js
-// import nodemailer from "nodemailer";
-
-// export default async function handler(req, res) {
-//   if (req.method === "POST") {
-//     // ✅ Match these names exactly with frontend
-//     const { firstName, lastName, email, phone, enquiry, OrderProduct } =
-//       req.body;
-
-//     const transporter = nodemailer.createTransport({
-//       service: "gmail",
-//       auth: {
-//         user: process.env.EMAIL_USER,
-//         pass: process.env.EMAIL_PASS,
-//       },
-//     });
-
-//     const mailOptions = {
-//       from: process.env.EMAIL_USER,
-//       to: process.env.RECEIVER_EMAIL,
-//       subject: `New Contact Form Submission from ${firstName} ${lastName}`,
-//       text: `
-//         First Name: ${firstName}
-//         Last Name: ${lastName}
-//         Email: ${email}
-//         Phone: ${phone}
-//         Message: ${enquiry}
-//       `,
-//       html: `
-//   <h3>New Contact Form Submission</h3>
-//   <p><strong>First Name:</strong> ${firstName}</p>
-//   <p><strong>Last Name:</strong> ${lastName}</p>
-//   <p><strong>Email:</strong> ${email}</p>
-//   <p><strong>Phone:</strong> ${phone}</p>
-//   <p><strong>Message:</strong> ${enquiry}</p>
-//   <p><strong>Order Product:</strong></p>
-//   <ul>
-//     ${OrderProduct.map(
-//       item => `
-//         <li>
-//           <strong>Title:</strong> ${item.title}<br/>
-//           <strong>Price:</strong> ₹${item.price}<br/>
-//           <strong>Quantity:</strong> ${item.quantity}<br/>
-//         </li>
-//       `
-//     ).join("")}
-//   </ul>
-//   <p>Thank you for your submission!</p>
-// `,
-//     };
-
-//     try {
-//       await transporter.sendMail(mailOptions);
-//       return res.status(200).json({ success: true });
-//     } catch (error) {
-//       console.error("Email send error:", error);
-//       return res
-//         .status(500)
-//         .json({ success: false, error: "Failed to send email" });
-//     }
-//   } else {
-//     res.setHeader("Allow", ["POST"]);
-//     return res.status(405).end(`Method ${req.method} Not Allowed`);
-//   }
-// }
-
-
 import nodemailer from "nodemailer";
-import DOMPurify from 'isomorphic-dompurify';
+import DOMPurify from "isomorphic-dompurify";
 
 export default async function handler(req, res) {
   if (req.method === "POST") {
-    const { firstName, lastName, email, phone, enquiry, OrderProduct } = req.body;
+    const { 
+      firstName, lastName, email, phone, enquiry, OrderProduct,
+      address, apartment, city, state, zip, country,
+      totalAmount, subtotal, shippingCost, orderId
+    } = req.body;
 
     // Sanitize user inputs to prevent XSS in email clients
     const safeFirstName = DOMPurify.sanitize(firstName);
@@ -78,6 +15,15 @@ export default async function handler(req, res) {
     const safeEmail = DOMPurify.sanitize(email);
     const safePhone = DOMPurify.sanitize(phone);
     const safeEnquiry = DOMPurify.sanitize(enquiry);
+    
+    // Address sanitization
+    const safeAddress = DOMPurify.sanitize(address || '');
+    const safeApartment = DOMPurify.sanitize(apartment || '');
+    const safeCity = DOMPurify.sanitize(city || '');
+    const safeState = DOMPurify.sanitize(state || '');
+    const safeZip = DOMPurify.sanitize(zip || '');
+    const safeCountry = DOMPurify.sanitize(country || '');
+    const safeOrderId = DOMPurify.sanitize(orderId || '');
 
     const transporter = nodemailer.createTransport({
       service: "gmail",
@@ -87,11 +33,25 @@ export default async function handler(req, res) {
       },
     });
 
+    const shippingAddressHtml = `
+      <p><strong>Shipping Address:</strong><br/>
+      ${safeAddress} ${safeApartment ? ', ' + safeApartment : ''}<br/>
+      ${safeCity}, ${safeState} ${safeZip}<br/>
+      ${safeCountry}</p>
+    `;
+    
+    const orderTotalsHtml = `
+      <p><strong>Order Summary:</strong><br/>
+      Subtotal: ₹${DOMPurify.sanitize(String(subtotal || 0))}<br/>
+      Shipping: ₹${DOMPurify.sanitize(String(shippingCost || 0))}<br/>
+      <strong>Total: ₹${DOMPurify.sanitize(String(totalAmount || 0))}</strong></p>
+    `;
+
     // Mail to Admin
     const adminMailOptions = {
       from: process.env.EMAIL_USER,
       to: process.env.RECEIVER_EMAIL,
-      subject: `Product Order from ${safeFirstName} ${safeLastName}`,
+      subject: `Product Order from ${safeFirstName} ${safeLastName} ${safeOrderId ? '(ID: ' + safeOrderId + ')' : ''}`,
       text: `
         First Name: ${safeFirstName}
         Last Name: ${safeLastName}
@@ -104,10 +64,11 @@ export default async function handler(req, res) {
         <p><strong>Name:</strong> ${safeFirstName} ${safeLastName}</p>
         <p><strong>Email:</strong> ${safeEmail}</p>
         <p><strong>Phone:</strong> ${safePhone}</p>
+        ${shippingAddressHtml}
         <p><strong>Message:</strong> ${safeEnquiry}</p>
-        <p><strong>Order Product:</strong></p>
+        <p><strong>Ordered Products:</strong></p>
         <ul>
-          ${OrderProduct.map(
+          ${OrderProduct?.map(
             item => `
               <li>
                 <strong>Title:</strong> ${DOMPurify.sanitize(item.title)}<br/>
@@ -115,8 +76,9 @@ export default async function handler(req, res) {
                 <strong>Quantity:</strong> ${DOMPurify.sanitize(String(item.quantity))}<br/>
               </li>
             `
-          ).join("")}
+          ).join("") || 'None'}
         </ul>
+        ${orderTotalsHtml}
         <p>Thank you for your submission!</p>
       `,
     };
@@ -124,14 +86,15 @@ export default async function handler(req, res) {
     // Reply to Customer
     const customerMailOptions = {
       from: process.env.EMAIL_USER,
-      to: safeEmail, // Make sure we reply to the sanitized email
-      subject: "Thank you for contacting us!",
+      to: safeEmail,
+      subject: `Thank you for your order! ${safeOrderId ? '(Order ID: ' + safeOrderId + ')' : ''}`,
       html: `
         <p>Dear ${safeFirstName} ${safeLastName},</p>
-        <p>Thank you for reaching out to us. We have received your enquiry and will get back to you shortly.</p>
+        <p>Thank you for your order. We have received your payment and will process your items shortly.</p>
+        ${shippingAddressHtml}
         <p><strong>Ordered Products:</strong></p>
         <ul>
-          ${OrderProduct.map(
+          ${OrderProduct?.map(
             item => `
               <li>
                 <strong>Title:</strong> ${DOMPurify.sanitize(item.title)}<br/>
@@ -139,9 +102,10 @@ export default async function handler(req, res) {
                 <strong>Quantity:</strong> ${DOMPurify.sanitize(String(item.quantity))}<br/>
               </li>
             `
-          ).join("")}
+          ).join("") || 'None'}
         </ul>
-        <p><strong>Your Message:</strong> ${safeEnquiry}</p>
+        ${orderTotalsHtml}
+        <p><strong>Order Notes/Message:</strong> ${safeEnquiry}</p>
         
         <p>Best regards,<br/>The ARD Team</p>
       `,
@@ -153,7 +117,9 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true });
     } catch (error) {
       console.error("Email send error:", error);
-      return res.status(500).json({ success: false, error: "Failed to send email" });
+      return res
+        .status(500)
+        .json({ success: false, error: "Failed to send email" });
     }
   } else {
     res.setHeader("Allow", ["POST"]);

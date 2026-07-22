@@ -23,7 +23,7 @@ const UserSchema = new mongoose.Schema({
   latitude: { type: Number },
   longitude: { type: Number },
   wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }],
-  cart: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }],
+  cart: [{ type: mongoose.Schema.Types.Mixed }],
   lastLogin: { type: Date },
   isVerified: { type: Boolean, default: false },
   otp: { type: String },

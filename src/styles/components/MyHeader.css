@@ -160,6 +160,7 @@ header.my-header button:hover {
   background-repeat: no-repeat;
   background-size: cover;
   background-image: url(../../../public/images/cart.png);
+  flex-shrink: 0;
 }
 .my-header .cart-data span {
   text-align: center;

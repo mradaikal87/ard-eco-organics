@@ -10,8 +10,14 @@ export default function Document() {
           rel="icon"
           href="/fav-icon.jpg"
           sizes="16x16"
-          type="image/png"
+          type="image/jpeg"
         />
+        
+        {/* PWA tags */}
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#fab700" />
+        <link rel="apple-touch-icon" href="/fav-icon.jpg" />
+        <meta name="apple-mobile-web-app-status-bar" content="#fab700" />
         <link
           href="https://unpkg.com/aos@2.3.1/dist/aos.css"
           rel="stylesheet"
