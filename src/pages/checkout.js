@@ -1,94 +1,269 @@
 import React, { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { selectCartItems, removeFromCart } from "../../redux/slice/cartSlice";
-import { Box, Typography, Button, Divider } from "@mui/material";
+import {
+  Box, Typography, Button, Divider, Grid, Paper, TextField, IconButton, Container, CircularProgress
+} from "@mui/material";
 import Image from "next/image";
 import Link from "next/link";
-import DeleteIcon from "@mui/icons-material/Delete";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 
-export default function CheckoutPage() {
-  const [mounted, setMounted] = useState(false);
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
+import Layout from "@/components/Layout";
+import { getLayoutData } from "../../utils/layoutData";
+
+// Call loadStripe outside of a component's render to avoid recreating the Stripe object on every render.
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+
+function CheckoutFormContent({ total }) {
   const cartItems = useSelector(selectCartItems);
   const dispatch = useDispatch();
+  
+  const stripe = useStripe();
+  const elements = useElements();
+  const [isLoading, setIsLoading] = useState(false);
+  const [message, setMessage] = useState(null);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const getTotal = () =>
-    cartItems.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0);
+  const getSubtotal = () =>
+    cartItems?.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0) || 0;
+  
+  const shippingCost = (cartItems && cartItems.length > 0) ? 50 : 0;
 
   const handleRemove = (title) => {
     dispatch(removeFromCart({ title }));
   };
 
-  const handleCheckout = () => {
-    alert("Order placed! (Implement payment/confirmation here)");
-   
+  const handleCheckout = async (e) => {
+    e.preventDefault();
+
+    if (!stripe || !elements) return;
+
+    setIsLoading(true);
+    setMessage(null);
+
+    const { error, paymentIntent } = await stripe.confirmPayment({
+      elements,
+      confirmParams: {
+        return_url: `${window.location.origin}/success`,
+      },
+      redirect: 'if_required', // Prevent immediate redirect to save order first
+    });
+
+    if (error && (error.type === "card_error" || error.type === "validation_error")) {
+      setMessage(error.message);
+    } else if (error) {
+      setMessage("An unexpected error occurred.");
+    } else if (paymentIntent && paymentIntent.status === 'succeeded') {
+      // Save the order to CSV
+      try {
+        await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId: paymentIntent.id,
+            customerName: 'Customer', // Would pull from form state in a real app
+            email: 'customer@example.com', // Would pull from form state
+            amount: total,
+            status: 'Paid',
+            items: cartItems
+          })
+        });
+        window.location.href = '/success';
+      } catch (err) {
+        console.error("Error saving order:", err);
+        window.location.href = '/success'; // still redirect if it paid successfully
+      }
+    }
+    setIsLoading(false);
   };
+
+  return (
+    <form onSubmit={handleCheckout}>
+      <Grid container spacing={4}>
+        {/* Left Column: Form Details */}
+        <Grid item xs={12} md={7} lg={8}>
+          {/* Contact Information */}
+          <Paper elevation={0} sx={{ p: { xs: 3, md: 4 }, mb: 3, borderRadius: 4, boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.03)" }}>
+            <Typography variant="h6" fontWeight="600" mb={3}>
+              Contact Information
+            </Typography>
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="First Name" variant="outlined" required /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Last Name" variant="outlined" required /></Grid>
+              <Grid item xs={12}><TextField fullWidth label="Email Address" type="email" variant="outlined" required /></Grid>
+              <Grid item xs={12}><TextField fullWidth label="Phone Number" type="tel" variant="outlined" required /></Grid>
+            </Grid>
+          </Paper>
+
+          {/* Shipping Address */}
+          <Paper elevation={0} sx={{ p: { xs: 3, md: 4 }, mb: 3, borderRadius: 4, boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.03)" }}>
+            <Typography variant="h6" fontWeight="600" mb={3}>
+              Shipping Address
+            </Typography>
+            <Grid container spacing={2}>
+              <Grid item xs={12}><TextField fullWidth label="Street Address" variant="outlined" required /></Grid>
+              <Grid item xs={12}><TextField fullWidth label="Apartment, suite, etc. (optional)" variant="outlined" /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="City" variant="outlined" required /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="State / Province" variant="outlined" required /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Postal / Zip Code" variant="outlined" required /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Country" variant="outlined" required /></Grid>
+            </Grid>
+          </Paper>
+
+          {/* Payment Method - Stripe Element */}
+          <Paper elevation={0} sx={{ p: { xs: 3, md: 4 }, borderRadius: 4, boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.03)" }}>
+            <Typography variant="h6" fontWeight="600" mb={3}>
+              Payment Details
+            </Typography>
+            <PaymentElement />
+            {message && <Typography color="error" sx={{ mt: 2 }}>{message}</Typography>}
+          </Paper>
+        </Grid>
+
+        {/* Right Column: Order Summary */}
+        <Grid item xs={12} md={5} lg={4}>
+          <Paper elevation={0} sx={{ p: { xs: 3, md: 4 }, borderRadius: 4, boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.05)", position: { md: "sticky" }, top: { md: 120 } }}>
+            <Typography variant="h6" fontWeight="600" mb={3}>Order Summary</Typography>
+            <Box sx={{ maxHeight: 350, overflowY: "auto", pr: 1, mb: 3 }}>
+              {cartItems.map((item, idx) => (
+                <Box key={idx} sx={{ display: "flex", alignItems: "center", mb: 2, pb: 2, borderBottom: "1px solid #f0f0f0" }}>
+                  <Box sx={{ width: 60, height: 60, position: "relative", borderRadius: 2, overflow: "hidden", flexShrink: 0, bgcolor: "#f5f5f5" }}>
+                    <Image src={item.featuredImage || "/images/no-image.png"} alt={item.title} fill style={{ objectFit: "cover" }} />
+                  </Box>
+                  <Box sx={{ flex: 1, ml: 2 }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 600, lineHeight: 1.2, mb: 0.5 }}>{item.title}</Typography>
+                    <Typography variant="body2" color="text.secondary">Qty: {item.quantity}</Typography>
+                  </Box>
+                  <Box sx={{ textAlign: "right", ml: 1 }}>
+                    <Typography variant="subtitle2" fontWeight="600">₹{(item.price || 0) * (item.quantity || 1)}</Typography>
+                    <IconButton size="small" onClick={() => handleRemove(item.title)} sx={{ color: "error.main", mt: 0.5, opacity: 0.7, '&:hover': { opacity: 1 } }}>
+                      <DeleteOutlineIcon fontSize="small" />
+                    </IconButton>
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+
+            <Box sx={{ mb: 3 }}>
+              <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1.5 }}>
+                <Typography variant="body2" color="text.secondary">Subtotal</Typography>
+                <Typography variant="subtitle2" fontWeight="600">₹{getSubtotal()}</Typography>
+              </Box>
+              <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1.5 }}>
+                <Typography variant="body2" color="text.secondary">Shipping</Typography>
+                <Typography variant="subtitle2" fontWeight="600">₹{shippingCost}</Typography>
+              </Box>
+            </Box>
+            <Divider sx={{ my: 2, borderStyle: "dashed" }} />
+            <Box sx={{ display: "flex", justifyContent: "space-between", mb: 3, alignItems: "center" }}>
+              <Typography variant="h6" fontWeight="700">Total</Typography>
+              <Typography variant="h5" fontWeight="700" sx={{ color: "#fab700" }}>₹{total}</Typography>
+            </Box>
+            
+            <Button
+              type="submit"
+              disabled={isLoading || !stripe || !elements}
+              variant="contained"
+              fullWidth
+              size="large"
+              sx={{
+                bgcolor: "#fab700",
+                color: "#fff",
+                py: 1.5,
+                fontWeight: 700,
+                borderRadius: 2,
+                fontSize: "1.1rem",
+                textTransform: "none",
+                boxShadow: "0 8px 16px rgba(250, 183, 0, 0.3)",
+                '&:hover': { bgcolor: "#e5a700", boxShadow: "0 10px 20px rgba(250, 183, 0, 0.4)" }
+              }}
+            >
+              {isLoading ? <CircularProgress size={24} color="inherit" /> : "Pay & Place Order"}
+            </Button>
+          </Paper>
+        </Grid>
+      </Grid>
+    </form>
+  );
+}
+
+export async function getStaticProps() {
+  const layoutData = getLayoutData();
+  return {
+    props: {
+      layoutData,
+    },
+  };
+}
+
+export default function CheckoutPage({ layoutData }) {
+  const [mounted, setMounted] = useState(false);
+  const cartItems = useSelector(selectCartItems);
+  const [clientSecret, setClientSecret] = useState("");
+
+  const getSubtotal = () => cartItems?.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0) || 0;
+  const shippingCost = (cartItems && cartItems.length > 0) ? 50 : 0;
+  const total = getSubtotal() + shippingCost;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (total > 0) {
+      // Fetch the Stripe client secret
+      fetch("/api/create-payment-intent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: total }),
+      })
+        .then((res) => res.json())
+        .then((data) => setClientSecret(data.clientSecret))
+        .catch((err) => console.error("Error fetching client secret", err));
+    }
+  }, [total]);
 
   if (!mounted) return null; // Prevent hydration mismatch
 
+  const options = {
+    clientSecret,
+    appearance: {
+      theme: 'stripe',
+      variables: {
+        colorPrimary: '#fab700',
+      },
+    },
+  };
+
   return (
-    <Box sx={{ maxWidth: 700, mx: "auto", p: 3 }}>
-      <Typography variant="h4" gutterBottom>
-        Checkout
-      </Typography>
-      {cartItems.length === 0 ? (
-        <Typography>Your cart is empty.</Typography>
-      ) : (
-        <>
-          {cartItems.map((item, idx) => (
-            <Box
-              key={idx}
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                mb: 2,
-                p: 2,
-                border: "1px solid #eee",
-                borderRadius: 2,
-                background: "#fff",
-              }}
-            >
-              <Image
-                src={item.featuredImage || "/images/no-image.png"}
-                alt={item.title}
-                width={80}
-                height={80}
-                style={{ borderRadius: 8, marginRight: 16 }}
-              />
-              <Box sx={{ flex: 1 }}>
-                <Link href={`/product/${item.slug}`}>
-                  <Typography variant="h6">{item.title}</Typography>
-                </Link>
-                <Typography>Quantity: {item.quantity}</Typography>
-                <Typography>₹{item.price} <small>EXC. Taxes</small></Typography>
+    <Layout layoutData={layoutData}>
+      <Box sx={{ backgroundColor: "#f9f9f9", minHeight: "100vh", py: { xs: 4, md: 8 } }}>
+        <Container maxWidth="lg">
+          {!cartItems || cartItems.length === 0 ? (
+            <Paper elevation={0} sx={{ p: 5, textAlign: "center", borderRadius: 4, boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.03)" }}>
+              <Typography variant="h5" color="text.secondary" gutterBottom>
+                Your cart is empty.
+              </Typography>
+              <Link href="/" passHref>
+                <Button variant="contained" sx={{ mt: 2, bgcolor: "#fab700", color: "#fff", '&:hover': { bgcolor: "#e5a700" } }}>
+                  Continue Shopping
+                </Button>
+              </Link>
+            </Paper>
+          ) : (
+            clientSecret ? (
+              <Elements stripe={stripePromise} options={options}>
+                <CheckoutFormContent total={total} />
+              </Elements>
+            ) : (
+              <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
+                <CircularProgress sx={{ color: "#fab700" }} />
               </Box>
-              <DeleteIcon
-                sx={{ color: "red", cursor: "pointer", ml: 2 }}
-                onClick={() => handleRemove(item.title)}
-              />
-            </Box>
-          ))}
-          <Divider sx={{ my: 2 }} />
-          <Box sx={{ display: "flex", justifyContent: "space-between", mb: 3 }}>
-            <Typography variant="h6">Total:</Typography>
-            <Typography variant="h6" color="primary">
-              ₹{getTotal()}
-            </Typography>
-          </Box>
-          <Button
-            variant="contained"
-            color="primary"
-            fullWidth
-            size="large"
-            onClick={handleCheckout}
-          >
-            Place Order
-          </Button>
-        </>
-      )}
-    </Box>
+            )
+          )}
+        </Container>
+      </Box>
+    </Layout>
   );
 }

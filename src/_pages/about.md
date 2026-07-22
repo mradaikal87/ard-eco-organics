@@ -25,7 +25,7 @@ components:
       description:
         Discover the purity of coconuts with ARD Eco Organics’s natural, organic, and eco-friendly products. Whether you're seeking premium coconut oil, fresh coconuts, or sustainable coco peat solutions, we have something just for you.</br> <br/> 🌴 Shop Now and embrace the benefits of nature in every product.
         </br> <br/>🌱 Partner with us to make sustainable living a reality. </br> <br/> let’s grow together – for your well-being and the planet’s future!
-      backgroundImage: /asset/cta-image.webp
+      backgroundImage: /images/coco-tree.png
       imagePosition:
       button:
         buttonName: Contact Us

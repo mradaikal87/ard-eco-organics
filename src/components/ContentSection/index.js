@@ -1,5 +1,6 @@
 import { Box, Button, Container, Typography } from "@mui/material";
 import React from "react";
+import DOMPurify from 'isomorphic-dompurify';
 
 export default function ContentSection(props) {
   return (
@@ -20,7 +21,7 @@ export default function ContentSection(props) {
               variant="h2"
               className="Heading "
               sx={{ color: props?.data?.titleTextColor }}
-              dangerouslySetInnerHTML={{ __html: props?.data?.title }}
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(props?.data?.title) }}
             />
           )}
           {props?.data?.subTilte && (
@@ -28,7 +29,7 @@ export default function ContentSection(props) {
               variant="h4"
               className="sub-title"
               dangerouslySetInnerHTML={{
-                __html: props?.data?.subTilte,
+                __html: DOMPurify.sanitize(props?.data?.subTilte),
               }}
               sx={{ color: props?.data?.titleTextColor }}
             />
@@ -61,7 +62,7 @@ export default function ContentSection(props) {
                     <li
                       className="list-item"
                       key={i}
-                      dangerouslySetInnerHTML={{ __html: li }}
+                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(li) }}
                     />
                   ))}
                 </ul>

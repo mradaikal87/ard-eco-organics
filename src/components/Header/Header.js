@@ -35,7 +35,7 @@ const cache = createCache({
   key: "css",
   prepend: true,
 });
-export default function Layout(data, ...props) {
+export default function Header({ data: headerData }) {
   const cartItems = useSelector(selectCartItems); // Access the cart items
   const itemCount = cartItems?.reduce(
     (total, item) => total + item?.quantity,
@@ -53,7 +53,6 @@ export default function Layout(data, ...props) {
   const [count, setCount] = useState("");
   const [mobileDropdownCount, setMobileDropdownCount] = useState("");
   const [dropdownexpand, setDropdownExpand] = useState("");
-  const [expan, setExpan] = useState([]);
   const roueter = useRouter();
   const handleOpenCart = () => {
     setOpencart(prev => !prev);
@@ -66,9 +65,6 @@ export default function Layout(data, ...props) {
   };
   useEffect(() => {
     setLoadingStatus(false);
-    if (data) {
-      setExpan(data);
-    }
   }, []);
 
   const handleOpenNavMenu = event => {
@@ -131,6 +127,10 @@ export default function Layout(data, ...props) {
                     alt={logoAltText}
                     // src={logoUrl.src}
                     src={logo}
+                    style={{
+                      width: "35%",
+                      height: "auto",
+                    }}
                   />
                 )}
               </Link>
@@ -176,8 +176,8 @@ export default function Layout(data, ...props) {
                 >
                   <MenuItem disableRipple>
                     <Box component="div" sx={{ width: "100%" }}>
-                      {data &&
-                        expan?.data?.map((page, index) => {
+                      {headerData &&
+                        headerData.map((page, index) => {
                           return (
                             <Fragment key={index}>
                               {Array.isArray(page?.menu) ? (
@@ -258,12 +258,12 @@ export default function Layout(data, ...props) {
                       className="my-header-right"
                       sx={{ width: "100%", flexGrow: 0 }}
                     >
-                      {data?.data[4]?.button && (
+                      {headerData?.[4]?.button && (
                         <Box
                           className="my-header-right "
                           sx={{ flexGrow: 0, lg: "flex", md: "none" }}
                         >
-                          {data?.data[4]?.button?.map((item, i) => {
+                          {headerData[4].button.map((item, i) => {
                             return (
                               <Link
                                 className="button-myyellow btn"
@@ -298,8 +298,8 @@ export default function Layout(data, ...props) {
                 className="my-header-desktopmenu"
               >
                 {/* Single menu starts */}
-                {data &&
-                  expan?.data?.map((page, index) => {
+                {headerData &&
+                  headerData.map((page, index) => {
                     return (
                       <Fragment key={index}>
                         {page?.menu && (
@@ -434,12 +434,12 @@ export default function Layout(data, ...props) {
                   className="my-header-right"
                   sx={{ width: "100%", flexGrow: 0 }}
                 >
-                  {data?.data[4]?.button && (
+                  {headerData?.[4]?.button && (
                     <Box
                       className="my-header-right "
                       sx={{ flexGrow: 0, lg: "flex", md: "none" }}
                     >
-                      {data?.data[4]?.button?.map((item, i) => {
+                      {headerData[4].button.map((item, i) => {
                         return (
                           <Link
                             className="button-myyellow btn"
@@ -464,6 +464,9 @@ export default function Layout(data, ...props) {
                     </Box>
                   )}
                 </Box>
+              </Box>
+              <Box sx={{ display: 'flex', gap: 2, mr: 3, alignItems: 'center', display: { xs: "none", md: "flex" } }}>
+                <Link href="/login" style={{ color: "#000", textDecoration: "none", fontWeight: 600, fontSize: "16px" }}>Login</Link>
               </Box>
               <Box className="cart-data" onClick={handleOpenCart}>
                 <span> {itemCount}</span>

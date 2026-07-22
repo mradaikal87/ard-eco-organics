@@ -176,29 +176,33 @@ export default function ProductCard({ pageData, ...props }) {
                             alt={product.Title}
                           />
                         )}
-                        <Typography variant="h6" gutterBottom>
-                          {product.Title}
-                        </Typography>
-                        <Typography variant="body2" paragraph>
-                          {product.longDescription ||
-                            "More product details can go here..."}
-                        </Typography>
-                        <div className="card-actions">
-                          <Button
-                            size="small"
-                            className="go-back btn"
-                            onClick={handleUnflip}
-                            sx={{ mr: 1 }}
-                          >
-                            Go Back
-                          </Button>
-                          <div
-                            size="small"
-                            className="add-to-cart"
-                            onClick={() => handleOpen(product)}
-                          >
-                            <FontAwesomeIcon icon={faCartShopping} />
-                          </div>
+                        <Box>
+                          <Typography variant="h6" gutterBottom>
+                            {product.Title}
+                          </Typography>
+                          <Typography variant="body2" paragraph>
+                            {product.longDescription ||
+                              "More product details can go here..."}
+                          </Typography>
+                        </Box>
+                        <div style={{ marginTop: "100px" }}>
+                          <Box className="card-actions">
+                            <Button
+                              size="small"
+                              className="go-back btn"
+                              onClick={handleUnflip}
+                              sx={{ mr: 1 }}
+                            >
+                              Go Back
+                            </Button>
+                            <div
+                              size="small"
+                              className="add-to-cart"
+                              onClick={() => handleOpen(product)}
+                            >
+                              <FontAwesomeIcon icon={faCartShopping} />
+                            </div>
+                          </Box>
                         </div>
                       </Card>
                     </div>

@@ -2,11 +2,16 @@ import { Box, Container, Typography } from "@mui/material";
 import React from "react";
 import ProductCard from "./ProductCard";
 import Link from "next/link";
+import DOMPurify from 'isomorphic-dompurify';
 
 export default function ProductWrapper({ data, pageData, tag, ...props }) {
   let product = pageData
     ?.filter(item => item.tag === (data?.tag ?? tag)) // Filter by tag
     ?.sort((a, b) => a.weight - b.weight);
+
+  if (!product || product.length === 0) {
+    return null;
+  }
 
   return (
     <Box
@@ -23,7 +28,7 @@ export default function ProductWrapper({ data, pageData, tag, ...props }) {
               variant="h2"
               className="Heading "
               sx={{ color: data?.titleTextColor }}
-              dangerouslySetInnerHTML={{ __html: data?.title }}
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data?.title) }}
             />
           )}
           {data?.linkText && (

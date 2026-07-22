@@ -66,10 +66,18 @@
 
 
 import nodemailer from "nodemailer";
+import DOMPurify from 'isomorphic-dompurify';
 
 export default async function handler(req, res) {
   if (req.method === "POST") {
     const { firstName, lastName, email, phone, enquiry, OrderProduct } = req.body;
+
+    // Sanitize user inputs to prevent XSS in email clients
+    const safeFirstName = DOMPurify.sanitize(firstName);
+    const safeLastName = DOMPurify.sanitize(lastName);
+    const safeEmail = DOMPurify.sanitize(email);
+    const safePhone = DOMPurify.sanitize(phone);
+    const safeEnquiry = DOMPurify.sanitize(enquiry);
 
     const transporter = nodemailer.createTransport({
       service: "gmail",
@@ -83,28 +91,28 @@ export default async function handler(req, res) {
     const adminMailOptions = {
       from: process.env.EMAIL_USER,
       to: process.env.RECEIVER_EMAIL,
-      subject: `Product Order from ${firstName} ${lastName}`,
+      subject: `Product Order from ${safeFirstName} ${safeLastName}`,
       text: `
-        First Name: ${firstName}
-        Last Name: ${lastName}
-        Email: ${email}
-        Phone: ${phone}
-        Message: ${enquiry}
+        First Name: ${safeFirstName}
+        Last Name: ${safeLastName}
+        Email: ${safeEmail}
+        Phone: ${safePhone}
+        Message: ${safeEnquiry}
       `,
       html: `
         <h3>🌴 ARD Eco Organics Order Submission </h3>
-        <p><strong>Name:</strong> ${firstName} ${lastName}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Phone:</strong> ${phone}</p>
-        <p><strong>Message:</strong> ${enquiry}</p>
+        <p><strong>Name:</strong> ${safeFirstName} ${safeLastName}</p>
+        <p><strong>Email:</strong> ${safeEmail}</p>
+        <p><strong>Phone:</strong> ${safePhone}</p>
+        <p><strong>Message:</strong> ${safeEnquiry}</p>
         <p><strong>Order Product:</strong></p>
         <ul>
           ${OrderProduct.map(
             item => `
               <li>
-                <strong>Title:</strong> ${item.title}<br/>
-                <strong>Price:</strong> ₹${item.price}<br/>
-                <strong>Quantity:</strong> ${item.quantity}<br/>
+                <strong>Title:</strong> ${DOMPurify.sanitize(item.title)}<br/>
+                <strong>Price:</strong> ₹${DOMPurify.sanitize(String(item.price))}<br/>
+                <strong>Quantity:</strong> ${DOMPurify.sanitize(String(item.quantity))}<br/>
               </li>
             `
           ).join("")}
@@ -116,24 +124,24 @@ export default async function handler(req, res) {
     // Reply to Customer
     const customerMailOptions = {
       from: process.env.EMAIL_USER,
-      to: email,
+      to: safeEmail, // Make sure we reply to the sanitized email
       subject: "Thank you for contacting us!",
       html: `
-        <p>Dear ${firstName} ${lastName},</p>
+        <p>Dear ${safeFirstName} ${safeLastName},</p>
         <p>Thank you for reaching out to us. We have received your enquiry and will get back to you shortly.</p>
         <p><strong>Ordered Products:</strong></p>
         <ul>
           ${OrderProduct.map(
             item => `
               <li>
-                <strong>Title:</strong> ${item.title}<br/>
-                <strong>Price:</strong> ₹${item.price}<br/>
-                <strong>Quantity:</strong> ${item.quantity}<br/>
+                <strong>Title:</strong> ${DOMPurify.sanitize(item.title)}<br/>
+                <strong>Price:</strong> ₹${DOMPurify.sanitize(String(item.price))}<br/>
+                <strong>Quantity:</strong> ${DOMPurify.sanitize(String(item.quantity))}<br/>
               </li>
             `
           ).join("")}
         </ul>
-        <p><strong>Your Message:</strong> ${enquiry}</p>
+        <p><strong>Your Message:</strong> ${safeEnquiry}</p>
         
         <p>Best regards,<br/>The ARD Team</p>
       `,

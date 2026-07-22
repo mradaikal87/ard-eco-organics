@@ -4,6 +4,7 @@ import Image from "next/image";
 import * as React from "react";
 //
 import Link from "next/link";
+import DOMPurify from 'isomorphic-dompurify';
 
 export const CallToActionSection = props => {
   const ctaDescription = props?.data?.description
@@ -19,7 +20,7 @@ export const CallToActionSection = props => {
           <div className="cta-wrapper">
             <Grid container>
               <Grid item lg={7} md={6}>
-                <div className="cta-content-column">
+                <div className="cta-content-column" style={{ textAlign: props?.data?.textAlign || 'left' }}>
                   {props?.data?.logo && (
                     <Image
                       src={props?.data?.logo}
@@ -46,7 +47,7 @@ export const CallToActionSection = props => {
                   {ctaDescription && (
                     <Box className="cta-description">
                       <Typography
-                        dangerouslySetInnerHTML={{ __html: ctaDescription }}
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(ctaDescription) }}
                       />
                     </Box>
                   )}

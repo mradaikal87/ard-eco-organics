@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { Box, Typography, Grid, Container } from "@mui/material";
 import ReCAPTCHA from "react-google-recaptcha";
 import Link from "next/link";
+import DOMPurify from 'isomorphic-dompurify';
 
 export const TwoColumnBanner = ({ data, ...props }) => {
   const [loading, setLoadingStatus] = useState(true);
@@ -79,7 +80,7 @@ export const TwoColumnBanner = ({ data, ...props }) => {
                     marginBottom: "0 !important",
                   }}
                   dangerouslySetInnerHTML={{
-                    __html: data?.title,
+                    __html: DOMPurify.sanitize(data?.title),
                   }}
                 />
               )}
@@ -91,7 +92,7 @@ export const TwoColumnBanner = ({ data, ...props }) => {
                     textAlign: "center",
                   }}
                   dangerouslySetInnerHTML={{
-                    __html: subdescription,
+                    __html: DOMPurify.sanitize(subdescription),
                   }}
                 />
               )}
@@ -102,7 +103,7 @@ export const TwoColumnBanner = ({ data, ...props }) => {
                     textAlign: "center",
                   }}
                   dangerouslySetInnerHTML={{
-                    __html: description,
+                    __html: DOMPurify.sanitize(description),
                   }}
                 />
               )}

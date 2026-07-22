@@ -74,16 +74,8 @@ export default async function handler(req, res) {
     }
   }
 
-  if (req.method === "GET") {
-    try {
-      const users = await User.find();
-      return res.status(200).json(users);
-    } catch (error) {
-      return res
-        .status(500)
-        .json({ error: error.message || "Failed to fetch users" });
-    }
-  }
+  // The GET method has been removed to prevent unauthorized data exposure.
+  // If an admin needs to fetch users, implement a separate secured endpoint with role-based access control.
 
   return res.status(405).json({ error: "Method not allowed" });
 }

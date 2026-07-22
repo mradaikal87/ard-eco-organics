@@ -1,280 +1,142 @@
-import {
-  TextField,
-  Button,
-  Grid,
-  Box,
-  MenuItem,
-  InputLabel,
-  Select,
-  FormControl,
-  Alert,
-} from "@mui/material";
+import { TextField, Button, Grid, Box, Alert, Typography, InputAdornment, IconButton } from "@mui/material";
 import { useState } from "react";
-import { useRouter } from "next/router"; // Add this import to use Next.js routing
+import { useRouter } from "next/router";
+import Visibility from "@mui/icons-material/Visibility";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
 
 export default function SignupForm() {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    gender: "",
-    dateOfBirth: "",
-    profilePicture: "",
-    phoneNumber: "",
-    address1: "",
-    address2: "",
-    city: "",
-    state: "",
-    zipCode: "",
-    country: "",
-    latitude: "",
-    longitude: "",
-  });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", confirmPassword: "" });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
-  const [errorMessage, setErrorMessage] = useState(""); // To hold error messages
-  const router = useRouter(); // Hook for routing
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handleSubmit = async (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
+    setErrorMessage("");
+    setSuccessMessage("");
+    
+    if (form.password !== form.confirmPassword) {
+      setErrorMessage("Passwords do not match!");
+      return;
+    }
 
-    const payload = {
-      name: form.name,
-      email: form.email,
-      gender: form.gender,
-      dateOfBirth: form.dateOfBirth,
-      profilePicture: form.profilePicture,
-      phoneNumber: form.phoneNumber,
-      address1: form.address1,
-      address2: form.address2,
-      city: form.city,
-      state: form.state,
-      zipCode: form.zipCode,
-      country: form.country,
-      latitude: form.latitude || null,
-      longitude: form.longitude || null,
-    };
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(form.email)) {
+      setErrorMessage("Please enter a valid email address.");
+      return;
+    }
+
+    const phoneRegex = /^[0-9]{10}$/;
+    if (!phoneRegex.test(form.phone)) {
+      setErrorMessage("Phone number must be exactly 10 digits.");
+      return;
+    }
+
+    if (form.password.length < 6) {
+      setErrorMessage("Password must be at least 6 characters long.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
-      const res = await fetch("/api/users", {
+      const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ name: form.name, email: form.email, phone: form.phone, password: form.password }),
       });
 
       const result = await res.json();
 
       if (res.ok) {
-        alert("User signed up successfully!");
-        setForm({
-          name: "",
-          email: "",
-          gender: "",
-          dateOfBirth: "",
-          profilePicture: "",
-          phoneNumber: "",
-          address1: "",
-          address2: "",
-          city: "",
-          state: "",
-          zipCode: "",
-          country: "",
-          latitude: "",
-          longitude: "",
-        });
-      } else if (result.error === "Email already exists. Please use another.") {
-        setErrorMessage("Email ID already exists. Please go to login.");
+        setSuccessMessage("Account created successfully! Redirecting to login...");
+        setTimeout(() => router.push("/login"), 2000);
       } else {
-        alert(`Error: ${result.error}`);
+        setErrorMessage(result.message || "Signup failed");
       }
     } catch (error) {
-      alert("Something went wrong. Please try again.");
+      setErrorMessage("Something went wrong. Please try again.");
     }
+    setLoading(false);
   };
 
   return (
-    <Box sx={{ padding: "2rem" }}>
-      <form onSubmit={handleSubmit}>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Name"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              required
+    <Box sx={{ 
+      padding: "2rem", 
+      maxWidth: 500, 
+      margin: "0 auto",
+      backgroundColor: 'rgba(255, 255, 255, 0.9)',
+      borderRadius: 2,
+      boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+      backdropFilter: 'blur(5px)'
+    }}>
+      <Typography variant="h5" gutterBottom>
+        Create an Account
+      </Typography>
+      
+      <form onSubmit={handleRegister}>
+        <Grid container spacing={3}>
+          <Grid item xs={12}>
+            <TextField fullWidth label="Name" name="name" value={form.name} onChange={handleChange} required />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField fullWidth label="Email" name="email" type="email" value={form.email} onChange={handleChange} required />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField fullWidth label="Phone Number" name="phone" type="tel" value={form.phone} onChange={handleChange} required />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField 
+              fullWidth 
+              label="Password" 
+              name="password" 
+              type={showPassword ? "text" : "password"} 
+              value={form.password} 
+              onChange={handleChange} 
+              required 
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                )
+              }}
             />
           </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Email"
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <FormControl fullWidth required>
-              <InputLabel id="gender-label">Gender</InputLabel>
-              <Select
-                labelId="gender-label"
-                name="gender"
-                value={form.gender}
-                label="Gender"
-                onChange={handleChange}
-              >
-                <MenuItem value="Male">Male</MenuItem>
-                <MenuItem value="Female">Female</MenuItem>
-                <MenuItem value="Other">Other</MenuItem>
-              </Select>
-            </FormControl>
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              name="dateOfBirth"
-              label="Date of Birth"
-              type="date"
-              value={form.dateOfBirth}
-              onChange={handleChange}
-              InputLabelProps={{ shrink: true }}
-              required
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Profile Picture URL"
-              name="profilePicture"
-              value={form.profilePicture}
-              onChange={handleChange}
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Phone Number"
-              name="phoneNumber"
-              value={form.phoneNumber}
-              onChange={handleChange}
-              required
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Address Line 1"
-              name="address1"
-              value={form.address1}
-              onChange={handleChange}
-              required
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Address Line 2"
-              name="address2"
-              value={form.address2}
-              onChange={handleChange}
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={4}>
-            <TextField
-              fullWidth
-              label="City"
-              name="city"
-              value={form.city}
-              onChange={handleChange}
-              required
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={4}>
-            <TextField
-              fullWidth
-              label="State"
-              name="state"
-              value={form.state}
-              onChange={handleChange}
-              required
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={4}>
-            <TextField
-              fullWidth
-              label="Zip Code"
-              name="zipCode"
-              value={form.zipCode}
-              onChange={handleChange}
-              required
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Country"
-              name="country"
-              value={form.country}
-              onChange={handleChange}
-              required
-            />
-          </Grid>
-
-          <Grid item xs={6} sm={3}>
-            <TextField
-              fullWidth
-              label="Latitude"
-              name="latitude"
-              type="number"
-              value={form.latitude}
-              onChange={handleChange}
-            />
-          </Grid>
-
-          <Grid item xs={6} sm={3}>
-            <TextField
-              fullWidth
-              label="Longitude"
-              name="longitude"
-              type="number"
-              value={form.longitude}
-              onChange={handleChange}
+          <Grid item xs={12}>
+            <TextField 
+              fullWidth 
+              label="Confirm Password" 
+              name="confirmPassword" 
+              type={showConfirmPassword ? "text" : "password"} 
+              value={form.confirmPassword} 
+              onChange={handleChange} 
+              required 
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => setShowConfirmPassword(!showConfirmPassword)} edge="end">
+                      {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                )
+              }}
             />
           </Grid>
         </Grid>
 
-        {errorMessage && (
-          <Alert severity="warning" sx={{ marginTop: "1rem" }}>
-            {errorMessage} <Button color="primary" onClick={() => router.push("/login")}>Go to Login</Button>
-          </Alert>
-        )}
+        {errorMessage && <Alert severity="error" sx={{ mt: 2 }}>{errorMessage}</Alert>}
+        {successMessage && <Alert severity="success" sx={{ mt: 2 }}>{successMessage}</Alert>}
 
-        <Button
-          type="submit"
-          variant="contained"
-          sx={{ marginTop: "1rem", padding: "0.7rem 1.5rem" }}
-        >
-          Sign Up
+        <Button type="submit" variant="contained" fullWidth sx={{ mt: 3, py: 1.5 }} disabled={loading}>
+          {loading ? "Creating Account..." : "Sign Up"}
         </Button>
       </form>
     </Box>
