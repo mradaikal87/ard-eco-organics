@@ -18,7 +18,7 @@ function Page({ layoutData, page, product }) {
   } else {
     productData = product;
   }
-  console.log("productData", product);
+
   return (
     <Layout layoutData={layoutData}>
       <Seo data={page} />

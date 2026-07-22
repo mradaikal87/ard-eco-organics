@@ -57,7 +57,7 @@ export default function AddProduct() {
   const handleSubmit = async e => {
     e.preventDefault();
     const data = new FormData();
-    console.log("formData", formData);
+
 
     Object.entries(formData).forEach(([key, value]) => {
       data.append(key, value);

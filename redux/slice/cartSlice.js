@@ -31,22 +31,27 @@ import { createSlice } from '@reduxjs/toolkit';
 
 // Load from localStorage
 const loadCartFromLocalStorage = () => {
-  try {
-    const serializedCart = localStorage.getItem('cart');
-    return serializedCart ? JSON.parse(serializedCart) : [];
-  } catch (e) {
-    console.warn('Error loading cart from localStorage', e);
-    return [];
+  if (typeof window !== 'undefined') {
+    try {
+      const serializedCart = localStorage.getItem('cart');
+      return serializedCart ? JSON.parse(serializedCart) : [];
+    } catch (e) {
+      console.warn('Error loading cart from localStorage', e);
+      return [];
+    }
   }
+  return [];
 };
 
 // Save to localStorage
 const saveCartToLocalStorage = (cart) => {
-  try {
-    const serializedCart = JSON.stringify(cart);
-    localStorage.setItem('cart', serializedCart);
-  } catch (e) {
-    console.warn('Error saving cart to localStorage', e);
+  if (typeof window !== 'undefined') {
+    try {
+      const serializedCart = JSON.stringify(cart);
+      localStorage.setItem('cart', serializedCart);
+    } catch (e) {
+      console.warn('Error saving cart to localStorage', e);
+    }
   }
 };
 
@@ -71,7 +76,9 @@ const cartSlice = createSlice({
     },
     clearCart: (state) => {
       state.items = [];
-      localStorage.removeItem('cart');
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('cart');
+      }
     }
   },
 });
