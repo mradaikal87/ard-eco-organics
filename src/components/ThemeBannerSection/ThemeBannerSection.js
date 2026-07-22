@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Box, Container, Typography } from "@mui/material";
 import ThemeContentSection from "../ThemeContentSection/ThemeContentSection";
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitize as sanitizeHtml } from '@/utils/sanitize';
 
 export default function ThemeBannerSection(props) {
   const heroDescription = props?.data?.heroImageDescription
@@ -45,7 +45,7 @@ export default function ThemeBannerSection(props) {
                   <Typography
                     className="description"
                     dangerouslySetInnerHTML={{
-                      __html: DOMPurify.sanitize(heroDescription),
+                      __html: sanitizeHtml(heroDescription),
                     }}
                   />
                 </Box>

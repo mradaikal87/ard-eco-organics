@@ -4,7 +4,7 @@ import Image from "next/image";
 import * as React from "react";
 //
 import Link from "next/link";
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitize as sanitizeHtml } from '@/utils/sanitize';
 
 export const CallToActionSection = props => {
   const ctaDescription = props?.data?.description
@@ -47,7 +47,7 @@ export const CallToActionSection = props => {
                   {ctaDescription && (
                     <Box className="cta-description">
                       <Typography
-                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(ctaDescription) }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(ctaDescription) }}
                       />
                     </Box>
                   )}

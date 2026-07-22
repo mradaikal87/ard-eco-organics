@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import DOMPurify from "isomorphic-dompurify";
+import { sanitize as sanitizeHtml } from '@/utils/sanitize';
 
 export default async function handler(req, res) {
   if (req.method === "POST") {
@@ -10,20 +10,20 @@ export default async function handler(req, res) {
     } = req.body;
 
     // Sanitize user inputs to prevent XSS in email clients
-    const safeFirstName = DOMPurify.sanitize(firstName);
-    const safeLastName = DOMPurify.sanitize(lastName);
-    const safeEmail = DOMPurify.sanitize(email);
-    const safePhone = DOMPurify.sanitize(phone);
-    const safeEnquiry = DOMPurify.sanitize(enquiry);
+    const safeFirstName = sanitizeHtml(firstName);
+    const safeLastName = sanitizeHtml(lastName);
+    const safeEmail = sanitizeHtml(email);
+    const safePhone = sanitizeHtml(phone);
+    const safeEnquiry = sanitizeHtml(enquiry);
     
     // Address sanitization
-    const safeAddress = DOMPurify.sanitize(address || '');
-    const safeApartment = DOMPurify.sanitize(apartment || '');
-    const safeCity = DOMPurify.sanitize(city || '');
-    const safeState = DOMPurify.sanitize(state || '');
-    const safeZip = DOMPurify.sanitize(zip || '');
-    const safeCountry = DOMPurify.sanitize(country || '');
-    const safeOrderId = DOMPurify.sanitize(orderId || '');
+    const safeAddress = sanitizeHtml(address || '');
+    const safeApartment = sanitizeHtml(apartment || '');
+    const safeCity = sanitizeHtml(city || '');
+    const safeState = sanitizeHtml(state || '');
+    const safeZip = sanitizeHtml(zip || '');
+    const safeCountry = sanitizeHtml(country || '');
+    const safeOrderId = sanitizeHtml(orderId || '');
 
     const transporter = nodemailer.createTransport({
       service: "gmail",
@@ -42,9 +42,9 @@ export default async function handler(req, res) {
     
     const orderTotalsHtml = `
       <p><strong>Order Summary:</strong><br/>
-      Subtotal: ₹${DOMPurify.sanitize(String(subtotal || 0))}<br/>
-      Shipping: ₹${DOMPurify.sanitize(String(shippingCost || 0))}<br/>
-      <strong>Total: ₹${DOMPurify.sanitize(String(totalAmount || 0))}</strong></p>
+      Subtotal: ₹${sanitizeHtml(String(subtotal || 0))}<br/>
+      Shipping: ₹${sanitizeHtml(String(shippingCost || 0))}<br/>
+      <strong>Total: ₹${sanitizeHtml(String(totalAmount || 0))}</strong></p>
     `;
 
     // Mail to Admin
@@ -71,9 +71,9 @@ export default async function handler(req, res) {
           ${OrderProduct?.map(
             item => `
               <li>
-                <strong>Title:</strong> ${DOMPurify.sanitize(item.title)}<br/>
-                <strong>Price:</strong> ₹${DOMPurify.sanitize(String(item.price))}<br/>
-                <strong>Quantity:</strong> ${DOMPurify.sanitize(String(item.quantity))}<br/>
+                <strong>Title:</strong> ${sanitizeHtml(item.title)}<br/>
+                <strong>Price:</strong> ₹${sanitizeHtml(String(item.price))}<br/>
+                <strong>Quantity:</strong> ${sanitizeHtml(String(item.quantity))}<br/>
               </li>
             `
           ).join("") || 'None'}
@@ -97,9 +97,9 @@ export default async function handler(req, res) {
           ${OrderProduct?.map(
             item => `
               <li>
-                <strong>Title:</strong> ${DOMPurify.sanitize(item.title)}<br/>
-                <strong>Price:</strong> ₹${DOMPurify.sanitize(String(item.price))}<br/>
-                <strong>Quantity:</strong> ${DOMPurify.sanitize(String(item.quantity))}<br/>
+                <strong>Title:</strong> ${sanitizeHtml(item.title)}<br/>
+                <strong>Price:</strong> ₹${sanitizeHtml(String(item.price))}<br/>
+                <strong>Quantity:</strong> ${sanitizeHtml(String(item.quantity))}<br/>
               </li>
             `
           ).join("") || 'None'}

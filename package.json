@@ -38,7 +38,6 @@
     "gleap": "^8.6.4",
     "gray-matter": "^4.0.3",
     "i18next": "^23.15.1",
-    "isomorphic-dompurify": "^3.19.0",
     "jwt-decode": "^4.0.0",
     "lodash": "^4.17.21",
     "material-icons-react": "^1.0.4",

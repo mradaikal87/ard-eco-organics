@@ -7,7 +7,7 @@ import LaunchIcon from "@mui/icons-material/Launch";
 import { useDispatch } from "react-redux";
 import { setTag } from "../../../redux/slice/tagSlice";
 // import { setTag } from "../redux/slices/tagSlice";
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitize as sanitizeHtml } from '@/utils/sanitize';
 
 function Productslider({ data }) {
   const router = useRouter();
@@ -103,7 +103,7 @@ function Productslider({ data }) {
                       <Box
                         className="description"
                         dangerouslySetInnerHTML={{
-                          __html: DOMPurify.sanitize(String(item?.price)),
+                          __html: sanitizeHtml(String(item?.price)),
                         }}
                       />
                     )}
@@ -111,7 +111,7 @@ function Productslider({ data }) {
                       <Box
                         className="news-description"
                         dangerouslySetInnerHTML={{
-                          __html: DOMPurify.sanitize(String(item?.excerpt)),
+                          __html: sanitizeHtml(String(item?.excerpt)),
                         }}
                       />
                     )}

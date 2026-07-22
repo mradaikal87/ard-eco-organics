@@ -2,7 +2,7 @@ import { Box, Container, Typography } from "@mui/material";
 import React from "react";
 import ProductCard from "./ProductCard";
 import Link from "next/link";
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitize as sanitizeHtml } from '@/utils/sanitize';
 
 export default function ProductWrapper({ data, pageData, tag, ...props }) {
   let product = pageData
@@ -28,7 +28,7 @@ export default function ProductWrapper({ data, pageData, tag, ...props }) {
               variant="h2"
               className="Heading "
               sx={{ color: data?.titleTextColor }}
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data?.title) }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(data?.title) }}
             />
           )}
           {data?.linkText && (

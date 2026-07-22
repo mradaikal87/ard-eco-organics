@@ -1,6 +1,6 @@
 import { Box, Button, Container, Typography } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitize as sanitizeHtml } from '@/utils/sanitize';
 
 export default function BannerSection(props) {
   return (
@@ -23,7 +23,7 @@ export default function BannerSection(props) {
                   className="pretitle "
                   sx={{ color: props?.data?.titleTextColor }}
                   dangerouslySetInnerHTML={{
-                    __html: DOMPurify.sanitize(props?.data?.pretitle),
+                    __html: sanitizeHtml(props?.data?.pretitle),
                   }}
                 />
               )}
@@ -33,14 +33,14 @@ export default function BannerSection(props) {
                   variant="h2"
                   className="Heading "
                   sx={{ color: props?.data?.titleTextColor }}
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(props?.data?.title) }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(props?.data?.title) }}
                 />
               )}
               {props?.data?.description && (
                 <Box
                   className="description"
                   dangerouslySetInnerHTML={{
-                    __html: DOMPurify.sanitize(props?.data?.description),
+                    __html: sanitizeHtml(props?.data?.description),
                   }}
                   sx={{ color: props?.data?.titleTextColor }}
                 />
@@ -49,7 +49,7 @@ export default function BannerSection(props) {
                 <Box component={"div"} className="pre-description">
                   <Box
                     dangerouslySetInnerHTML={{
-                      __html: DOMPurify.sanitize(props?.data?.predescription),
+                      __html: sanitizeHtml(props?.data?.predescription),
                     }}
                     sx={{ color: props?.data?.titleTextColor }}
                   />
