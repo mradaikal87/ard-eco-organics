@@ -18,32 +18,32 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
 
 providers.push(
   CredentialsProvider({
-      name: "Credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" }
-      },
-      async authorize(credentials, req) {
-        const email = sanitizeHtml(credentials.email || "", { allowedTags: [], allowedAttributes: {} }).trim().toLowerCase();
-        const password = sanitizeHtml(credentials.password || "", { allowedTags: [], allowedAttributes: {} });
-
-        if (!email || !password) {
-          throw new Error("Missing email or password");
-        }
-        await connectToDatabase();
-        const user = await User.findOne({ email });
-        if (!user) throw new Error("No user found with this email");
-        if (user.password !== password) throw new Error("Incorrect password");
-        return { id: user._id, name: user.name, email: user.email };
+    name: "Credentials",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" },
+    },
+    async authorize(credentials, req) {
+      const email = sanitizeHtml(credentials.email || "", { allowedTags: [], allowedAttributes: {} }).trim().toLowerCase();
+      const password = sanitizeHtml(credentials.password || "", { allowedTags: [], allowedAttributes: {} });
+      if (!email || !password) {
+        throw new Error("Missing email or password");
       }
-    })
-  )
+      await connectToDatabase();
+      const user = await User.findOne({ email });
+      if (!user) throw new Error("No user found with this email");
+      if (user.password !== password) throw new Error("Incorrect password");
+      return { id: user._id.toString(), name: user.name, email: user.email };
+    },
+  })
 );
 
 const handler = NextAuth({
   secret: process.env.NEXTAUTH_SECRET || "fallback_secret_key_for_testing_purposes_ard_eco",
   providers,
-  pages: { signIn: "/login" },
+  pages: {
+    signIn: "/login",
+  },
   callbacks: {
     async signIn({ user, account, profile }) {
       if (account.provider === "google") {
@@ -59,8 +59,8 @@ const handler = NextAuth({
         }
       }
       return true;
-    }
-  }
+    },
+  },
 });
 
 export default handler;
