@@ -4,8 +4,8 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import connectToDatabase from "../../../../lib/mongodb";
 import User from "../../../../models/user";
 
-function sanitize(str) {
-  return str.replace(/<[^>]*>/g, '').replace(/[&<>"']/g, '').trim();
+function stripHtml(str) {
+  return str.replace(/<[^>]*>/g, '').trim();
 }
 
 const providers = [];
@@ -27,8 +27,8 @@ providers.push(
       password: { label: "Password", type: "password" },
     },
     async authorize(credentials) {
-      const email = sanitize(credentials.email || "").toLowerCase();
-      const password = sanitize(credentials.password || "");
+      const email = stripHtml(credentials.email || "").replace(/[&<>"'\s]/g, '').toLowerCase();
+      const password = stripHtml(credentials.password || "");
       if (!email || !password) throw new Error("Missing email or password");
       await connectToDatabase();
       const user = await User.findOne({ email });
