@@ -7,6 +7,7 @@ import User from "../../../../models/user";
 import sanitizeHtml from "sanitize-html";
 
 export default NextAuth({
+  secret: process.env.NEXTAUTH_SECRET || "fallback_secret_key_for_testing_purposes_ard_eco",
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,
