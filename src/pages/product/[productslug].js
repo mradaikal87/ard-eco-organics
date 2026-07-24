@@ -1,60 +1,58 @@
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkHtml from "remark-html";
-import React, { Fragment } from "react";
+import React from "react";
 import Layout from "@/components/Layout";
-import { getAllProducts } from "../../../lib/product"; // Fetch data during build time
+import { getAllProducts } from "../../../lib/product"; 
 import { getLayoutData } from "../../../utils/layoutData";
 import { Seo } from "@/components/Seo/Seo";
-import BannerSection from "@/components/BannerSection";
-import ProductWrapper from "@/components/ProductCard/ProductWrapper";
+import { Box, Container, Grid } from "@mui/material";
 
-function Page({ layoutData, page, product }) {
-  let productData = "";
-  if (page?.tag) {
-    productData = product?.filter(item => item.tag === page?.tag || item.category === page?.category);
-  } else {
-    productData = product;
-  }
+// New Premium Components
+import ProductHero from "@/components/ProductDetails/ProductHero";
+import ProductGallery from "@/components/ProductDetails/ProductGallery";
+import StickyPurchaseCard from "@/components/ProductDetails/StickyPurchaseCard";
+import StickyMobilePurchaseBar from "@/components/ProductDetails/StickyMobilePurchaseBar";
+import BenefitsSection from "@/components/ProductDetails/BenefitsSection";
+import Specifications from "@/components/ProductDetails/Specifications";
+import FAQSection from "@/components/ProductDetails/FAQSection";
+import ProductCTA from "@/components/ProductDetails/ProductCTA";
 
+function Page({ layoutData, page }) {
+  // We use `page` as the main product object since it contains the markdown frontmatter
   return (
     <Layout layoutData={layoutData}>
       <Seo data={page} />
-      {page?.components?.map((componentdata, i) => (
-        <Fragment key={i}>
-          {(() => {
-            switch (componentdata?.componentName) {
-              case "BannerSection":
-                return (
-                  <>
-                    <BannerSection
-                      data={componentdata?.items}
-                      class="product-banner"
-                    />
-                    ;
-                    {!page?.tag && (
-                      <ProductWrapper
-                        data={componentdata?.items}
-                        pageData={productData}
-                        tag={page?.tag ? page?.tag : ""}
-                      />
-                    )}
-                  </>
-                );
-              case "Productsection":
-                return (
-                  <ProductWrapper
-                    data={componentdata?.items}
-                    pageData={productData}
-                  />
-                );
+      
+      <Box sx={{ pt: { xs: 4, md: 8 }, pb: 4, bgcolor: '#fff' }}>
+        <Container maxWidth="xl">
+          <Grid container spacing={{ xs: 4, lg: 8 }}>
+            {/* Left Column: Gallery & Story */}
+            <Grid item xs={12} lg={7} xl={8}>
+              <ProductHero product={page} />
+              <Box sx={{ mt: 6 }}>
+                <ProductGallery product={page} />
+              </Box>
+            </Grid>
 
-              default:
-                return null;
-            }
-          })()}
-        </Fragment>
-      ))}{" "}
+            {/* Right Column: Sticky Purchase Flow */}
+            <Grid item xs={12} lg={5} xl={4}>
+              <StickyPurchaseCard product={page} />
+            </Grid>
+          </Grid>
+
+          {/* Full Width Story/Benefits/Specs/FAQ below the fold */}
+          <Box sx={{ mt: 10 }}>
+            <BenefitsSection benefits={page?.benefits} />
+            <Specifications specs={page?.specifications} />
+            <FAQSection faq={page?.faq} />
+            <ProductCTA product={page} />
+          </Box>
+        </Container>
+      </Box>
+
+      {/* Mobile Sticky Buy Button */}
+      <StickyMobilePurchaseBar product={page} />
     </Layout>
   );
 }

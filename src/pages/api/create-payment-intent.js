@@ -12,7 +12,7 @@ export default async function handler(req, res) {
 
   try {
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: amount * 100,
+      amount: Math.round(Number(amount) * 100),
       currency: "inr",
       payment_method_types: ["card", "upi"],
     });

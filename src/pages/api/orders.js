@@ -3,8 +3,14 @@ import Order from '../../../models/Order';
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
+    const { orderId } = req.query;
     try {
       await connectToDatabase();
+      if (orderId) {
+        const order = await Order.findOne({ orderId });
+        if (!order) return res.status(404).json({ message: 'Order not found' });
+        return res.status(200).json(order);
+      }
       const orders = await Order.find({}).sort({ date: -1 });
       return res.status(200).json(orders);
     } catch (error) {
@@ -14,7 +20,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    const { orderId, customerName, email, amount, status, items } = req.body;
+    const { orderId, customerName, email, amount, subtotal, shippingCost, status, items, shippingDetails } = req.body;
 
     try {
       await connectToDatabase();
@@ -23,8 +29,11 @@ export default async function handler(req, res) {
         customerName,
         email,
         amount,
+        subtotal,
+        shippingCost,
         status,
-        items: items || []
+        items: items || [],
+        shippingDetails
       });
       await newOrder.save();
       return res.status(200).json({ success: true, message: 'Order saved successfully' });

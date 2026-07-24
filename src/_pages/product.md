@@ -1,56 +1,50 @@
 ---
-metaTitle: ARD Eco Organics - Product
-metaDescription: Earn for sharing your data and allow loved ones to inherit what you earn.
-metaKeyword: About
-sem: false
-socialCard: /images/ecosystem.png
-components:
-  - componentName: BannerSection
-    items:
-      title: Our Products
-      description: Welcome to ARD Eco Organics – Your One-Stop Destination for Premium Coconut Products! 🌴 Pure Coconut Oil | Fresh Coconuts | Eco-Friendly Coco Peat 🌴
-      textalign: center
-      backgroundImage: /images/banner/product-banner.jpg
-      banneropacity: true
-      button:
-        buttonName: Contact Us
-        buttonLink: /contact
-        buttonBackgroundColor: "#194BFB"
-        buttonTextColor: "#fff"
-  - componentName: Productsection
-    items:
-      title: Coconut
-      tag: coconut
-      link: /products/coconut
-      linkText: View All
-      marginBottom: "0"
-  - componentName: Productsection
-    items:
-      title: Coconut Oil
-      tag: coconut-oil
-      link: /products/coconut-oil
-      linkText: View All
-      marginBottom: "0px"
-  - componentName: Productsection
-    items:
-      title: Vermi Compost
-      tag: vermi-compost
-      link: /products/vermi-compost
-      linkText: View All
-      marginBottom: "0px"
-
-  - componentName: callToAction
-    items:
-      title: Experience the Goodness of Nature Today!
-      description:
-        Discover the purity of coconuts with ARD Eco Organics’s natural, organic, and eco-friendly products. Whether you're seeking premium coconut oil, fresh coconuts, or sustainable coco peat solutions, we have something just for you.</br> <br/> 🌴 Shop Now and embrace the benefits of nature in every product.
-        </br> <br/>🌱 Partner with us to make sustainable living a reality. </br> <br/> let’s grow together – for your well-being and the planet’s future!
-      backgroundImage: /asset/cta-image.webp
-      imagePosition:
-      button:
-        buttonName: Contact Us
-        buttonUrl: "#"
-        buttonBackgroundColor: "#FAB700"
-        buttonTextColor: "#080D22"
-        openInNewWindow:
+title: "Products"
+metaTitle: "Shop Organic Coconut Products | ARD Eco Organics"
+metaDescription: "Browse our premium selection of cold-pressed coconut oils, fresh coconuts, and eco-friendly farming solutions."
+hero:
+  heading: "Premium Organic Products"
+  subheading: "Traditionally extracted, chemical-free products made from carefully selected coconuts for everyday cooking, wellness, and farming."
+  backgroundImage: "/images/banner/product-banner.jpg"
+whyChooseUs:
+  heading: "Why Choose ARD Products"
+  cards:
+    - icon: "🌱"
+      title: "100% Natural"
+      desc: "Pure and unadulterated."
+    - icon: "🥥"
+      title: "Cold Pressed"
+      desc: "Retains all nutrients."
+    - icon: "🚜"
+      title: "Farm Fresh"
+      desc: "Directly from our farms."
+    - icon: "🚫"
+      title: "Chemical Free"
+      desc: "No preservatives used."
+    - icon: "♻"
+      title: "Sustainable"
+      desc: "Eco-friendly farming."
+    - icon: "✨"
+      title: "Premium Quality"
+      desc: "Export-grade products."
+faqs:
+  heading: "Frequently Asked Questions"
+  items:
+    - question: "How should I store coconut oil?"
+      answer: "Store in a cool, dry place away from direct sunlight. It will solidify at temperatures below 24°C, which is completely natural."
+    - question: "What is the shelf life?"
+      answer: "Our cold-pressed coconut oil has a shelf life of 12 months when stored properly."
+    - question: "Is cocopeat suitable for all plants?"
+      answer: "Yes! Cocopeat is an excellent growing medium for all types of indoor and outdoor plants, improving water retention and root aeration."
+    - question: "How is vermi compost produced?"
+      answer: "Our vermi compost is naturally produced using earthworms to break down organic farm waste, resulting in a nutrient-rich fertilizer."
+    - question: "Do you deliver across India?"
+      answer: "Yes, we deliver pan-India safely and securely."
+cta:
+  heading: "Ready to Choose Natural Products?"
+  subheading: "Explore our collection and support sustainable farming."
+  button1: "Shop Now"
+  link1: "#products"
+  button2: "Contact Us"
+  link2: "/contact"
 ---

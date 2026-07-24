@@ -9,9 +9,9 @@ export default async function handler(req, res) {
     return res.status(405).json({ message: 'Method Not Allowed' });
   }
 
-  let { name, email, password, phone } = req.body;
+  let { name, email, password, phone, gender } = req.body;
 
-  if (!name || !email || !password) {
+  if (!name || !email || !password || !gender) {
     return res.status(400).json({ message: 'Missing fields' });
   }
 
@@ -20,6 +20,7 @@ export default async function handler(req, res) {
   email = sanitizeHtml(email, { allowedTags: [], allowedAttributes: {} }).trim().toLowerCase();
   password = sanitizeHtml(password, { allowedTags: [], allowedAttributes: {} });
   phone = sanitizeHtml(phone || "", { allowedTags: [], allowedAttributes: {} }).trim();
+  gender = sanitizeHtml(gender || "", { allowedTags: [], allowedAttributes: {} }).trim();
 
   // Validate format
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -50,6 +51,7 @@ export default async function handler(req, res) {
       email, 
       password, 
       phoneNumber: phone,
+      gender: gender,
       isVerified: true
     });
     await user.save();

@@ -17,8 +17,8 @@ export default async function handler(req, res) {
   const usersCsvPath = path.join(process.cwd(), 'data', 'users.csv');
   const tokensCsvPath = path.join(process.cwd(), 'data', 'reset_tokens.csv');
   
-  const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-  const expiry = Date.now() + 1000 * 60 * 60; // 1 hour expiry
+  const token = Math.floor(100000 + Math.random() * 900000).toString();
+  const expiry = Date.now() + 1000 * 60 * 15; // 15 minute expiry for OTP
 
   let mongoSuccess = false;
   let userExists = false;
@@ -54,7 +54,7 @@ export default async function handler(req, res) {
 
     if (!userExists) {
       // Don't leak if email exists or not for security
-      return res.status(200).json({ success: true, message: 'If email exists, a reset link was sent.' });
+      return res.status(200).json({ success: true, message: 'If email exists, a reset code was sent.' });
     }
 
     // Save token to CSV
@@ -70,17 +70,19 @@ export default async function handler(req, res) {
       },
     });
 
-    const resetLink = `http://${req.headers.host}/reset-password?token=${token}`;
-
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: email,
-      subject: `Reset Your Password`,
+      subject: `Your Secure OTP from ARD Eco Organics`,
       html: `
-        <h3>Password Reset Request</h3>
-        <p>You requested a password reset. Click the link below to reset your password:</p>
-        <p><a href="${resetLink}">${resetLink}</a></p>
-        <p>If you did not request this, please ignore this email.</p>
+        <div style="font-family: sans-serif; text-align: center; padding: 40px; background-color: #fbfbfb; border-radius: 12px;">
+          <h2 style="color: #1a1a1a;">Password Reset Code</h2>
+          <p style="color: #555; margin-bottom: 30px;">You requested to reset your password. Use the secure 6-digit code below to authenticate.</p>
+          <div style="font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #fab700; background: #fff; padding: 20px; border-radius: 8px; display: inline-block; border: 1px solid #eee;">
+            ${token}
+          </div>
+          <p style="color: #999; margin-top: 30px; font-size: 12px;">This code will expire in 15 minutes. If you did not request this, please ignore this email.</p>
+        </div>
       `,
     };
 

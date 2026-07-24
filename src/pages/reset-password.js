@@ -1,99 +1,79 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/router";
-import { Container, Box, Typography, TextField, Button, Alert, Paper } from "@mui/material";
+import { Box, Typography, Button } from "@mui/material";
 import Layout from "@/components/Layout";
 import { getLayoutData } from "../../utils/layoutData";
+import { Seo } from "@/components/Seo/Seo";
+import AuthLayout from "@/components/Auth/AuthLayout";
+import ForgotPasswordForm from "@/components/Auth/ForgotPasswordForm";
+import OTPVerification from "@/components/Auth/OTPVerification";
+import ResetPasswordForm from "@/components/Auth/ResetPasswordForm";
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import Link from 'next/link';
 
-export default function ResetPassword({ layoutData }) {
-  const router = useRouter();
-  const { token } = router.query;
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [loading, setLoading] = useState(false);
+export default function ResetPasswordPage({ layoutData }) {
+  const [step, setStep] = useState(1);
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    setSuccess("");
+  const handleEmailSent = (sentEmail) => {
+    setEmail(sentEmail);
+    setStep(2);
+  };
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
-    
-    if (!token) {
-      setError("Invalid or missing token");
-      return;
-    }
+  const handleOtpVerify = (verifiedOtp) => {
+    setOtp(verifiedOtp);
+    setStep(3);
+  };
 
-    setLoading(true);
-    try {
-      const res = await fetch("/api/auth/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, password }),
-      });
-      
-      const result = await res.json();
-      
-      if (res.ok) {
-        setSuccess("Password reset successfully! Redirecting to login...");
-        setTimeout(() => router.push("/login"), 3000);
-      } else {
-        setError(result.message || "Error resetting password");
-      }
-    } catch (err) {
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+  const handleResetComplete = () => {
+    setStep(4);
   };
 
   return (
     <Layout layoutData={layoutData}>
-      <Container maxWidth="sm" sx={{ mt: 10, mb: 10 }}>
-        <Paper elevation={3} sx={{ padding: 4 }}>
-          <Box sx={{ textAlign: 'center', mb: 4 }}>
-            <Typography variant="h5" gutterBottom>Reset Password</Typography>
+      <Seo data={{ metaTitle: "Reset Password - ARD Eco Organics" }} />
+      <AuthLayout>
+        {step === 1 && (
+          <ForgotPasswordForm onEmailSent={handleEmailSent} />
+        )}
+        
+        {step === 2 && (
+          <OTPVerification email={email} onVerify={handleOtpVerify} />
+        )}
+        
+        {step === 3 && (
+          <ResetPasswordForm otp={otp} onResetComplete={handleResetComplete} />
+        )}
+
+        {step === 4 && (
+          <Box sx={{ textAlign: 'center' }}>
+            <CheckCircleIcon sx={{ fontSize: 100, color: '#4caf50', mb: 2 }} data-aos="zoom-in" />
+            <Typography variant="h3" sx={{ fontWeight: 800, mb: 2, fontFamily: '"Outfit", sans-serif' }}>Success!</Typography>
+            <Typography variant="body1" sx={{ color: 'text.secondary', mb: 4 }}>
+              Your password has been successfully updated.
+            </Typography>
+            <Link href="/login" passHref>
+              <Button 
+                fullWidth 
+                variant="contained" 
+                sx={{ 
+                  bgcolor: '#1a1a1a', 
+                  color: '#fff', 
+                  py: 1.5, 
+                  borderRadius: '50px',
+                  fontWeight: 700,
+                  fontSize: '1rem',
+                  textTransform: 'none',
+                  '&:hover': { bgcolor: '#333' }
+                }}
+              >
+                Back to Login
+              </Button>
+            </Link>
           </Box>
-          <form onSubmit={handleSubmit}>
-            <TextField
-              fullWidth
-              label="New Password"
-              variant="outlined"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              sx={{ mb: 3 }}
-              required
-            />
-            <TextField
-              fullWidth
-              label="Confirm Password"
-              variant="outlined"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              sx={{ mb: 3 }}
-              required
-            />
-            {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
-            {success && <Alert severity="success" sx={{ mb: 3 }}>{success}</Alert>}
-            
-            <Button
-              type="submit"
-              variant="contained"
-              fullWidth
-              disabled={loading}
-              sx={{ py: 1.5 }}
-            >
-              {loading ? "Resetting..." : "Update Password"}
-            </Button>
-          </form>
-        </Paper>
-      </Container>
+        )}
+      </AuthLayout>
     </Layout>
   );
 }

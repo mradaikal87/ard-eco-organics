@@ -7,7 +7,7 @@ export default function Layout(props) {
     <>
       <Header data={props?.layoutData?.headerData} />
       <main>{React.Children.toArray(props.children)}</main>
-      {/* <Footer data={props?.layoutData?.footerData} /> */}
+      <Footer data={props?.layoutData?.footerData} />
     </>
   );
 }
