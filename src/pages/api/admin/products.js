@@ -67,7 +67,7 @@ export default function handler(req, res) {
   
   if (req.method === 'POST') {
       try {
-        const { slug, category, ...productData } = req.body;
+        const { slug, category, ...rest } = req.body;
         // Default to coconut category if not provided
         const cat = category || 'coconut';
         const dirPath = path.join(productsDir, cat);
@@ -77,6 +77,7 @@ export default function handler(req, res) {
         }
         
         const absolutePath = path.join(dirPath, `${slug || Date.now()}.md`);
+        const productData = { category: cat, slug, ...rest };
         const fileContent = matter.stringify('', productData);
         fs.writeFileSync(absolutePath, fileContent, 'utf8');
         
@@ -84,6 +85,27 @@ export default function handler(req, res) {
       } catch (error) {
           return res.status(500).json({ message: 'Error adding product' });
       }
+  }
+
+  if (req.method === 'DELETE') {
+    try {
+      const { filePath } = req.body;
+      if (!filePath) {
+        return res.status(400).json({ message: 'filePath is required' });
+      }
+      
+      const absolutePath = path.join(process.cwd(), filePath);
+      
+      if (!fs.existsSync(absolutePath)) {
+        return res.status(404).json({ message: 'Product file not found' });
+      }
+
+      fs.unlinkSync(absolutePath);
+      return res.status(200).json({ success: true, message: 'Product deleted' });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: 'Error deleting product' });
+    }
   }
 
   return res.status(405).json({ message: 'Method Not Allowed' });

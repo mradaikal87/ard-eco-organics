@@ -6,7 +6,10 @@ import { sanitize as sanitizeHtml } from '@/utils/sanitize';
 
 export default function ProductWrapper({ data, pageData, tag, ...props }) {
   let product = pageData
-    ?.filter(item => item.tag === (data?.tag ?? tag)) // Filter by tag
+    ?.filter(item => {
+      if (data?.category) return item.category === data.category;
+      return item.tag === (data?.tag ?? tag);
+    })
     ?.sort((a, b) => a.weight - b.weight);
 
   if (!product || product.length === 0) {

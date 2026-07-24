@@ -6,7 +6,7 @@ import React, { Fragment } from "react";
 import Layout from "@/components/Layout";
 import Productslider from "@/components/Productslider";
 import { getPages } from "../../lib/pages";
-import { getProductList } from "../../lib/product";
+import { getAllProducts } from "../../lib/product";
 import { getLayoutData } from "../../utils/layoutData";
 
 import { Seo } from "@/components/Seo/Seo";
@@ -15,9 +15,7 @@ import ContentSection from "@/components/ContentSection";
 import { CallToActionSection } from "@/components/CallToActionSection/CallToActionSection";
 import ProductCard from "@/components/ProductCard/ProductCard";
 import ProductWrapper from "@/components/ProductCard/ProductWrapper";
-import { getcocoOilProduct } from "../../lib/cocoOil";
 import ContactForm from "@/components/ContactForm";
-import { getvermiProduct } from "../../lib/vermicompost";
 
 function Page({ layoutData, page, product }) {
   return (
@@ -65,22 +63,49 @@ export async function getStaticProps({ params }) {
     }
 
     const layoutData = getLayoutData();
-    const products = await getProductList();
-    const cocoOil = await getcocoOilProduct();
-    const vermi = await getvermiProduct();
+
+    const hasProductSection = currentPage?.components?.some(
+      c => c?.componentName === "Productsection"
+    );
+
+    let product = [];
+    if (hasProductSection) {
+      product = await getAllProducts();
+      
+      // For the main /product page, dynamically generate Productsections for all categories
+      if (currentPage.slug === 'product' && currentPage.components) {
+        const uniqueCategories = [...new Set(product.map(p => p.category).filter(Boolean))];
+        
+        const firstProductIdx = currentPage.components.findIndex(c => c.componentName === 'Productsection');
+        const lastProductIdx = currentPage.components.findLastIndex(c => c.componentName === 'Productsection');
+        
+        if (firstProductIdx !== -1) {
+          const dynamicSections = uniqueCategories.map(cat => ({
+            componentName: 'Productsection',
+            items: {
+              title: cat.charAt(0).toUpperCase() + cat.slice(1),
+              category: cat,
+              link: `/products/${cat.toLowerCase().replace(/\s+/g, '-')}`,
+              linkText: 'View All',
+              marginBottom: '0px'
+            }
+          }));
+          
+          // Replace all existing Productsection elements with our dynamic ones
+          currentPage.components.splice(firstProductIdx, lastProductIdx - firstProductIdx + 1, ...dynamicSections);
+        }
+      }
+    }
 
     const content = await unified()
       .use(remarkParse)
       .use(remarkHtml)
       .process(currentPage.content);
 
-    const product = [...products, ...cocoOil, ...vermi];
-
     return {
       props: {
         layoutData,
         product,
-        cocoOil,
         page: {
           ...currentPage,
           html: content.value,

@@ -5,7 +5,8 @@ import {
   TableContainer, TableHead, TableRow, TextField, Button,
   Drawer, List, ListItem, ListItemIcon, ListItemText,
   AppBar, Toolbar, IconButton, Grid, Card, CardContent,
-  Dialog, DialogTitle, DialogContent, DialogActions, Autocomplete
+  Dialog, DialogTitle, DialogContent, DialogActions, Autocomplete,
+  Avatar, Badge, Menu, MenuItem, Divider, Tooltip as MuiTooltip, InputAdornment
 } from '@mui/material';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
@@ -15,6 +16,9 @@ import MenuIcon from '@mui/icons-material/Menu';
 import SaveIcon from '@mui/icons-material/Save';
 import EditIcon from '@mui/icons-material/Edit';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import DeleteIcon from '@mui/icons-material/Delete';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import SearchIcon from '@mui/icons-material/Search';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const drawerWidth = 260;
@@ -32,13 +36,40 @@ export default function AdminDashboard() {
   const [openAddModal, setOpenAddModal] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [newProduct, setNewProduct] = useState({
-    title: '', slug: '', category: 'coconut', price: '', weight: '', content: '', image: ''
+    title: '', slug: '', category: 'coconut', price: '', weight: '', stock: '', content: '', featuredImage: ''
   });
 
   // Edit Product Modal State
   const [openEditModal, setOpenEditModal] = useState(false);
   const [editProduct, setEditProduct] = useState(null);
   const [editImageFile, setEditImageFile] = useState(null);
+
+  // Search State
+  const [productSearch, setProductSearch] = useState('');
+
+  // Notification State
+  const [notificationAnchorEl, setNotificationAnchorEl] = useState(null);
+  const [notifications, setNotifications] = useState([]);
+
+  const handleNotificationClick = (event) => {
+    setNotificationAnchorEl(event.currentTarget);
+    // Mark all as read (not new) when the menu opens
+    setNotifications(prev => {
+      const updated = prev.map(n => ({ ...n, isNew: false }));
+      localStorage.setItem('adminNotifications', JSON.stringify(updated));
+      return updated;
+    });
+  };
+  const handleNotificationClose = () => setNotificationAnchorEl(null);
+  const handleNotificationRead = (index) => {
+    const updated = [...notifications];
+    updated.splice(index, 1);
+    setNotifications(updated);
+    localStorage.setItem('adminNotifications', JSON.stringify(updated));
+    if (updated.length === 0) {
+      setNotificationAnchorEl(null);
+    }
+  };
 
   const existingCategories = Array.from(new Set(products.map(p => p.category).filter(Boolean)));
   if (existingCategories.length === 0) {
@@ -52,6 +83,16 @@ export default function AdminDashboard() {
       router.push('/admin/login');
     } else {
       fetchData();
+      const storedNotifs = localStorage.getItem('adminNotifications');
+      if (storedNotifs) {
+        setNotifications(JSON.parse(storedNotifs));
+      } else {
+        setNotifications([
+          { text: 'New order #1234 received', isNew: true },
+          { text: 'Product "Coconut Oil" is low on stock', isNew: true },
+          { text: 'New user registered', isNew: true }
+        ]);
+      }
     }
   }, []);
 
@@ -67,7 +108,10 @@ export default function AdminDashboard() {
 
       const resProducts = await fetch('/api/admin/products');
       if (resProducts.ok) {
-        setProducts(await resProducts.json());
+        const pData = await resProducts.json();
+        // Sort products by category
+        pData.sort((a, b) => (a.category || '').localeCompare(b.category || ''));
+        setProducts(pData);
       }
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -114,6 +158,12 @@ export default function AdminDashboard() {
     setProducts(updatedProducts);
   };
 
+  const handleStockChange = (index, value) => {
+    const updatedProducts = [...products];
+    updatedProducts[index].stock = value;
+    setProducts(updatedProducts);
+  };
+
   const uploadImage = async (file) => {
     const formData = new FormData();
     formData.append('image', file);
@@ -132,7 +182,7 @@ export default function AdminDashboard() {
 
   const handleSaveProduct = async (productToSave) => {
     try {
-      let finalImageUrl = productToSave.image;
+      let finalImageUrl = productToSave.featuredImage || productToSave.image;
 
       // Upload new image if selected
       if (editImageFile) {
@@ -140,8 +190,9 @@ export default function AdminDashboard() {
       }
 
       // Create a clean object of updated data
-      const updatedData = { ...productToSave, image: finalImageUrl };
+      const updatedData = { ...productToSave, featuredImage: finalImageUrl };
       delete updatedData.filePath; // Don't save filePath in frontmatter
+      delete updatedData.image; // Cleanup old image key
 
       const res = await fetch('/api/admin/products', {
         method: 'PUT',
@@ -166,13 +217,14 @@ export default function AdminDashboard() {
 
   const handleAddProduct = async () => {
     try {
-      let finalImageUrl = newProduct.image;
+      let finalImageUrl = newProduct.featuredImage || newProduct.image;
 
       if (imageFile) {
         finalImageUrl = await uploadImage(imageFile);
       }
 
-      const productDataToSave = { ...newProduct, image: finalImageUrl };
+      const productDataToSave = { ...newProduct, featuredImage: finalImageUrl };
+      delete productDataToSave.image;
 
       const res = await fetch('/api/admin/products', {
         method: 'POST',
@@ -183,13 +235,34 @@ export default function AdminDashboard() {
         alert('Product added successfully!');
         setOpenAddModal(false);
         setImageFile(null);
-        setNewProduct({ title: '', slug: '', category: 'coconut', price: '', weight: '', content: '', image: '' });
+        setNewProduct({ title: '', slug: '', category: 'coconut', price: '', weight: '', stock: '', content: '', featuredImage: '' });
         fetchData(); // refresh products
       } else {
         alert('Failed to add product');
       }
     } catch (err) {
       alert('Error adding product');
+    }
+  };
+
+  const handleDeleteProduct = async (productToDelete) => {
+    if (!confirm('Are you sure you want to delete this product? This action cannot be undone.')) {
+      return;
+    }
+    try {
+      const res = await fetch('/api/admin/products', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filePath: productToDelete.filePath })
+      });
+      if (res.ok) {
+        alert('Product deleted successfully!');
+        fetchData(); // refresh products
+      } else {
+        alert('Failed to delete product');
+      }
+    } catch (err) {
+      alert('Error deleting product');
     }
   };
 
@@ -243,11 +316,8 @@ export default function AdminDashboard() {
     <Box sx={{ 
       display: 'flex', 
       minHeight: '100vh', 
-      bgcolor: '#f4f6f8',
-      backgroundImage: `linear-gradient(rgba(244, 246, 248, 0.9), rgba(244, 246, 248, 0.95)), url('/images/contact-bg.png')`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      backgroundAttachment: 'fixed'
+      bgcolor: '#f8fafc',
+      backgroundImage: 'radial-gradient(at 0% 0%, hsla(145, 50%, 92%, 1) 0px, transparent 50%), radial-gradient(at 100% 0%, hsla(210, 40%, 95%, 1) 0px, transparent 50%), radial-gradient(at 100% 100%, hsla(145, 30%, 95%, 1) 0px, transparent 50%)',
     }}>
       {/* AppBar */}
       <AppBar 
@@ -269,9 +339,49 @@ export default function AdminDashboard() {
           >
             <MenuIcon />
           </IconButton>
-          <Typography variant="h6" noWrap component="div" fontWeight="600">
+          <Typography variant="h6" noWrap component="div" fontWeight="600" sx={{ flexGrow: 1 }}>
             {activeView}
           </Typography>
+
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <IconButton color="inherit" aria-label="notifications" onClick={handleNotificationClick}>
+              <Badge badgeContent={notifications.filter(n => n.isNew).length} color="error">
+                <NotificationsIcon />
+              </Badge>
+            </IconButton>
+            
+            <Menu
+              anchorEl={notificationAnchorEl}
+              open={Boolean(notificationAnchorEl)}
+              onClose={handleNotificationClose}
+              transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+              anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+              PaperProps={{
+                elevation: 3,
+                sx: { mt: 1.5, minWidth: 200 }
+              }}
+            >
+              {notifications.length === 0 ? (
+                <MenuItem onClick={handleNotificationClose}>No new notifications</MenuItem>
+              ) : (
+                notifications.map((notif, idx) => (
+                  <Box key={idx}>
+                    <MenuItem onClick={() => handleNotificationRead(idx)}>
+                      <Typography variant="body2">{notif.text}</Typography>
+                    </MenuItem>
+                    {idx < notifications.length - 1 && <Divider />}
+                  </Box>
+                ))
+              )}
+            </Menu>
+            
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer' }} onClick={handleLogout}>
+              <Avatar sx={{ width: 32, height: 32, bgcolor: '#2e7d32' }}>A</Avatar>
+              <Typography variant="body2" sx={{ display: { xs: 'none', sm: 'block' }, fontWeight: 600 }}>
+                Admin User
+              </Typography>
+            </Box>
+          </Box>
         </Toolbar>
       </AppBar>
 
@@ -406,19 +516,35 @@ export default function AdminDashboard() {
             {/* PRODUCTS VIEW */}
             {activeView === 'Products' && (
               <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+                  <TextField 
+                    size="small" 
+                    placeholder="Search products..."
+                    value={productSearch}
+                    onChange={(e) => setProductSearch(e.target.value)}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <SearchIcon fontSize="small" />
+                        </InputAdornment>
+                      )
+                    }}
+                    sx={{ width: { xs: '100%', sm: 300 }, bgcolor: '#fff', borderRadius: 1 }}
+                  />
                   <Button variant="contained" color="primary" onClick={() => setOpenAddModal(true)}>
                     + Add Product
                   </Button>
                 </Box>
                 <Paper elevation={0} sx={{ borderRadius: 2, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
-                  <TableContainer>
-                    <Table>
-                      <TableHead sx={{ bgcolor: '#f9fafa' }}>
-                        <TableRow>
+                  <TableContainer sx={{ maxHeight: 'calc(100vh - 220px)' }}>
+                    <Table stickyHeader>
+                      <TableHead>
+                        <TableRow sx={{ '& th': { bgcolor: '#f9fafa' } }}>
                           <TableCell><strong>Product Title</strong></TableCell>
-                          <TableCell><strong>File Path</strong></TableCell>
+                          <TableCell><strong>Category</strong></TableCell>
+                          <TableCell><strong>Image</strong></TableCell>
                           <TableCell><strong>Weight / Qty</strong></TableCell>
+                          <TableCell><strong>Stock</strong></TableCell>
                           <TableCell><strong>Price (₹)</strong></TableCell>
                           <TableCell><strong>Actions</strong></TableCell>
                         </TableRow>
@@ -427,11 +553,45 @@ export default function AdminDashboard() {
                         {products.length === 0 ? (
                           <TableRow><TableCell colSpan={5} align="center">No products found.</TableCell></TableRow>
                         ) : (
-                          products.map((product, idx) => (
-                            <TableRow key={idx} hover>
+                          products.map((product, idx) => {
+                            if (productSearch && !(product.Title || product.title || '').toLowerCase().includes(productSearch.toLowerCase())) {
+                              return null;
+                            }
+                            return (
+                              <TableRow key={idx} hover>
                               <TableCell>{product.Title || product.title}</TableCell>
-                              <TableCell sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>{product.filePath}</TableCell>
+                              <TableCell>
+                                <Box sx={{ 
+                                  bgcolor: '#e8eaf6', color: '#3f51b5', px: 1, py: 0.5, 
+                                  borderRadius: 1, display: 'inline-block', fontSize: '0.75rem', fontWeight: 600,
+                                  textTransform: 'uppercase'
+                                }}>
+                                  {product.category || 'Uncategorized'}
+                                </Box>
+                              </TableCell>
+                              <TableCell>
+                                {product.featuredImage || product.image ? (
+                                  <img 
+                                    src={product.featuredImage || product.image} 
+                                    alt={product.Title || product.title} 
+                                    style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 4 }} 
+                                  />
+                                ) : (
+                                  <Box sx={{ width: 40, height: 40, bgcolor: '#e0e0e0', borderRadius: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <Typography variant="caption" color="text.secondary">No Img</Typography>
+                                  </Box>
+                                )}
+                              </TableCell>
                               <TableCell>{product.weight}</TableCell>
+                              <TableCell>
+                                <TextField 
+                                  size="small" 
+                                  type="number" 
+                                  value={product.stock !== undefined ? product.stock : ''}
+                                  onChange={(e) => handleStockChange(idx, e.target.value)}
+                                  sx={{ width: 80 }}
+                                />
+                              </TableCell>
                               <TableCell>
                                 <TextField 
                                   size="small" 
@@ -442,40 +602,49 @@ export default function AdminDashboard() {
                                 />
                               </TableCell>
                               <TableCell>
-                                <Button 
-                                  variant="outlined" 
-                                  size="small" 
-                                  startIcon={<EditIcon />}
-                                  onClick={() => {
-                                    setEditProduct({ ...product, title: product.Title || product.title || '' });
-                                    setOpenEditModal(true);
-                                  }}
-                                  sx={{ mr: 1, mb: 1 }}
-                                >
-                                  Edit Details
-                                </Button>
-                                <Button 
-                                  variant="contained" 
-                                  size="small" 
-                                  startIcon={<SaveIcon />}
-                                  onClick={() => handleSaveProduct(product)}
-                                  sx={{ bgcolor: '#2e7d32', '&:hover': { bgcolor: '#1b5e20' }, mb: 1, mr: 1 }}
-                                >
-                                  Quick Save Price
-                                </Button>
-                                <Button 
-                                  variant="outlined" 
-                                  size="small" 
-                                  startIcon={<OpenInNewIcon />}
-                                  href={`/product/${product.slug || product.filePath.split(/[\\/]/).pop().replace('.md', '')}`}
-                                  target="_blank"
-                                  sx={{ mb: 1 }}
-                                >
-                                  View Live
-                                </Button>
+                                <MuiTooltip title="Edit Details">
+                                  <IconButton 
+                                    color="primary"
+                                    onClick={() => {
+                                      setEditProduct({ ...product, title: product.Title || product.title || '' });
+                                      setOpenEditModal(true);
+                                    }}
+                                  >
+                                    <EditIcon />
+                                  </IconButton>
+                                </MuiTooltip>
+                                
+                                <MuiTooltip title="Quick Save Price & Stock">
+                                  <IconButton 
+                                    color="success"
+                                    onClick={() => handleSaveProduct(product)}
+                                  >
+                                    <SaveIcon />
+                                  </IconButton>
+                                </MuiTooltip>
+                                
+                                <MuiTooltip title="View Live">
+                                  <IconButton 
+                                    color="info"
+                                    href={`/product/${product.slug || product.filePath.split(/[\\/]/).pop().replace('.md', '')}`}
+                                    target="_blank"
+                                  >
+                                    <OpenInNewIcon />
+                                  </IconButton>
+                                </MuiTooltip>
+                                
+                                <MuiTooltip title="Delete Product">
+                                  <IconButton 
+                                    color="error"
+                                    onClick={() => handleDeleteProduct(product)}
+                                  >
+                                    <DeleteIcon />
+                                  </IconButton>
+                                </MuiTooltip>
                               </TableCell>
                             </TableRow>
-                          ))
+                            );
+                          })
                         )}
                       </TableBody>
                     </Table>
@@ -517,18 +686,25 @@ export default function AdminDashboard() {
                 renderInput={(params) => <TextField {...params} label="Category (Select or Type New)" />}
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid item xs={12} sm={4}>
               <TextField 
                 fullWidth label="Price (₹)" type="number"
                 value={newProduct.price} 
                 onChange={(e) => setNewProduct({...newProduct, price: e.target.value})} 
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid item xs={12} sm={4}>
               <TextField 
                 fullWidth label="Weight/Qty (e.g. 1kg)" 
                 value={newProduct.weight} 
                 onChange={(e) => setNewProduct({...newProduct, weight: e.target.value})} 
+              />
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <TextField 
+                fullWidth label="Stock" type="number"
+                value={newProduct.stock} 
+                onChange={(e) => setNewProduct({...newProduct, stock: e.target.value})} 
               />
             </Grid>
             <Grid item xs={12}>
@@ -580,18 +756,25 @@ export default function AdminDashboard() {
                   renderInput={(params) => <TextField {...params} label="Category" />}
                 />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid item xs={12} sm={4}>
                 <TextField 
                   fullWidth label="Price (₹)" type="number"
-                  value={editProduct.price} 
+                  value={editProduct.price || ''} 
                   onChange={(e) => setEditProduct({...editProduct, price: e.target.value})} 
                 />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid item xs={12} sm={4}>
                 <TextField 
                   fullWidth label="Weight/Qty (e.g. 1kg)" 
-                  value={editProduct.weight} 
+                  value={editProduct.weight || ''} 
                   onChange={(e) => setEditProduct({...editProduct, weight: e.target.value})} 
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField 
+                  fullWidth label="Stock" type="number"
+                  value={editProduct.stock !== undefined ? editProduct.stock : ''} 
+                  onChange={(e) => setEditProduct({...editProduct, stock: e.target.value})} 
                 />
               </Grid>
               <Grid item xs={12}>
@@ -603,7 +786,7 @@ export default function AdminDashboard() {
                   {editImageFile ? (
                     <Typography variant="body2">{editImageFile.name}</Typography>
                   ) : (
-                    <Typography variant="body2">Current: {editProduct.image}</Typography>
+                    <Typography variant="body2">Current: {editProduct.featuredImage || editProduct.image}</Typography>
                   )}
                 </Box>
               </Grid>

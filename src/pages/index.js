@@ -8,7 +8,7 @@ import Productslider from "@/components/Productslider";
 import BannerSection from "@/components/BannerSection";
 import ContentSection from "@/components/ContentSection";
 import { CallToActionSection } from "@/components/CallToActionSection/CallToActionSection";
-import { getProductList } from "../../lib/product";
+import { getAllProducts } from "../../lib/product";
 import ProductCard from "@/components/ProductCard/ProductCard";
 
 function HomePage({ data, layoutData, product }) {
@@ -45,7 +45,7 @@ function HomePage({ data, layoutData, product }) {
 export async function getStaticProps() {
   const { content, data } = getMarkdownData();
   const layoutData = getLayoutData();
-  const product = await getProductList();
+  const product = await getAllProducts();
 
   return {
     props: {

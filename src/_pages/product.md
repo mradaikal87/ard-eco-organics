@@ -21,19 +21,22 @@ components:
     items:
       title: Coconut
       tag: coconut
-      link: /product/coconut
+      link: /products/coconut
+      linkText: View All
       marginBottom: "0"
   - componentName: Productsection
     items:
       title: Coconut Oil
       tag: coconut-oil
-      link: 
+      link: /products/coconut-oil
+      linkText: View All
       marginBottom: "0px"
   - componentName: Productsection
     items:
       title: Vermi Compost
       tag: vermi-compost
-      link: 
+      link: /products/vermi-compost
+      linkText: View All
       marginBottom: "0px"
 
   - componentName: callToAction
