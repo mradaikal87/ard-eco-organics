@@ -5,8 +5,9 @@ import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import LockRoundedIcon from '@mui/icons-material/LockRounded';
 import Head from 'next/head';
+import Layout from "@/components/Layout";
 
-export default function AdminLogin() {
+export default function AdminLogin({ layoutData }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -27,7 +28,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <>
+    <Layout layoutData={layoutData}>
       <Head>
         <title>Admin Login - ARD Eco Organics</title>
       </Head>
@@ -146,6 +147,16 @@ export default function AdminLogin() {
           </Box>
         </Grid>
       </Grid>
-    </>
+    </Layout>
   );
+}
+
+export async function getStaticProps() {
+  const { getLayoutData } = require("../../../utils/layoutData");
+  const layoutData = getLayoutData();
+  return {
+    props: {
+      layoutData,
+    },
+  };
 }

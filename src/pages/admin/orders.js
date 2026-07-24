@@ -57,8 +57,8 @@ export default function AdminOrders() {
       </Box>
 
       <Paper elevation={0} sx={{ borderRadius: '24px', border: '1px solid #eee', overflow: 'hidden' }}>
-        <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee', bgcolor: '#fff' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: '#f5f5f5', borderRadius: '12px', px: 2, width: 300 }}>
+        <Box sx={{ p: 2, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, borderBottom: '1px solid #eee', bgcolor: '#fff' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: '#f5f5f5', borderRadius: '12px', px: 2, width: { xs: '100%', sm: 300 } }}>
             <SearchRoundedIcon sx={{ color: '#999', mr: 1, fontSize: 20 }} />
             <InputBase 
               placeholder="Search by order ID or name..." 
@@ -67,7 +67,7 @@ export default function AdminOrders() {
               sx={{ width: '100%', fontSize: '0.9rem', py: 1 }} 
             />
           </Box>
-          <Box>
+          <Box sx={{ display: 'flex', justifyContent: { xs: 'flex-end', sm: 'flex-start' } }}>
             <IconButton sx={{ border: '1px solid #eee', borderRadius: '12px', mr: 1 }}><FilterListRoundedIcon /></IconButton>
             <IconButton sx={{ border: '1px solid #eee', borderRadius: '12px' }}><FileDownloadRoundedIcon /></IconButton>
           </Box>
