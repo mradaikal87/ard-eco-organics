@@ -1,16 +1,18 @@
-const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ message: "Method Not Allowed" });
   }
 
+  if (!process.env.STRIPE_SECRET_KEY) {
+    return res.status(500).json({ message: "Stripe secret key is not configured" });
+  }
+
+  const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
   const { amount } = req.body;
 
   try {
-    // Create a PaymentIntent with the order amount and currency
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: amount * 100, // Stripe expects amount in paise (smallest currency unit for INR)
+      amount: amount * 100,
       currency: "inr",
       payment_method_types: ["card", "upi"],
     });

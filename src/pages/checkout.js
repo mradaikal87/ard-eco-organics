@@ -42,6 +42,67 @@ function CheckoutFormContent({ total }) {
     dispatch(removeFromCart({ title }));
   };
 
+  const processOrder = async (orderData, paymentIntent) => {
+    try {
+      await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: paymentIntent.id,
+          customerName: `${orderData.formData.firstName} ${orderData.formData.lastName}`.trim() || 'Guest',
+          email: orderData.formData.email || 'customer@example.com',
+          amount: orderData.total,
+          status: paymentIntent.status === 'processing' ? 'Processing' : 'Paid',
+          items: orderData.items
+        })
+      });
+    } catch (err) {
+      console.error("Error saving order:", err);
+    }
+
+    try {
+      await fetch('/api/sendEmail', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          firstName: orderData.formData.firstName || 'Customer',
+          lastName: orderData.formData.lastName || '',
+          email: orderData.formData.email,
+          phone: orderData.formData.phone || 'N/A',
+          address: orderData.formData.address,
+          apartment: orderData.formData.apartment,
+          city: orderData.formData.city,
+          state: orderData.formData.state,
+          zip: orderData.formData.zip,
+          country: orderData.formData.country,
+          totalAmount: orderData.total,
+          subtotal: orderData.subtotal,
+          shippingCost: orderData.shippingCost,
+          orderId: paymentIntent.id,
+          enquiry: `Order successfully placed and paid. Order ID: ${paymentIntent.id}`,
+          OrderProduct: orderData.items
+        })
+      });
+    } catch (e) {
+      console.error("Error sending confirmation email:", e);
+    }
+
+    dispatch(clearCart());
+    sessionStorage.removeItem('pendingOrder');
+
+    try {
+      await fetch('/api/cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cart: [] })
+      });
+    } catch(e) {
+      console.error(e);
+    }
+
+    window.location.href = '/thank-you';
+  };
+
   const handleCheckout = async (e) => {
     e.preventDefault();
 
@@ -50,81 +111,32 @@ function CheckoutFormContent({ total }) {
     setIsLoading(true);
     setMessage(null);
 
+    const orderData = {
+      formData: { ...formData },
+      items: cartItems,
+      subtotal: getSubtotal(),
+      shippingCost,
+      total
+    };
+    sessionStorage.setItem('pendingOrder', JSON.stringify(orderData));
+
     const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
       confirmParams: {
         return_url: `${window.location.origin}/thank-you`,
       },
-      redirect: 'if_required', // Prevent immediate redirect to save order first
+      redirect: 'if_required',
     });
 
     if (error && (error.type === "card_error" || error.type === "validation_error")) {
       setMessage(error.message);
+      sessionStorage.removeItem('pendingOrder');
     } else if (error) {
       setMessage("An unexpected error occurred.");
-    } else if (paymentIntent && paymentIntent.status === 'succeeded') {
-      // Save the order to CSV
-      try {
-        await fetch('/api/orders', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            orderId: paymentIntent.id,
-            customerName: `${formData.firstName} ${formData.lastName}`.trim() || 'Guest',
-            email: formData.email || 'customer@example.com',
-            amount: total,
-            status: 'Paid',
-            items: cartItems
-          })
-        });
-
-        // Send confirmation email
-        try {
-          await fetch('/api/sendEmail', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              firstName: formData.firstName || 'Customer',
-              lastName: formData.lastName || '',
-              email: formData.email,
-              phone: formData.phone || 'N/A',
-              address: formData.address,
-              apartment: formData.apartment,
-              city: formData.city,
-              state: formData.state,
-              zip: formData.zip,
-              country: formData.country,
-              totalAmount: total,
-              subtotal: getSubtotal(),
-              shippingCost: shippingCost,
-              orderId: paymentIntent.id,
-              enquiry: `Order successfully placed and paid. Order ID: ${paymentIntent.id}`,
-              OrderProduct: cartItems
-            })
-          });
-        } catch (e) {
-          console.error("Error sending confirmation email:", e);
-        }
-
-        // Clear cart locally
-        dispatch(clearCart());
-        
-        // Try clearing backend cart
-        try {
-          await fetch('/api/cart', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ cart: [] })
-          });
-        } catch(e) {
-          console.error(e);
-        }
-
-        window.location.href = '/thank-you';
-      } catch (err) {
-        console.error("Error saving order:", err);
-        window.location.href = '/thank-you'; // still redirect if it paid successfully
-      }
+      sessionStorage.removeItem('pendingOrder');
+    } else if (paymentIntent && (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing')) {
+      await processOrder(orderData, paymentIntent);
+      return;
     }
     setIsLoading(false);
   };
@@ -277,6 +289,7 @@ export default function CheckoutPage({ layoutData }) {
   const [mounted, setMounted] = useState(false);
   const cartItems = useSelector(selectCartItems);
   const [clientSecret, setClientSecret] = useState("");
+  const [paymentSetupError, setPaymentSetupError] = useState(null);
 
   const getSubtotal = () => cartItems?.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0) || 0;
   const shippingCost = (cartItems && cartItems.length > 0) ? 50 : 0;
@@ -288,15 +301,21 @@ export default function CheckoutPage({ layoutData }) {
 
   useEffect(() => {
     if (total > 0) {
-      // Fetch the Stripe client secret
+      setPaymentSetupError(null);
       fetch("/api/create-payment-intent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount: total }),
       })
-        .then((res) => res.json())
-        .then((data) => setClientSecret(data.clientSecret))
-        .catch((err) => console.error("Error fetching client secret", err));
+        .then(async (res) => {
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || "Failed to initialize payment");
+          setClientSecret(data.clientSecret);
+        })
+        .catch((err) => {
+          console.error("Error fetching client secret", err);
+          setPaymentSetupError(err.message || "Could not initialize payment. Please try again.");
+        });
     }
   }, [total]);
 
@@ -312,32 +331,53 @@ export default function CheckoutPage({ layoutData }) {
     },
   };
 
+  const renderContent = () => {
+    if (!cartItems || cartItems.length === 0) {
+      return (
+        <Paper elevation={0} sx={{ p: 5, textAlign: "center", borderRadius: 4, boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.03)" }}>
+          <Typography variant="h5" color="text.secondary" gutterBottom>Your cart is empty.</Typography>
+          <Link href="/" passHref>
+            <Button variant="contained" sx={{ mt: 2, bgcolor: "#fab700", color: "#fff", '&:hover': { bgcolor: "#e5a700" } }}>
+              Continue Shopping
+            </Button>
+          </Link>
+        </Paper>
+      );
+    }
+
+    if (paymentSetupError) {
+      return (
+        <Paper elevation={0} sx={{ p: 5, textAlign: "center", borderRadius: 4 }}>
+          <Typography color="error" variant="h6" gutterBottom>Payment Setup Failed</Typography>
+          <Typography color="text.secondary" sx={{ mb: 3 }}>{paymentSetupError}</Typography>
+          <Button variant="contained" onClick={() => window.location.reload()} sx={{ bgcolor: "#fab700", color: "#fff", '&:hover': { bgcolor: "#e5a700" } }}>
+            Try Again
+          </Button>
+        </Paper>
+      );
+    }
+
+    if (clientSecret) {
+      return (
+        <Elements stripe={stripePromise} options={options}>
+          <CheckoutFormContent total={total} />
+        </Elements>
+      );
+    }
+
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
+        <CircularProgress sx={{ color: "#fab700" }} />
+        <Typography sx={{ ml: 2, color: "text.secondary" }}>Preparing payment...</Typography>
+      </Box>
+    );
+  };
+
   return (
     <Layout layoutData={layoutData}>
       <Box sx={{ backgroundColor: "#f9f9f9", minHeight: "100vh", py: { xs: 4, md: 8 } }}>
         <Container maxWidth="lg">
-          {!cartItems || cartItems.length === 0 ? (
-            <Paper elevation={0} sx={{ p: 5, textAlign: "center", borderRadius: 4, boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.03)" }}>
-              <Typography variant="h5" color="text.secondary" gutterBottom>
-                Your cart is empty.
-              </Typography>
-              <Link href="/" passHref>
-                <Button variant="contained" sx={{ mt: 2, bgcolor: "#fab700", color: "#fff", '&:hover': { bgcolor: "#e5a700" } }}>
-                  Continue Shopping
-                </Button>
-              </Link>
-            </Paper>
-          ) : (
-            clientSecret ? (
-              <Elements stripe={stripePromise} options={options}>
-                <CheckoutFormContent total={total} />
-              </Elements>
-            ) : (
-              <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
-                <CircularProgress sx={{ color: "#fab700" }} />
-              </Box>
-            )
-          )}
+          {renderContent()}
         </Container>
       </Box>
     </Layout>
