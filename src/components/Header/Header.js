@@ -370,6 +370,97 @@ export default function Header({ data: headerData }) {
                       )}
                     </Box>
                   </MenuItem>
+                  <MenuItem>
+                    <Box sx={{ width: "100%", display: "flex", justifyContent: "center", mt: 1 }}>
+                      {session ? (
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            bgcolor: "rgba(0,0,0,0.04)",
+                            borderRadius: "50px",
+                            p: 0.5,
+                            pr: 2,
+                          }}
+                        >
+                          <Box
+                            sx={{
+                              width: 32,
+                              height: 32,
+                              bgcolor: "#fab700",
+                              borderRadius: "50%",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              mr: 1.5,
+                              color: "#fff",
+                              fontWeight: 700,
+                            }}
+                          >
+                            {session?.user?.name
+                              ? session.user.name.charAt(0).toUpperCase()
+                              : session?.user?.email?.charAt(0).toUpperCase()}
+                          </Box>
+                          <Typography
+                            sx={{
+                              color: "#222",
+                              fontWeight: 600,
+                              fontSize: "15px",
+                              textTransform: "capitalize",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {session?.user?.name ||
+                              session?.user?.email?.split("@")[0]}
+                          </Typography>
+                          <Box
+                            sx={{
+                              width: "1px",
+                              height: "16px",
+                              bgcolor: "rgba(0,0,0,0.1)",
+                              mx: 2,
+                            }}
+                          />
+                          <Typography
+                            onClick={async () => {
+                              handleCloseNavMenu();
+                              setIsLoggingOut(true);
+                              await signOut({ redirect: false });
+                              dispatch(clearCart());
+                              if (roueter.pathname !== "/") {
+                                roueter.push("/");
+                              } else {
+                                roueter.reload();
+                              }
+                            }}
+                            sx={{
+                              color: "#d32f2f",
+                              cursor: "pointer",
+                              fontWeight: 600,
+                              fontSize: "14px",
+                              whiteSpace: "nowrap",
+                              "&:hover": { color: "#b71c1c" },
+                            }}
+                          >
+                            Logout
+                          </Typography>
+                        </Box>
+                      ) : (
+                        <Link
+                          href="/login"
+                          className="my-main-menu"
+                          onClick={handleCloseNavMenu}
+                          style={{
+                            margin: 0,
+                            textDecoration: "none",
+                            fontWeight: 600,
+                          }}
+                        >
+                          Login
+                        </Link>
+                      )}
+                    </Box>
+                  </MenuItem>
                 </Menu>
               </Box>
               {/* mobile menu ends */}
@@ -548,11 +639,10 @@ export default function Header({ data: headerData }) {
               </Box>
               <Box
                 sx={{
-                  display: "flex",
-                  gap: 2,
-                  mr: 3,
-                  alignItems: "center",
                   display: { xs: "none", md: "flex" },
+                  gap: 2,
+                  mr: { xs: 1, md: 3 },
+                  alignItems: "center",
                 }}
               >
                 {session ? (
@@ -609,7 +699,11 @@ export default function Header({ data: headerData }) {
                         setIsLoggingOut(true);
                         await signOut({ redirect: false });
                         dispatch(clearCart());
-                        window.location.href = "/";
+                        if (roueter.pathname !== "/") {
+                          roueter.push("/");
+                        } else {
+                          roueter.reload();
+                        }
                       }}
                       sx={{
                         color: "#d32f2f",
@@ -626,11 +720,11 @@ export default function Header({ data: headerData }) {
                 ) : (
                   <Link
                     href="/login"
+                    className="my-main-menu"
                     style={{
-                      color: "#000",
+                      margin: 0,
                       textDecoration: "none",
                       fontWeight: 600,
-                      fontSize: "16px",
                     }}
                   >
                     Login
