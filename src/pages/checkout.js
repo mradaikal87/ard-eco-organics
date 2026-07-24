@@ -131,7 +131,7 @@ function CheckoutFormContent({ total }) {
 
   return (
     <form onSubmit={handleCheckout}>
-      <Grid container spacing={4}>
+      <Grid container spacing={{ xs: 2, md: 4 }} direction={{ xs: 'column-reverse', md: 'row' }}>
         {/* Left Column: Form Details */}
         <Grid item xs={12} md={7} lg={8}>
           {/* Contact Information */}
@@ -169,6 +169,30 @@ function CheckoutFormContent({ total }) {
             </Typography>
             <PaymentElement />
             {message && <Typography color="error" sx={{ mt: 2 }}>{message}</Typography>}
+
+            {/* Mobile Pay Button */}
+            <Box sx={{ mt: 4, display: { xs: 'block', md: 'none' } }}>
+              <Button
+                type="submit"
+                disabled={isLoading || !stripe || !elements}
+                variant="contained"
+                fullWidth
+                size="large"
+                sx={{
+                  bgcolor: "#fab700",
+                  color: "#fff",
+                  py: 1.5,
+                  fontWeight: 700,
+                  borderRadius: 2,
+                  fontSize: "1.1rem",
+                  textTransform: "none",
+                  boxShadow: "0 8px 16px rgba(250, 183, 0, 0.3)",
+                  '&:hover': { bgcolor: "#e5a700", boxShadow: "0 10px 20px rgba(250, 183, 0, 0.4)" }
+                }}
+              >
+                {isLoading ? <CircularProgress size={24} color="inherit" /> : "Pay & Place Order"}
+              </Button>
+            </Box>
           </Paper>
         </Grid>
 
@@ -211,27 +235,28 @@ function CheckoutFormContent({ total }) {
               <Typography variant="h6" fontWeight="700">Total</Typography>
               <Typography variant="h5" fontWeight="700" sx={{ color: "#fab700" }}>₹{total}</Typography>
             </Box>
-            
-            <Button
-              type="submit"
-              disabled={isLoading || !stripe || !elements}
-              variant="contained"
-              fullWidth
-              size="large"
-              sx={{
-                bgcolor: "#fab700",
-                color: "#fff",
-                py: 1.5,
-                fontWeight: 700,
-                borderRadius: 2,
-                fontSize: "1.1rem",
-                textTransform: "none",
-                boxShadow: "0 8px 16px rgba(250, 183, 0, 0.3)",
-                '&:hover': { bgcolor: "#e5a700", boxShadow: "0 10px 20px rgba(250, 183, 0, 0.4)" }
-              }}
-            >
-              {isLoading ? <CircularProgress size={24} color="inherit" /> : "Pay & Place Order"}
-            </Button>
+            <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+              <Button
+                type="submit"
+                disabled={isLoading || !stripe || !elements}
+                variant="contained"
+                fullWidth
+                size="large"
+                sx={{
+                  bgcolor: "#fab700",
+                  color: "#fff",
+                  py: 1.5,
+                  fontWeight: 700,
+                  borderRadius: 2,
+                  fontSize: "1.1rem",
+                  textTransform: "none",
+                  boxShadow: "0 8px 16px rgba(250, 183, 0, 0.3)",
+                  '&:hover': { bgcolor: "#e5a700", boxShadow: "0 10px 20px rgba(250, 183, 0, 0.4)" }
+                }}
+              >
+                {isLoading ? <CircularProgress size={24} color="inherit" /> : "Pay & Place Order"}
+              </Button>
+            </Box>
           </Paper>
         </Grid>
       </Grid>
