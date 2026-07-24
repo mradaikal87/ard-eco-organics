@@ -70,6 +70,17 @@ const cartSlice = createSlice({
       }
       saveCartToLocalStorage(state.items);
     },
+    removeSingleItem: (state, action) => {
+      const itemIndex = state.items.findIndex((item) => item.title === action.payload.title);
+      if (itemIndex >= 0) {
+        if (state.items[itemIndex].quantity > 1) {
+          state.items[itemIndex].quantity -= 1;
+        } else {
+          state.items = state.items.filter(item => item.title !== action.payload.title);
+        }
+        saveCartToLocalStorage(state.items);
+      }
+    },
     removeFromCart: (state, action) => {
       state.items = state.items.filter(item => item.title !== action.payload.title);
       saveCartToLocalStorage(state.items);
@@ -87,7 +98,7 @@ const cartSlice = createSlice({
   },
 });
 
-export const { addToCart, removeFromCart, clearCart, setCart } = cartSlice.actions;
+export const { addToCart, removeSingleItem, removeFromCart, clearCart, setCart } = cartSlice.actions;
 
 export const selectCartItems = (state) => state.cart.items;
 

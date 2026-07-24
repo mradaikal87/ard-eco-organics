@@ -121,7 +121,7 @@ export async function getStaticPaths() {
   const pages = await getPages();
 
   const paths = pages
-    .filter(page => page?.slug)
+    .filter(page => page?.slug && !['about-us', 'contact', 'product'].includes(page.slug))
     .map(page => ({
       params: { pageSlug: page.slug },
     }));
