@@ -99,14 +99,14 @@ export default function AdminDashboard() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const resOrders = await fetch('/api/orders');
+      const resOrders = await fetch('/api/orders?t=' + Date.now());
       if (resOrders.ok) {
         const data = await resOrders.json();
         setOrders(data);
         processMetrics(data);
       }
 
-      const resProducts = await fetch('/api/admin/products');
+      const resProducts = await fetch('/api/admin/products?t=' + Date.now());
       if (resProducts.ok) {
         const pData = await resProducts.json();
         // Sort products by category

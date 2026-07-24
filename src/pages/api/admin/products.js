@@ -55,6 +55,9 @@ export default function handler(req, res) {
       const { data, content } = matter(fileContent);
       
       const newFrontmatter = { ...data, ...updatedData };
+      if (newFrontmatter.featuredImage) {
+        delete newFrontmatter.image;
+      }
       const newFileContent = matter.stringify(content, newFrontmatter);
       
       fs.writeFileSync(absolutePath, newFileContent, 'utf8');

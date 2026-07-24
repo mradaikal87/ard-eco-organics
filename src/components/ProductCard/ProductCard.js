@@ -131,6 +131,7 @@ export default function ProductCard({ pageData, ...props }) {
                           height="200"
                           image={product.featuredImage}
                           alt={product.Title}
+                          sx={{ objectFit: "contain" }}
                         />
                         <CardContent>
                           <Typography gutterBottom variant="h6">
@@ -182,6 +183,7 @@ export default function ProductCard({ pageData, ...props }) {
                             height="200"
                             image={product.productImage}
                             alt={product.Title}
+                            sx={{ objectFit: "contain" }}
                           />
                         )}
                         <Box>
@@ -244,6 +246,7 @@ export default function ProductCard({ pageData, ...props }) {
                 height="200"
                 image={selectedProduct?.featuredImage}
                 alt={selectedProduct?.Title}
+                sx={{ objectFit: "contain" }}
               />
               <Table sx={{ mt: 2 }}>
                 <TableBody>

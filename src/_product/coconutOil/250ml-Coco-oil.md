@@ -13,7 +13,7 @@ longDescription: >-
 price: 350
 slug: 250ml-coconut-0il
 tag: coconut-oil
-featuredImage: /images/product/ard-coco-oil.png
+featuredImage: /images/product/coconut-oil-250ml.png
 title: 250ml Coconut Oil
 category: Coconut Oil
 ---
