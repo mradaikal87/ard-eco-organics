@@ -39,12 +39,18 @@ const MegaMenu = ({ categories, onClose }) => {
                     height: 120, 
                     mb: 2, 
                     borderRadius: '12px', 
-                    backgroundImage: `url(${cat.image})`, 
-                    backgroundSize: 'cover', 
-                    backgroundPosition: 'center',
-                    bgcolor: '#f5f5f5'
+                    bgcolor: '#f5f5f5',
+                    overflow: 'hidden',
+                    position: 'relative'
                   }} 
-                />
+                >
+                  <img 
+                    src={cat.image || '/images/product/ard-coco-oil.png'} 
+                    alt={cat.title}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    onError={(e) => { e.target.onerror = null; e.target.src = '/images/product/ard-coco-oil.png'; }}
+                  />
+                </Box>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1a1a1a', mb: 1 }}>
                   {cat.title}
                 </Typography>

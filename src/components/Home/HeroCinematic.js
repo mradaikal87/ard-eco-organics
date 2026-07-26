@@ -70,7 +70,7 @@ const HeroCinematic = () => {
           </Typography>
 
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }} data-aos="fade-up" data-aos-delay="400">
-            <Link href="/products" passHref>
+            <Link href="/product" passHref>
               <Button
                 variant="contained"
                 size="large"

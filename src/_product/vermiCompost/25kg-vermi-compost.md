@@ -1,17 +1,20 @@
 ---
-metaTitle: " \U0001F334 ARD Coco - Coconut"
-metaDescription: All products are available
-metaKeyword: All products are available
+metaTitle: " 🌴 ARD Coco - Premium Organic Vermicompost - 25 kg"
+metaDescription: "Bulk pack of premium organic vermicompost for farmers, nurseries, landscapers, and commercial agriculture. Naturally enhances soil fertility, microbial activity, and crop yield while supporting sustainable farming."
+metaKeyword: "vermicompost, 25 kg, organic, fertilizer"
 sem: false
-socialCard: ../../../public/homepage.png
-Title: 25kg Vermi compost Bag
-weight: 25
-longDescription: Contains approximately 6–7 coconuts per bag (5kg)
-price: 550
-slug: 25-kg-vermi-compost
+Title: "Premium Organic Vermicompost"
+weight: "25 kg"
+longDescription: "Bulk pack of premium organic vermicompost for farmers, nurseries, landscapers, and commercial agriculture. Naturally enhances soil fertility, microbial activity, and crop yield while supporting sustainable farming."
+mrp: 500
+price: 400
+slug: "25kg-vermi-compost"
 tag: vermi-compost
 featuredImage: /images/product/ard-vermi-compost-bag.png
-title: 25kg Vermi compost Bag
-category: Vermi compost
+title: "Premium Organic Vermicompost"
+stock: '100'
+category: "Vermi Compost"
+content: "Bulk pack of premium organic vermicompost for farmers, nurseries, landscapers, and commercial agriculture. Naturally enhances soil fertility, microbial activity, and crop yield while supporting sustainable farming."
 ---
 
+Bulk pack of premium organic vermicompost for farmers, nurseries, landscapers, and commercial agriculture. Naturally enhances soil fertility, microbial activity, and crop yield while supporting sustainable farming.

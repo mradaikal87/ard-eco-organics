@@ -77,7 +77,7 @@ export default function LoginForm() {
 
       if (!res.error) {
         const { callbackUrl } = router.query;
-        router.push(callbackUrl || "/");
+        router.push(callbackUrl || "/profile");
       } else {
         setError(res.error);
       }

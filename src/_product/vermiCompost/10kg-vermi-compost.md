@@ -1,17 +1,20 @@
 ---
-metaTitle: " \U0001F334 ARD Coco - Coconut"
-metaDescription: All products are available
-metaKeyword: All products are available
+metaTitle: " 🌴 ARD Coco - Premium Organic Vermicompost - 10 kg"
+metaDescription: "Value pack of nutrient-rich vermicompost made from natural organic materials. Ideal for regular use in vegetable gardens, fruit plants, flowering plants, lawns, and commercial farming."
+metaKeyword: "vermicompost, 10 kg, organic, fertilizer"
 sem: false
-socialCard: ../../../public/homepage.png
-Title: 10kg Vermi compost Bag
-weight: 10
-longDescription: Contains approximately 6–7 coconuts per bag (5kg)
-price: 350
-slug: ten-kg-vermi-compost
+Title: "Premium Organic Vermicompost"
+weight: "10 kg"
+longDescription: "Value pack of nutrient-rich vermicompost made from natural organic materials. Ideal for regular use in vegetable gardens, fruit plants, flowering plants, lawns, and commercial farming."
+mrp: 550
+price: 450
+slug: "10kg-vermi-compost"
 tag: vermi-compost
 featuredImage: /images/product/ard-vermi-compost-bag.png
-title: 10kg Vermi compost Bag
-category: Vermi compost
+title: "Premium Organic Vermicompost"
+stock: '100'
+category: "Vermi Compost"
+content: "Value pack of nutrient-rich vermicompost made from natural organic materials. Ideal for regular use in vegetable gardens, fruit plants, flowering plants, lawns, and commercial farming."
 ---
 
+Value pack of nutrient-rich vermicompost made from natural organic materials. Ideal for regular use in vegetable gardens, fruit plants, flowering plants, lawns, and commercial farming.

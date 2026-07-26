@@ -41,9 +41,16 @@ const StickyPurchaseCard = ({ product }) => {
       border: '1px solid #eee',
       boxShadow: '0 20px 40px rgba(0,0,0,0.04)'
     }}>
-      <Typography variant="h3" sx={{ fontWeight: 800, mb: 1, fontFamily: '"Outfit", sans-serif' }}>
-        ₹{product.price}
-      </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1.5, mb: 1 }}>
+        <Typography variant="h3" sx={{ fontWeight: 800, fontFamily: '"Outfit", sans-serif' }}>
+          ₹{product.price}
+        </Typography>
+        {product.mrp && (
+          <Typography sx={{ textDecoration: 'line-through', color: 'text.secondary', fontSize: '1.2rem', fontWeight: 600, mb: 0.5 }}>
+            ₹{product.mrp}
+          </Typography>
+        )}
+      </Box>
       
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
         Inclusive of all taxes. Free shipping on orders over ₹500.

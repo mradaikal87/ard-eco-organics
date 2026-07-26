@@ -32,26 +32,46 @@ const ProductCard = ({ product, index }) => {
       >
         <Link href={`/product/${product.slug}`} style={{ textDecoration: 'none', color: 'inherit', flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
           <Box sx={{ position: 'relative', height: '250px', mb: 3, bgcolor: '#eee', borderRadius: '16px', overflow: 'hidden' }}>
-            <Box className="img-box" sx={{ position: 'absolute', inset: 0, backgroundImage: `url(${getImageUrl(product)})`, backgroundSize: 'cover', backgroundPosition: 'center', transition: 'transform 0.5s ease' }} />
+            <Box className="img-box" sx={{ position: 'absolute', inset: 0, backgroundImage: `url(${getImageUrl(product)})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center', transition: 'transform 0.5s ease' }} />
             {product.isNew && (
               <Chip label="NEW" sx={{ position: 'absolute', top: 12, left: 12, bgcolor: '#fab700', fontWeight: 800 }} size="small" />
             )}
           </Box>
           
-          <Box sx={{ mb: 1 }}>
+          <Box sx={{ mb: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Typography variant="caption" sx={{ color: '#888', fontWeight: 600, textTransform: 'uppercase' }}>
               {product.category || 'Organic'}
             </Typography>
+            {product.weight && (
+              <Typography variant="caption" sx={{ color: '#2E7D32', fontWeight: 700 }}>
+                {product.weight}
+              </Typography>
+            )}
           </Box>
           
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, lineHeight: 1.3, flexGrow: 1 }}>
             {product.title}
           </Typography>
           
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1, mt: 2 }}>
             <Typography variant="h5" sx={{ fontWeight: 800, color: '#1a1a1a' }}>
               ₹{product.price}
             </Typography>
+            {product.mrp && product.mrp > product.price && (
+              <Typography sx={{ textDecoration: 'line-through', color: 'text.secondary', fontSize: '0.9rem', mb: 0.25, fontWeight: 600 }}>
+                ₹{product.mrp}
+              </Typography>
+            )}
+          </Box>
+
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mt: 0.5 }}>
+            <Box>
+              {product.mrp && product.mrp > product.price && (
+                <Typography variant="caption" sx={{ color: '#2E7D32', fontWeight: 700, display: 'block' }}>
+                  Save ₹{product.mrp - product.price} ({Math.round(((product.mrp - product.price) / product.mrp) * 100)}% off)
+                </Typography>
+              )}
+            </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <Typography sx={{ color: '#fab700', fontSize: '0.9rem' }}>★</Typography>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>{product.rating || 5.0}</Typography>

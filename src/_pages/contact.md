@@ -7,7 +7,7 @@ hero:
   subheading: "We're here to help with product enquiries, wholesale orders, and customer support."
   backgroundImage: "/images/contact-bg.png"
   button1: "Shop Products"
-  link1: "/products"
+  link1: "/product"
   button2: "Call Us"
   link2: "tel:+919876543210"
 contactInfo:
@@ -51,7 +51,7 @@ faqs:
 cta:
   heading: "Ready to Experience Pure Organic Products?"
   button1: "Shop Now"
-  link1: "/products"
+  link1: "/product"
   button2: "Call Now"
   link2: "tel:+919876543210"
 ---

@@ -22,7 +22,7 @@ const BentoCategories = () => {
         <Grid container spacing={3}>
           {categories.map((cat, index) => (
             <Grid item xs={12} md={cat.size} key={index} data-aos="zoom-in" data-aos-delay={index * 100}>
-              <Link href={`/products?category=${encodeURIComponent(cat.title)}`} passHref>
+              <Link href={`/product?category=${encodeURIComponent(cat.title)}`} passHref>
                 <Paper
                   sx={{
                     position: 'relative',

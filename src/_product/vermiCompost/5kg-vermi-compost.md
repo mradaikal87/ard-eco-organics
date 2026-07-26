@@ -1,18 +1,20 @@
 ---
-metaTitle: " \U0001F334 ARD Coco - Coconut"
-metaDescription: All products are available
-metaKeyword: All products are available
+metaTitle: " 🌴 ARD Coco - Premium Organic Vermicompost - 5 kg"
+metaDescription: "High-quality organic vermicompost suitable for terrace gardens, kitchen gardens, nurseries, and landscaping. Improves soil structure, increases water retention, and promotes healthy plant growth without harmful chemicals."
+metaKeyword: "vermicompost, 5 kg, organic, fertilizer"
 sem: false
-socialCard: ../../../public/homepage.png
-Title: 5kg Vermi compost Bag
-weight: 5
-longDescription: Contains approximately 6–7 coconuts per bag (5kg)
+Title: "Premium Organic Vermicompost"
+weight: "5 kg"
+longDescription: "High-quality organic vermicompost suitable for terrace gardens, kitchen gardens, nurseries, and landscaping. Improves soil structure, increases water retention, and promotes healthy plant growth without harmful chemicals."
+mrp: 300
 price: 250
-slug: five-kg-vermi-compost
+slug: "5kg-vermi-compost"
 tag: vermi-compost
 featuredImage: /images/product/ard-vermi-compost-bag.png
-title: 5kg Vermi compost Bag
-category: Vermi compost
-stock: '500'
+title: "Premium Organic Vermicompost"
+stock: '100'
+category: "Vermi Compost"
+content: "High-quality organic vermicompost suitable for terrace gardens, kitchen gardens, nurseries, and landscaping. Improves soil structure, increases water retention, and promotes healthy plant growth without harmful chemicals."
 ---
 
+High-quality organic vermicompost suitable for terrace gardens, kitchen gardens, nurseries, and landscaping. Improves soil structure, increases water retention, and promotes healthy plant growth without harmful chemicals.

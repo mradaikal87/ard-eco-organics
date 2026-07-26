@@ -38,7 +38,12 @@ const StickyMobilePurchaseBar = ({ product }) => {
     >
       <Box>
         <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>Total Price</Typography>
-        <Typography variant="h5" sx={{ fontWeight: 800 }}>₹{product.price}</Typography>
+        <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1 }}>
+          <Typography variant="h5" sx={{ fontWeight: 800 }}>₹{product.price}</Typography>
+          {product.mrp && (
+            <Typography sx={{ textDecoration: 'line-through', color: 'text.secondary', fontSize: '0.9rem', mb: 0.25 }}>₹{product.mrp}</Typography>
+          )}
+        </Box>
       </Box>
       <Button 
         variant="contained" 

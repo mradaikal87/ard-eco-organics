@@ -85,7 +85,7 @@ export async function getStaticProps({ params }) {
             items: {
               title: cat.charAt(0).toUpperCase() + cat.slice(1),
               category: cat,
-              link: `/products/${cat.toLowerCase().replace(/\s+/g, '-')}`,
+              link: `/product/${cat.toLowerCase().replace(/\s+/g, '-')}`,
               linkText: 'View All',
               marginBottom: '0px'
             }

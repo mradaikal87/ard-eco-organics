@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Typography, Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, InputBase, IconButton } from '@mui/material';
+import { Typography, Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, InputBase, IconButton, Select, MenuItem, Snackbar, Alert } from '@mui/material';
 import AdminLayout from '@/components/Admin/Layout/AdminLayout';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded';
@@ -10,10 +10,30 @@ export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
 
   useEffect(() => {
     fetchOrders();
   }, []);
+
+  const handleStatusChange = async (orderId, newStatus) => {
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId, status: newStatus }),
+      });
+      if (res.ok) {
+        setSnackbar({ open: true, message: 'Status updated successfully', severity: 'success' });
+        fetchOrders(); // Refresh orders
+      } else {
+        setSnackbar({ open: true, message: 'Failed to update status', severity: 'error' });
+      }
+    } catch (error) {
+      console.error(error);
+      setSnackbar({ open: true, message: 'An error occurred', severity: 'error' });
+    }
+  };
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -97,16 +117,25 @@ export default function AdminOrders() {
                   </TableCell>
                   <TableCell sx={{ fontWeight: 600 }}>₹{order.amount}</TableCell>
                   <TableCell>
-                    <Chip 
-                      label={order.status} 
+                    <Select
+                      value={order.status}
+                      onChange={(e) => handleStatusChange(order.orderId, e.target.value)}
                       size="small"
                       sx={{ 
                         bgcolor: getStatusColor(order.status).bg, 
                         color: getStatusColor(order.status).text,
                         fontWeight: 700,
-                        borderRadius: '8px'
-                      }} 
-                    />
+                        borderRadius: '8px',
+                        '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                        '& .MuiSelect-select': { py: 0.5, px: 2 }
+                      }}
+                    >
+                      <MenuItem value="Pending">Pending</MenuItem>
+                      <MenuItem value="Paid">Paid</MenuItem>
+                      <MenuItem value="Shipped">Shipped</MenuItem>
+                      <MenuItem value="Delivered">Delivered</MenuItem>
+                      <MenuItem value="Cancelled">Cancelled</MenuItem>
+                    </Select>
                   </TableCell>
                 </TableRow>
               ))}
@@ -117,6 +146,11 @@ export default function AdminOrders() {
           </Table>
         </TableContainer>
       </Paper>
+      <Snackbar open={snackbar.open} autoHideDuration={4000} onClose={() => setSnackbar({ ...snackbar, open: false })}>
+        <Alert onClose={() => setSnackbar({ ...snackbar, open: false })} severity={snackbar.severity} sx={{ width: '100%' }}>
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </AdminLayout>
   );
 }

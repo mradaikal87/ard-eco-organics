@@ -16,9 +16,10 @@ const storage = multer.diskStorage({
     cb(null, uploadDirectory);
   },
   filename: function (req, file, cb) {
-    // Keep original filename but replace spaces with hyphens
+    // Keep original filename but replace spaces with hyphens and add unique suffix
     const safeName = file.originalname.replace(/\s+/g, '-');
-    cb(null, safeName);
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + '-' + safeName);
   }
 });
 

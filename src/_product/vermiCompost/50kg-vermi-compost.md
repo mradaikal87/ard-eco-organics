@@ -1,17 +1,20 @@
 ---
-metaTitle: " \U0001F334 ARD Coco - Coconut"
-metaDescription: All products are available
-metaKeyword: All products are available
+metaTitle: " 🌴 ARD Coco - Premium Organic Vermicompost - 50 kg"
+metaDescription: "Economical bulk pack of high-quality vermicompost manufactured using eco-friendly composting methods. Perfect for large farms, plantations, agricultural fields, nurseries, and commercial landscaping projects."
+metaKeyword: "vermicompost, 50 kg, organic, fertilizer"
 sem: false
-socialCard: ../../../public/homepage.png
-Title: 50kg Vermi compost Bag
-weight: 50
-longDescription: Contains approximately 6–7 coconuts per bag (5kg)
-price: 650
-slug: 50-kg-vermi-compost
+Title: "Premium Organic Vermicompost"
+weight: "50 kg"
+longDescription: "Economical bulk pack of high-quality vermicompost manufactured using eco-friendly composting methods. Perfect for large farms, plantations, agricultural fields, nurseries, and commercial landscaping projects."
+mrp: 850
+price: 700
+slug: "50kg-vermi-compost"
 tag: vermi-compost
 featuredImage: /images/product/ard-vermi-compost-bag.png
-title: 50kg Vermi compost Bag
-category: Vermi compost
+title: "Premium Organic Vermicompost"
+stock: '100'
+category: "Vermi Compost"
+content: "Economical bulk pack of high-quality vermicompost manufactured using eco-friendly composting methods. Perfect for large farms, plantations, agricultural fields, nurseries, and commercial landscaping projects."
 ---
 
+Economical bulk pack of high-quality vermicompost manufactured using eco-friendly composting methods. Perfect for large farms, plantations, agricultural fields, nurseries, and commercial landscaping projects.

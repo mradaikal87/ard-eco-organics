@@ -3,7 +3,7 @@ import { Button } from '@mui/material';
 import GoogleIcon from '@mui/icons-material/Google';
 import { signIn } from 'next-auth/react';
 
-const SocialLogin = ({ label = "Continue with Google", callbackUrl = "/" }) => {
+const SocialLogin = ({ label = "Continue with Google", callbackUrl = "/profile" }) => {
   return (
     <Button 
       fullWidth 

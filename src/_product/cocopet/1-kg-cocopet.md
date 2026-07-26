@@ -1,10 +1,11 @@
 ---
-title: 1-kg-cocopet
-price: '1000'
-weight: '1'
+title: 1kg-Cocopeat
+price: '100'
+weight: 1kg
 content: ''
-image: ''
 category: Cocopeet
-featuredImage: ''
+featuredImage: /images/product/cocopeat-1kg.png
+slug: cocopeat-1kg
+stock: '50'
 ---
 

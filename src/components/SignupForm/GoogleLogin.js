@@ -11,7 +11,7 @@ export default function GoogleLogin() {
         <Button
           variant="contained"
           startIcon={<GoogleIcon />}
-          onClick={() => signIn("google", { callbackUrl: "/" })}
+          onClick={() => signIn("google", { callbackUrl: "/profile" })}
           sx={{ mt: 4 }}
         >
           Sign in with Google

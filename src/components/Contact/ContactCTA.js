@@ -27,7 +27,7 @@ const ContactCTA = ({ data }) => {
             </Typography>
             
             <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link href={data?.link1 || '/products'} passHref>
+              <Link href={data?.link1 || '/product'} passHref>
                 <Button
                   variant="contained"
                   size="large"

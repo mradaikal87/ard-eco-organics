@@ -3,7 +3,7 @@ import Order from '../../../models/Order';
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
-    const { orderId } = req.query;
+    const { orderId, email } = req.query;
     try {
       await connectToDatabase();
       if (orderId) {
@@ -11,11 +11,35 @@ export default async function handler(req, res) {
         if (!order) return res.status(404).json({ message: 'Order not found' });
         return res.status(200).json(order);
       }
+      if (email) {
+        const userOrders = await Order.find({ email }).sort({ date: -1 });
+        return res.status(200).json(userOrders);
+      }
       const orders = await Order.find({}).sort({ date: -1 });
       return res.status(200).json(orders);
     } catch (error) {
       console.error("MongoDB error fetching orders:", error);
       return res.status(500).json({ message: 'Error fetching orders' });
+    }
+  }
+
+  if (req.method === 'PATCH') {
+    const { orderId, status } = req.body;
+    try {
+      await connectToDatabase();
+      if (!orderId || !status) {
+        return res.status(400).json({ message: 'Missing orderId or status' });
+      }
+      const updatedOrder = await Order.findOneAndUpdate(
+        { orderId },
+        { status },
+        { new: true }
+      );
+      if (!updatedOrder) return res.status(404).json({ message: 'Order not found' });
+      return res.status(200).json({ success: true, message: 'Order status updated', order: updatedOrder });
+    } catch (error) {
+      console.error("MongoDB error updating order:", error);
+      return res.status(500).json({ message: 'Error updating order' });
     }
   }
 

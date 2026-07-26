@@ -26,9 +26,11 @@ export default function AdminProducts() {
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [tabValue, setTabValue] = useState(0);
+  const [isEditing, setIsEditing] = useState(false);
+  const [currentFilePath, setCurrentFilePath] = useState(null);
 
   const [formData, setFormData] = useState({
-    title: '', slug: '', category: 'coconut', price: '', stock: '', weight: '', content: ''
+    title: '', slug: '', category: 'coconut', mrp: '', price: '', stock: '', weight: '', content: '', featuredImage: ''
   });
 
   useEffect(() => {
@@ -49,15 +51,105 @@ export default function AdminProducts() {
     setLoading(false);
   };
 
-  const filteredProducts = products.filter(p => 
-    p.title?.toLowerCase().includes(search.toLowerCase()) || 
-    p.category?.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredProducts = products.filter(p => {
+    const searchLower = search.toLowerCase();
+    const titleMatch = p.title ? p.title.toLowerCase().includes(searchLower) : false;
+    const categoryMatch = p.category ? p.category.toLowerCase().includes(searchLower) : false;
+    return titleMatch || categoryMatch;
+  });
 
   const handleOpenModal = () => {
-    setFormData({ title: '', slug: '', category: 'coconut', price: '', stock: '', weight: '', content: '' });
+    setFormData({ title: '', slug: '', category: 'coconut', mrp: '', price: '', stock: '', weight: '', content: '', featuredImage: '' });
+    setIsEditing(false);
+    setCurrentFilePath(null);
     setTabValue(0);
     setModalOpen(true);
+  };
+
+  const handleEdit = (p) => {
+    setFormData({ 
+      title: p.title || '', 
+      slug: p.slug || '', 
+      category: p.category || 'coconut', 
+      mrp: p.mrp || '',
+      price: p.price || '', 
+      stock: p.stock || '', 
+      weight: p.weight || '', 
+      content: p.content || '',
+      featuredImage: p.featuredImage || p.image || ''
+    });
+    setIsEditing(true);
+    setCurrentFilePath(p.filePath);
+    setTabValue(0);
+    setModalOpen(true);
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formDataUpload = new FormData();
+    formDataUpload.append('image', file);
+
+    try {
+      const res = await fetch('/api/admin/upload-image', {
+        method: 'POST',
+        body: formDataUpload,
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.imageUrl) {
+          setFormData((prev) => ({ ...prev, featuredImage: data.imageUrl }));
+        }
+      } else {
+        console.error("Upload failed", await res.text());
+      }
+    } catch (error) {
+      console.error("Error uploading image:", error);
+    } finally {
+      // Clear the input value so selecting the same file again triggers onChange
+      e.target.value = '';
+    }
+  };
+
+  const handleDelete = async (filePath) => {
+    if (!confirm('Are you sure you want to delete this product?')) return;
+    try {
+      const res = await fetch('/api/admin/products', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filePath })
+      });
+      if (res.ok) fetchProducts();
+    } catch (error) {
+      console.error("Error deleting product:", error);
+    }
+  };
+
+  const handleSaveProduct = async () => {
+    try {
+      let res;
+      if (isEditing) {
+        res = await fetch('/api/admin/products', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filePath: currentFilePath, updatedData: formData })
+        });
+      } else {
+        res = await fetch('/api/admin/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+      }
+      if (res.ok) {
+        setModalOpen(false);
+        fetchProducts();
+      }
+    } catch (error) {
+      console.error("Error saving product:", error);
+    }
   };
 
   return (
@@ -100,14 +192,15 @@ export default function AdminProducts() {
               <TableRow>
                 <TableCell sx={{ fontWeight: 700, color: '#666' }}>Product</TableCell>
                 <TableCell sx={{ fontWeight: 700, color: '#666' }}>Category</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#666' }}>Price</TableCell>
+                <TableCell sx={{ fontWeight: 700, color: '#666' }}>MRP</TableCell>
+                <TableCell sx={{ fontWeight: 700, color: '#666' }}>Offer Price</TableCell>
                 <TableCell sx={{ fontWeight: 700, color: '#666' }}>Stock</TableCell>
                 <TableCell align="right" sx={{ fontWeight: 700, color: '#666' }}>Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={5} align="center" sx={{ py: 4 }}>Loading products...</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} align="center" sx={{ py: 4 }}>Loading products...</TableCell></TableRow>
               ) : filteredProducts.map((p) => (
                 <TableRow key={p.slug} hover sx={{ '&:last-child td': { border: 0 } }}>
                   <TableCell>
@@ -122,11 +215,16 @@ export default function AdminProducts() {
                   <TableCell>
                     <Chip label={p.category} size="small" sx={{ bgcolor: '#f5f5f5', fontWeight: 600, borderRadius: '8px' }} />
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>₹{p.price}</TableCell>
+                  <TableCell sx={{ fontWeight: 500, color: '#999', textDecoration: 'line-through' }}>
+                    {p.mrp ? `₹${p.mrp}` : '-'}
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, color: '#1a1a1a' }}>
+                    ₹{p.price}
+                  </TableCell>
                   <TableCell sx={{ fontWeight: 600, color: Number(p.stock) < 10 ? '#f44336' : 'inherit' }}>{p.stock}</TableCell>
                   <TableCell align="right">
-                    <IconButton size="small" sx={{ mr: 1 }}><EditRoundedIcon fontSize="small" /></IconButton>
-                    <IconButton size="small" color="error"><DeleteRoundedIcon fontSize="small" /></IconButton>
+                    <IconButton size="small" sx={{ mr: 1 }} onClick={() => handleEdit(p)}><EditRoundedIcon fontSize="small" /></IconButton>
+                    <IconButton size="small" color="error" onClick={() => handleDelete(p.filePath)}><DeleteRoundedIcon fontSize="small" /></IconButton>
                   </TableCell>
                 </TableRow>
               ))}
@@ -149,11 +247,14 @@ export default function AdminProducts() {
           <Box sx={{ px: 3, pb: 3 }}>
             <TabPanel value={tabValue} index={0}>
               <Grid container spacing={3}>
-                <Grid item xs={12} sm={6}>
+                <Grid item xs={12} sm={4}>
                   <TextField fullWidth label="Product Title" value={formData.title} onChange={(e) => setFormData({...formData, title: e.target.value})} />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item xs={12} sm={4}>
                   <TextField fullWidth label="URL Slug" value={formData.slug} onChange={(e) => setFormData({...formData, slug: e.target.value})} />
+                </Grid>
+                <Grid item xs={12} sm={4}>
+                  <TextField fullWidth label="Category" value={formData.category} onChange={(e) => setFormData({...formData, category: e.target.value})} />
                 </Grid>
                 <Grid item xs={12}>
                   <TextField fullWidth multiline rows={4} label="Description" value={formData.content} onChange={(e) => setFormData({...formData, content: e.target.value})} />
@@ -162,25 +263,46 @@ export default function AdminProducts() {
             </TabPanel>
             <TabPanel value={tabValue} index={1}>
               <Grid container spacing={3}>
-                <Grid item xs={12} sm={4}>
-                  <TextField fullWidth type="number" label="Price (₹)" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} />
+                <Grid item xs={12} sm={3}>
+                  <TextField fullWidth type="number" label="MRP (₹)" value={formData.mrp} onChange={(e) => setFormData({...formData, mrp: e.target.value})} />
                 </Grid>
-                <Grid item xs={12} sm={4}>
+                <Grid item xs={12} sm={3}>
+                  <TextField fullWidth type="number" label="Offer Price (₹)" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} />
+                </Grid>
+                <Grid item xs={12} sm={3}>
                   <TextField fullWidth type="number" label="Stock Quantity" value={formData.stock} onChange={(e) => setFormData({...formData, stock: e.target.value})} />
                 </Grid>
-                <Grid item xs={12} sm={4}>
+                <Grid item xs={12} sm={3}>
                   <TextField fullWidth label="Weight (e.g. 500ml)" value={formData.weight} onChange={(e) => setFormData({...formData, weight: e.target.value})} />
                 </Grid>
               </Grid>
             </TabPanel>
             <TabPanel value={tabValue} index={2}>
-              <Typography color="text.secondary">Upload functionality and SEO metadata goes here.</Typography>
+              <Grid container spacing={3}>
+                <Grid item xs={12}>
+                  <Box sx={{ p: 2, border: '1px dashed #ccc', borderRadius: '12px', textAlign: 'center' }}>
+                    {formData.featuredImage ? (
+                      <Box sx={{ mb: 2 }}>
+                        <img src={formData.featuredImage} alt="Product Preview" style={{ maxWidth: '100%', maxHeight: 200, borderRadius: '8px' }} />
+                      </Box>
+                    ) : (
+                      <Typography color="text.secondary" sx={{ mb: 2 }}>No image uploaded</Typography>
+                    )}
+                    <Button variant="outlined" component="label" sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}>
+                      Upload Image
+                      <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
+                    </Button>
+                  </Box>
+                </Grid>
+              </Grid>
             </TabPanel>
           </Box>
         </DialogContent>
         <DialogActions sx={{ p: 3, borderTop: '1px solid #eee' }}>
           <Button onClick={() => setModalOpen(false)} sx={{ color: '#666', fontWeight: 600 }}>Cancel</Button>
-          <Button variant="contained" sx={{ bgcolor: '#1a1a1a', borderRadius: '8px' }}>Save Product</Button>
+          <Button onClick={handleSaveProduct} variant="contained" sx={{ bgcolor: '#1a1a1a', borderRadius: '8px' }}>
+            {isEditing ? 'Update Product' : 'Save Product'}
+          </Button>
         </DialogActions>
       </Dialog>
     </AdminLayout>

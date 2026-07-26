@@ -20,7 +20,7 @@ const FeaturedProducts = ({ products }) => {
             <Typography variant="overline" sx={{ color: '#fab700', fontWeight: 800, fontSize: '1rem' }}>BEST SELLERS</Typography>
             <Typography variant="h2" sx={{ fontWeight: 800, fontFamily: '"Outfit", sans-serif' }}>Customer Favorites</Typography>
           </Box>
-          <Link href="/products" passHref>
+          <Link href="/product" passHref>
             <Button sx={{ color: '#1a1a1a', fontWeight: 600, textDecoration: 'underline' }}>View All</Button>
           </Link>
         </Box>
@@ -48,7 +48,7 @@ const FeaturedProducts = ({ products }) => {
                 <Link href={`/product/${product.slug || product.title?.toLowerCase().replace(/ /g, '-')}`} style={{ textDecoration: 'none', color: 'inherit' }}>
                   <Box sx={{ position: 'relative', height: '300px', mb: 3, bgcolor: '#eee', borderRadius: '16px', overflow: 'hidden' }}>
                     {/* Product Image */}
-                    <Box sx={{ position: 'absolute', inset: 0, backgroundImage: `url(${product.featuredImage || '/images/product/ard-coco-oil.png'})`, backgroundSize: 'cover', backgroundPosition: 'center', transition: 'transform 0.5s ease', '&:hover': { transform: 'scale(1.05)' } }} />
+                    <Box sx={{ position: 'absolute', inset: 0, backgroundImage: `url(${product.featuredImage || '/images/product/ard-coco-oil.png'})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center', transition: 'transform 0.5s ease', '&:hover': { transform: 'scale(1.05)' } }} />
                     <Box sx={{ position: 'absolute', top: 16, left: 16, bgcolor: '#fab700', color: '#000', px: 1.5, py: 0.5, borderRadius: '8px', fontWeight: 700, fontSize: '0.8rem', zIndex: 1 }}>
                       BEST SELLER
                     </Box>
@@ -62,9 +62,16 @@ const FeaturedProducts = ({ products }) => {
                   <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, lineHeight: 1.3 }}>
                     {product.title}
                   </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: '#fab700' }}>
-                    ₹{product.price}
-                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Typography variant="h5" sx={{ fontWeight: 800, color: '#fab700' }}>
+                      ₹{product.price}
+                    </Typography>
+                    {product.mrp && (
+                      <Typography sx={{ textDecoration: 'line-through', color: 'text.secondary', fontSize: '0.9rem', fontWeight: 600 }}>
+                        ₹{product.mrp}
+                      </Typography>
+                    )}
+                  </Box>
                 </Link>
 
                 <Link href={`/product/${product.slug || product.title?.toLowerCase().replace(/ /g, '-')}`} passHref>

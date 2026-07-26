@@ -7,7 +7,7 @@ hero:
   subheading: "From our family farm to your kitchen, experience the true essence of traditional organic living."
   backgroundImage: "/images/coconut-banner.png"
   buttonText: "Shop Products"
-  buttonLink: "/products"
+  buttonLink: "/product"
   contactText: "Contact Us"
   contactLink: "/contact"
 ourStory:
@@ -83,7 +83,7 @@ aboutCTA:
   heading: "Experience Pure Organic Living"
   subheading: "Join our family of health-conscious customers and discover the difference of truly natural products."
   button1: "Shop Now"
-  link1: "/products"
+  link1: "/product"
   button2: "Contact Us"
   link2: "/contact"
 ---

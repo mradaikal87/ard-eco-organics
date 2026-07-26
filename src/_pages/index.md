@@ -23,15 +23,15 @@ components:
       product:
         - productImage: /images/Category-slider/coconut.jpg
           productTitle: Coconut
-          link: /products/coconut
+          link: /product/coconut
           tag: coconut
         - productImage: /images/Category-slider/cocoOil.webp
           productTitle: Coconut Oil
-          link: "/products/coconut-oil"
+          link: "/product/coconut-oil"
           tag: coconut-oil
         - productImage: /images/Category-slider/veri-banner.png
           productTitle: Vermi compost
-          link: /products/vermi-compost
+          link: /product/vermi-compost
           tag: vermi-compost
 
   - componentName: contentSection
