@@ -14,6 +14,7 @@ const validationSchema = Yup.object({
   zip: Yup.string().required('Pincode is required'),
 });
 
+const AddressForm = ({ initialData, onSubmit }) => {
   const [useNewAddress, setUseNewAddress] = useState(!initialData?.address1);
 
   useEffect(() => {
