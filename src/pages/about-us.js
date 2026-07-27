@@ -44,7 +44,7 @@ export async function getStaticProps() {
     hero: {
       heading: "Growing Nature's Goodness, One Product at a Time.",
       subheading: "From our family farm to your kitchen, experience the true essence of traditional organic living.",
-      backgroundImage: "/images/coconut-banner.png",
+      backgroundImage: "/images/coco-banner.jpeg",
       buttonText: "Shop Products",
       buttonLink: "/product",
       contactText: "Contact Us",
