@@ -1,10 +1,10 @@
 ---
-metaTitle: " 🌴 ARD Coco - Premium Wood Pressed Coconut Oil (Chekku Oil) - 5 Liters"
+metaTitle: " 🌴 ARD Coco - Premium Wood Pressed Coconut Oil (Chekku Oil) - 5 Litres"
 metaDescription: "Bulk value pack of authentic Chekku coconut oil for families, restaurants, hotels, caterers, and commercial kitchens. Traditional wooden press extraction ensures maximum purity, natural nutrition, and rich coconut aroma. Hygienically packed for long-lasting freshness."
-metaKeyword: "coconut oil, 5 Liters, pure, wood pressed, chekku"
+metaKeyword: "coconut oil, 5 Litres, pure, wood pressed, chekku"
 sem: false
 Title: "Premium Wood Pressed Coconut Oil (Chekku Oil)"
-weight: "5 Liters"
+weight: "5 Litres"
 longDescription: "Bulk value pack of authentic Chekku coconut oil for families, restaurants, hotels, caterers, and commercial kitchens. Traditional wooden press extraction ensures maximum purity, natural nutrition, and rich coconut aroma. Hygienically packed for long-lasting freshness."
 mrp: 1899
 price: 1700

@@ -1,10 +1,10 @@
 ---
-metaTitle: " 🌴 ARD Coco - Premium Wood Pressed Coconut Oil (Chekku Oil) - 1 Liter"
+metaTitle: " 🌴 ARD Coco - Premium Wood Pressed Coconut Oil (Chekku Oil) - 1 Litre"
 metaDescription: "Premium-quality 100% wood-pressed coconut oil produced using the traditional Chekku method. Retains its natural aroma, flavor, and nutrients. Perfect for cooking, frying, hair care, skincare, and daily wellness."
-metaKeyword: "coconut oil, 1 Liter, pure, wood pressed, chekku"
+metaKeyword: "coconut oil, 1 Litre, pure, wood pressed, chekku"
 sem: false
 Title: "Premium Wood Pressed Coconut Oil (Chekku Oil)"
-weight: "1 Liter"
+weight: "1 Litre"
 longDescription: "Premium-quality 100% wood-pressed coconut oil produced using the traditional Chekku method. Retains its natural aroma, flavor, and nutrients. Perfect for cooking, frying, hair care, skincare, and daily wellness."
 mrp: 399
 price: 350
