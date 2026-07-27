@@ -15,6 +15,7 @@ import { Seo } from "@/components/Seo/Seo";
 import CheckoutProgress from "@/components/Checkout/CheckoutProgress";
 import AddressForm from "@/components/Checkout/AddressForm";
 import OrderSummary from "@/components/Checkout/OrderSummary";
+import { useSession } from "next-auth/react";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
 
@@ -29,6 +30,31 @@ function CheckoutFormContent({ total }) {
   
   const [step, setStep] = useState('Address');
   const [shippingDetails, setShippingDetails] = useState({});
+  const { data: session } = useSession();
+  const [profileAddress, setProfileAddress] = useState({});
+
+  useEffect(() => {
+    if (session?.user?.email) {
+      fetch(`/api/profile/address?email=${session.user.email}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.address1) {
+            setProfileAddress({
+              name: session.user.name,
+              email: session.user.email,
+              phone: data.phone || '', // Assuming you might add phone later
+              ...data
+            });
+          } else {
+            setProfileAddress({
+              name: session.user.name,
+              email: session.user.email
+            });
+          }
+        })
+        .catch(err => console.error("Error fetching address:", err));
+    }
+  }, [session]);
 
   const getSubtotal = () => cartItems?.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0) || 0;
   const shippingCost = (cartItems && cartItems.length > 0) ? 50 : 0;
@@ -117,7 +143,7 @@ function CheckoutFormContent({ total }) {
 
         <Box sx={{ display: step === 'Address' ? 'block' : 'none' }}>
           <AddressForm 
-            initialData={{}} 
+            initialData={profileAddress} 
             onSubmit={(values) => { 
               setShippingDetails(values); 
               setStep('Payment'); 
