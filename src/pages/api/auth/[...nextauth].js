@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import NextAuth from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -30,11 +32,33 @@ providers.push(
       const email = stripHtml(credentials.email || "").replace(/[&<>"'\s]/g, '').toLowerCase();
       const password = stripHtml(credentials.password || "");
       if (!email || !password) throw new Error("Missing email or password");
-      await connectToDatabase();
-      const user = await User.findOne({ email });
-      if (!user) throw new Error("No user found with this email");
-      if (user.password !== password) throw new Error("Incorrect password");
-      return { id: user._id.toString(), name: user.name, email: user.email };
+      
+      try {
+        await connectToDatabase();
+        const user = await User.findOne({ email });
+        
+        if (user && user.password === password) {
+          return { id: user._id.toString(), name: user.name, email: user.email };
+        }
+      } catch (dbError) {
+        console.error("MongoDB error in authorize:", dbError);
+      }
+
+      // Fallback to CSV
+      const csvPath = path.join(process.cwd(), 'data', 'customer.csv');
+      if (fs.existsSync(csvPath)) {
+        const fileData = fs.readFileSync(csvPath, 'utf8');
+        const lines = fileData.split('\n');
+        for (let i = 1; i < lines.length; i++) {
+          if (lines[i].trim() === '') continue;
+          const [name, userEmail, userPassword] = lines[i].split(',');
+          if (userEmail === email && userPassword === password) {
+            return { id: email, name, email };
+          }
+        }
+      }
+
+      throw new Error("Incorrect password");
     },
   })
 );

@@ -11,6 +11,11 @@ const OrderSchema = new mongoose.Schema({
   date: { type: Date, default: Date.now },
   items: { type: Array, required: true },
   shippingDetails: { type: Object },
+  cancelReason: { type: String },
+  orderType: { type: String, default: 'Online' },
+  paidAmount: { type: Number, default: 0 },
+  balanceAmount: { type: Number, default: 0 },
+  phone: { type: String },
 });
 
 export default mongoose.models.Order || mongoose.model("Order", OrderSchema);

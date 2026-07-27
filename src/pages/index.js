@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import { getMarkdownData } from "../../utils/markdown";
 import { getLayoutData } from "../../utils/layoutData";
 import Layout from "@/components/Layout";
 import { Seo } from "@/components/Seo/Seo";
@@ -26,7 +25,7 @@ function HomePage({ data, layoutData, product }) {
 
   return (
     <Layout layoutData={layoutData}>
-      <Seo data={data} />
+      <Seo data={{ metaTitle: "ARD Eco Organics - Home", metaDescription: "Enjoy to Buy.", metaKeyword: "Shopping" }} />
       <HeroCinematic />
       <TrustStrip />
       <BentoCategories />
@@ -38,18 +37,13 @@ function HomePage({ data, layoutData, product }) {
 }
 
 export async function getStaticProps() {
-  const { content, data } = getMarkdownData();
   const layoutData = getLayoutData();
   const product = await getAllProducts();
 
   return {
     props: {
-      content,
       layoutData,
       product,
-      data: {
-        ...data,
-      },
     },
   };
 }

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Typography, Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, InputBase, IconButton, Select, MenuItem, Snackbar, Alert } from '@mui/material';
+import { Typography, Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, InputBase, IconButton, Select, MenuItem, Snackbar, Alert, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Grid } from '@mui/material';
 import AdminLayout from '@/components/Admin/Layout/AdminLayout';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded';
@@ -11,6 +11,21 @@ export default function AdminOrders() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
+
+  // Manual Order Form State
+  const [openManualOrder, setOpenManualOrder] = useState(false);
+  const [manualOrderForm, setManualOrderForm] = useState({
+    customerName: '',
+    email: '',
+    phone: '',
+    productName: '',
+    category: '',
+    quantity: 1,
+    totalPrice: '',
+    paidAmount: '',
+    address: ''
+  });
+  const [submittingManual, setSubmittingManual] = useState(false);
 
   useEffect(() => {
     fetchOrders();
@@ -35,6 +50,24 @@ export default function AdminOrders() {
     }
   };
 
+  const handleClearBalance = async (order) => {
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId: order.orderId, paidAmount: order.amount, balanceAmount: 0 }),
+      });
+      if (res.ok) {
+        setSnackbar({ open: true, message: 'Payment cleared successfully', severity: 'success' });
+        fetchOrders();
+      } else {
+        setSnackbar({ open: true, message: 'Failed to clear payment', severity: 'error' });
+      }
+    } catch (error) {
+      setSnackbar({ open: true, message: 'An error occurred', severity: 'error' });
+    }
+  };
+
   const fetchOrders = async () => {
     setLoading(true);
     try {
@@ -47,6 +80,55 @@ export default function AdminOrders() {
       console.error("Error fetching orders:", error);
     }
     setLoading(false);
+  };
+
+  const handleManualOrderSubmit = async (e) => {
+    e.preventDefault();
+    setSubmittingManual(true);
+
+    const balanceAmount = Number(manualOrderForm.totalPrice || 0) - Number(manualOrderForm.paidAmount || 0);
+    const orderId = 'MAN-' + Math.floor(Math.random() * 1000000000);
+
+    const payload = {
+      orderId,
+      customerName: manualOrderForm.customerName,
+      email: manualOrderForm.email || 'manual@ardeco.com',
+      phone: manualOrderForm.phone,
+      amount: Number(manualOrderForm.totalPrice),
+      subtotal: Number(manualOrderForm.totalPrice),
+      status: 'Pending',
+      orderType: 'Manual',
+      paidAmount: Number(manualOrderForm.paidAmount),
+      balanceAmount,
+      shippingDetails: {
+        address: manualOrderForm.address,
+      },
+      items: [{
+        name: manualOrderForm.productName,
+        category: manualOrderForm.category,
+        quantity: manualOrderForm.quantity,
+        price: Number(manualOrderForm.totalPrice)
+      }]
+    };
+
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        setSnackbar({ open: true, message: 'Manual Order created successfully', severity: 'success' });
+        setOpenManualOrder(false);
+        setManualOrderForm({ customerName: '', email: '', phone: '', productName: '', category: '', quantity: 1, totalPrice: '', paidAmount: '', address: '' });
+        fetchOrders();
+      } else {
+        setSnackbar({ open: true, message: 'Failed to create manual order', severity: 'error' });
+      }
+    } catch (error) {
+      setSnackbar({ open: true, message: 'An error occurred', severity: 'error' });
+    }
+    setSubmittingManual(false);
   };
 
   const filteredOrders = orders.filter(o => 
@@ -87,7 +169,10 @@ export default function AdminOrders() {
               sx={{ width: '100%', fontSize: '0.9rem', py: 1 }} 
             />
           </Box>
-          <Box sx={{ display: 'flex', justifyContent: { xs: 'flex-end', sm: 'flex-start' } }}>
+          <Box sx={{ display: 'flex', justifyContent: { xs: 'flex-end', sm: 'flex-start' }, alignItems: 'center' }}>
+            <Button variant="contained" onClick={() => setOpenManualOrder(true)} sx={{ bgcolor: '#1a1a1a', color: '#fff', borderRadius: '12px', mr: 2, textTransform: 'none', fontWeight: 600 }}>
+              + Add Manual Order
+            </Button>
             <IconButton sx={{ border: '1px solid #eee', borderRadius: '12px', mr: 1 }}><FilterListRoundedIcon /></IconButton>
             <IconButton sx={{ border: '1px solid #eee', borderRadius: '12px' }}><FileDownloadRoundedIcon /></IconButton>
           </Box>
@@ -108,14 +193,29 @@ export default function AdminOrders() {
               {loading ? (
                 <TableRow><TableCell colSpan={5} align="center" sx={{ py: 4 }}>Loading orders...</TableCell></TableRow>
               ) : filteredOrders.map((order) => (
-                <TableRow key={order._id} hover sx={{ '&:last-child td': { border: 0 } }}>
+                <TableRow key={order._id} hover sx={{ '&:last-child td': { border: 0 }, bgcolor: (order.orderType === 'Manual' && order.balanceAmount > 0) ? '#fff3e0' : 'inherit' }}>
                   <TableCell sx={{ fontWeight: 600 }}>{order.orderId}</TableCell>
                   <TableCell>{new Date(order.date).toLocaleDateString()}</TableCell>
                   <TableCell>
                     <Typography variant="body2" sx={{ fontWeight: 600 }}>{order.customerName}</Typography>
                     <Typography variant="caption" color="text.secondary">{order.email}</Typography>
+                    {order.phone && <Typography variant="caption" display="block" color="text.secondary">Phone: {order.phone}</Typography>}
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>₹{order.amount}</TableCell>
+                  <TableCell>
+                    <Typography sx={{ fontWeight: 600 }}>₹{order.amount}</Typography>
+                    {order.orderType === 'Manual' && (
+                      <Box sx={{ mt: 0.5 }}>
+                        <Chip label="Manual" size="small" sx={{ fontSize: '10px', height: '20px', mr: 1, bgcolor: '#f0f0f0' }} />
+                        <Typography variant="caption" display="block" sx={{ color: 'success.main', fontWeight: 600 }}>Paid: ₹{order.paidAmount || 0}</Typography>
+                        <Typography variant="caption" display="block" sx={{ color: 'error.main', fontWeight: 600 }}>Balance: ₹{order.balanceAmount || 0}</Typography>
+                        {order.balanceAmount > 0 && (
+                          <Button size="small" variant="outlined" color="success" onClick={() => handleClearBalance(order)} sx={{ mt: 1, textTransform: 'none', fontSize: '11px', p: '2px 8px' }}>
+                            Clear Payment
+                          </Button>
+                        )}
+                      </Box>
+                    )}
+                  </TableCell>
                   <TableCell>
                     <Select
                       value={order.status}
@@ -136,6 +236,11 @@ export default function AdminOrders() {
                       <MenuItem value="Delivered">Delivered</MenuItem>
                       <MenuItem value="Cancelled">Cancelled</MenuItem>
                     </Select>
+                    {order.status === 'Cancelled' && order.cancelReason && (
+                      <Typography variant="caption" display="block" sx={{ mt: 1, color: '#d32f2f', fontWeight: 500, maxWidth: 200, lineHeight: 1.2 }}>
+                        Note: {order.cancelReason}
+                      </Typography>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
@@ -146,6 +251,59 @@ export default function AdminOrders() {
           </Table>
         </TableContainer>
       </Paper>
+
+      {/* Manual Order Modal */}
+      <Dialog open={openManualOrder} onClose={() => setOpenManualOrder(false)} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: '24px', p: 1 } }}>
+        <form onSubmit={handleManualOrderSubmit}>
+          <DialogTitle sx={{ fontWeight: 800 }}>Add Manual Order</DialogTitle>
+          <DialogContent>
+            <Grid container spacing={3} sx={{ mt: 1 }}>
+              <Grid item xs={12} sm={6}>
+                <TextField required fullWidth label="Customer Name" value={manualOrderForm.customerName} onChange={(e) => setManualOrderForm({ ...manualOrderForm, customerName: e.target.value })} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField required fullWidth label="Phone Number" value={manualOrderForm.phone} onChange={(e) => setManualOrderForm({ ...manualOrderForm, phone: e.target.value })} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField fullWidth label="Email ID (Optional)" type="email" value={manualOrderForm.email} onChange={(e) => setManualOrderForm({ ...manualOrderForm, email: e.target.value })} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField required fullWidth label="Product Description / Name" value={manualOrderForm.productName} onChange={(e) => setManualOrderForm({ ...manualOrderForm, productName: e.target.value })} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField required fullWidth label="Category" value={manualOrderForm.category} onChange={(e) => setManualOrderForm({ ...manualOrderForm, category: e.target.value })} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField required fullWidth label="Quantity" type="number" inputProps={{ min: 1 }} value={manualOrderForm.quantity} onChange={(e) => setManualOrderForm({ ...manualOrderForm, quantity: e.target.value })} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField fullWidth label="Delivery Address (Optional)" multiline rows={1} value={manualOrderForm.address} onChange={(e) => setManualOrderForm({ ...manualOrderForm, address: e.target.value })} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField required fullWidth label="Total Price (₹)" type="number" value={manualOrderForm.totalPrice} onChange={(e) => setManualOrderForm({ ...manualOrderForm, totalPrice: e.target.value })} />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField required fullWidth label="Advance / Paid Amount (₹)" type="number" value={manualOrderForm.paidAmount} onChange={(e) => setManualOrderForm({ ...manualOrderForm, paidAmount: e.target.value })} />
+              </Grid>
+              <Grid item xs={12}>
+                <Paper elevation={0} sx={{ p: 2, bgcolor: '#fbfbfb', border: '1px solid #eee', borderRadius: '12px' }}>
+                  <Typography variant="subtitle2" color="text.secondary">Balance Calculation</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: (Number(manualOrderForm.totalPrice || 0) - Number(manualOrderForm.paidAmount || 0)) > 0 ? 'error.main' : 'success.main' }}>
+                    Balance: ₹{Number(manualOrderForm.totalPrice || 0) - Number(manualOrderForm.paidAmount || 0)}
+                  </Typography>
+                </Paper>
+              </Grid>
+            </Grid>
+          </DialogContent>
+          <DialogActions sx={{ p: 3 }}>
+            <Button onClick={() => setOpenManualOrder(false)} color="inherit">Cancel</Button>
+            <Button type="submit" variant="contained" disabled={submittingManual} sx={{ bgcolor: '#1a1a1a', color: '#fff', borderRadius: '50px', px: 4 }}>
+              {submittingManual ? 'Saving...' : 'Save Order'}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
       <Snackbar open={snackbar.open} autoHideDuration={4000} onClose={() => setSnackbar({ ...snackbar, open: false })}>
         <Alert onClose={() => setSnackbar({ ...snackbar, open: false })} severity={snackbar.severity} sx={{ width: '100%' }}>
           {snackbar.message}

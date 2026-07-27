@@ -24,19 +24,25 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'PATCH') {
-    const { orderId, status } = req.body;
+    const { orderId, status, paidAmount, balanceAmount } = req.body;
     try {
       await connectToDatabase();
-      if (!orderId || !status) {
-        return res.status(400).json({ message: 'Missing orderId or status' });
+      if (!orderId) {
+        return res.status(400).json({ message: 'Missing orderId' });
       }
+      
+      const updateData = {};
+      if (status !== undefined) updateData.status = status;
+      if (paidAmount !== undefined) updateData.paidAmount = paidAmount;
+      if (balanceAmount !== undefined) updateData.balanceAmount = balanceAmount;
+
       const updatedOrder = await Order.findOneAndUpdate(
         { orderId },
-        { status },
+        updateData,
         { new: true }
       );
       if (!updatedOrder) return res.status(404).json({ message: 'Order not found' });
-      return res.status(200).json({ success: true, message: 'Order status updated', order: updatedOrder });
+      return res.status(200).json({ success: true, message: 'Order updated', order: updatedOrder });
     } catch (error) {
       console.error("MongoDB error updating order:", error);
       return res.status(500).json({ message: 'Error updating order' });
@@ -44,7 +50,10 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    const { orderId, customerName, email, amount, subtotal, shippingCost, status, items, shippingDetails } = req.body;
+    const { 
+      orderId, customerName, email, amount, subtotal, shippingCost, status, items, shippingDetails,
+      orderType, paidAmount, balanceAmount, phone 
+    } = req.body;
 
     try {
       await connectToDatabase();
@@ -57,7 +66,11 @@ export default async function handler(req, res) {
         shippingCost,
         status,
         items: items || [],
-        shippingDetails
+        shippingDetails,
+        orderType: orderType || 'Online',
+        paidAmount: paidAmount || 0,
+        balanceAmount: balanceAmount || 0,
+        phone
       });
       await newOrder.save();
       return res.status(200).json({ success: true, message: 'Order saved successfully' });
