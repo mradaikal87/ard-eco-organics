@@ -20,6 +20,23 @@ export default function ProductListingPage({ pageData, layoutData, products }) {
 
   const router = useRouter();
 
+  // Dynamically calculate available categories from the products prop
+  const [availableCategories, setAvailableCategories] = useState(["All"]);
+
+  useEffect(() => {
+    if (products) {
+      const cats = new Set(["All"]);
+      products.forEach((p) => {
+        if (p.category) {
+          // Normalize capitalization (e.g., "coconut" -> "Coconut")
+          const normalized = p.category.charAt(0).toUpperCase() + p.category.slice(1);
+          cats.add(normalized);
+        }
+      });
+      setAvailableCategories(Array.from(cats));
+    }
+  }, [products]);
+
   useEffect(() => {
     AOS.init({
       duration: 800,
@@ -31,14 +48,18 @@ export default function ProductListingPage({ pageData, layoutData, products }) {
   useEffect(() => {
     const hash = router.asPath.split('#')[1];
     if (hash) {
+      // Convert hash back to Title Case category string dynamically (e.g. "coconut-oil" -> "Coconut Oil")
+      const dynamicCategory = hash.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+      
+      // We still support legacy specific mappings if needed, but fallback to dynamic
       const mapping = {
-        'coconut-oil': 'Coconut Oil',
         'fresh-coconut': 'Coconut',
-        'cocopeat': 'Cocopeat',
-        'vermi-compost': 'Vermi Compost'
       };
-      if (mapping[hash]) {
-        setActiveCategory(mapping[hash]);
+      
+      const targetCategory = mapping[hash] || dynamicCategory;
+      
+      if (availableCategories.includes(targetCategory)) {
+        setActiveCategory(targetCategory);
         setTimeout(() => {
           const el = document.getElementById('products');
           if(el) {
@@ -49,7 +70,7 @@ export default function ProductListingPage({ pageData, layoutData, products }) {
         }, 100);
       }
     }
-  }, [router.asPath]);
+  }, [router.asPath, availableCategories]);
 
   useEffect(() => {
     if (activeCategory === "All") {
@@ -74,7 +95,7 @@ export default function ProductListingPage({ pageData, layoutData, products }) {
         <CategoryNavigation 
           activeCategory={activeCategory} 
           setActiveCategory={setActiveCategory} 
-          categories={["All", "Coconut", "Coconut Oil", "Cocopeat", "Vermi Compost"]}
+          categories={availableCategories}
         />
         <ProductGrid products={filteredProducts} />
       </div>

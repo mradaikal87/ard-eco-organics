@@ -3,14 +3,6 @@ import { Box, Typography, Container, Grid, Paper } from '@mui/material';
 import Image from 'next/image';
 import Link from 'next/link';
 
-const categories = [
-  { title: 'Cold Pressed Oil', image: '/images/Category-slider/cocoOil.webp', size: 8 },
-  { title: 'Virgin Coconut Oil', image: '/images/Category-slider/coconut.jpg', size: 4 },
-  { title: 'Fresh Coconut', image: '/images/banner/coconut-banner.png', size: 4 },
-  { title: 'Cocopeat', image: '/images/Category-slider/cooopeat.jpg', size: 4 },
-  { title: 'Vermi Compost', image: '/images/Category-slider/veri-banner.png', size: 4 },
-];
-
 const CategoryCard = ({ cat, height }) => (
   <Link href={`/product?category=${encodeURIComponent(cat.title)}`} passHref style={{ display: 'block', height: '100%', textDecoration: 'none' }}>
     <Paper
@@ -35,7 +27,7 @@ const CategoryCard = ({ cat, height }) => (
           position: 'absolute', inset: 0,
           backgroundColor: '#f0f0f0',
           transition: 'transform 0.5s ease',
-          backgroundImage: `url('${cat.image}')`,
+          backgroundImage: `url('${cat.image || '/images/product/ard-coco-oil.png'}')`,
           backgroundSize: 'cover',
           backgroundPosition: 'center'
         }}
@@ -58,7 +50,9 @@ const CategoryCard = ({ cat, height }) => (
   </Link>
 );
 
-const BentoCategories = () => {
+const BentoCategories = ({ activeCategories = [] }) => {
+  if (activeCategories.length === 0) return null;
+
   return (
     <Box sx={{ py: 10, bgcolor: '#fff' }}>
       <Container maxWidth="xl">
@@ -67,30 +61,54 @@ const BentoCategories = () => {
         </Typography>
         
         <Grid container spacing={3}>
-          {/* Left Large Card */}
-          <Grid item xs={12} md={8} data-aos="zoom-in" data-aos-delay="0">
-            <CategoryCard cat={categories[0]} height={{ xs: '240px', md: '504px' }} />
-          </Grid>
-          
-          {/* Right Stacked Cards */}
-          <Grid item xs={12} md={4}>
-            <Grid container spacing={3}>
-              <Grid item xs={12} data-aos="zoom-in" data-aos-delay="100">
-                <CategoryCard cat={categories[1]} height="240px" />
-              </Grid>
-              <Grid item xs={12} data-aos="zoom-in" data-aos-delay="200">
-                <CategoryCard cat={categories[2]} height="240px" />
-              </Grid>
+          {/* Case 1: Only 1 item */}
+          {activeCategories.length === 1 && (
+            <Grid item xs={12} md={12} data-aos="zoom-in">
+              <CategoryCard cat={activeCategories[0]} height={{ xs: '240px', md: '504px' }} />
             </Grid>
-          </Grid>
+          )}
 
-          {/* Bottom Row Cards */}
-          <Grid item xs={12} md={6} data-aos="zoom-in" data-aos-delay="300">
-            <CategoryCard cat={categories[3]} height="240px" />
-          </Grid>
-          <Grid item xs={12} md={6} data-aos="zoom-in" data-aos-delay="400">
-            <CategoryCard cat={categories[4]} height="240px" />
-          </Grid>
+          {/* Case 2: Exactly 2 items */}
+          {activeCategories.length === 2 && activeCategories.map((cat, idx) => (
+            <Grid item xs={12} md={6} key={cat.title} data-aos="zoom-in" data-aos-delay={idx * 100}>
+              <CategoryCard cat={cat} height={{ xs: '240px', md: '400px' }} />
+            </Grid>
+          ))}
+
+          {/* Case 3: 3 or more items (The Bento Layout) */}
+          {activeCategories.length >= 3 && (
+            <>
+              {/* Left Large Card */}
+              <Grid item xs={12} md={8} data-aos="zoom-in">
+                <CategoryCard cat={activeCategories[0]} height={{ xs: '240px', md: '504px' }} />
+              </Grid>
+
+              {/* Right Stacked Cards */}
+              <Grid item xs={12} md={4}>
+                <Grid container spacing={3}>
+                  <Grid item xs={12} data-aos="zoom-in" data-aos-delay="100">
+                    <CategoryCard cat={activeCategories[1]} height="240px" />
+                  </Grid>
+                  <Grid item xs={12} data-aos="zoom-in" data-aos-delay="200">
+                    <CategoryCard cat={activeCategories[2]} height="240px" />
+                  </Grid>
+                </Grid>
+              </Grid>
+
+              {/* Any remaining items below (Row 2, Row 3...) */}
+              {activeCategories.slice(3).map((cat, idx) => {
+                // If there's an odd number of remaining items, the last one takes full width
+                const isLastAndOdd = activeCategories.length % 2 === 0 && idx === activeCategories.length - 4;
+                const mdSize = isLastAndOdd ? 12 : 6;
+                
+                return (
+                  <Grid item xs={12} md={mdSize} key={cat.title} data-aos="zoom-in" data-aos-delay={300 + (idx * 100)}>
+                    <CategoryCard cat={cat} height="240px" />
+                  </Grid>
+                );
+              })}
+            </>
+          )}
         </Grid>
       </Container>
     </Box>

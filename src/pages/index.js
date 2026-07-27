@@ -28,7 +28,7 @@ function HomePage({ data, layoutData, product }) {
       <Seo data={{ metaTitle: "ARD Eco Organics - Home", metaDescription: "Enjoy to Buy.", metaKeyword: "Shopping" }} />
       <HeroCinematic />
       <TrustStrip />
-      <BentoCategories />
+      <BentoCategories activeCategories={layoutData?.headerData?.megaMenu} />
       <FeaturedProducts products={product} />
       <FarmStory />
       <Testimonials />
