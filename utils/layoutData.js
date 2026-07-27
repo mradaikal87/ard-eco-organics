@@ -8,6 +8,22 @@ function getActiveCategories() {
   const categoriesMap = new Map();
   
   if (fs.existsSync(productsDir)) {
+    // Read _meta.json for category metadata
+    const metaDataMap = new Map();
+    const dirs = fs.readdirSync(productsDir);
+    for (const dir of dirs) {
+      const dirPath = path.join(productsDir, dir);
+      if (fs.statSync(dirPath).isDirectory()) {
+         const metaPath = path.join(dirPath, "_meta.json");
+         if (fs.existsSync(metaPath)) {
+           try {
+             const meta = JSON.parse(fs.readFileSync(metaPath, "utf8"));
+             metaDataMap.set(dir.toLowerCase(), meta);
+           } catch (e) {}
+         }
+      }
+    }
+
     const files = fs.readdirSync(productsDir, { recursive: true });
     for (const file of files) {
       if (file.endsWith(".md")) {
@@ -18,10 +34,12 @@ function getActiveCategories() {
           const catName = data.category.trim();
           const key = catName.toLowerCase();
           if (!categoriesMap.has(key)) {
+            const metaImage = metaDataMap.get(key)?.image || null;
             categoriesMap.set(key, {
               title: catName.charAt(0).toUpperCase() + catName.slice(1),
               desc: `Explore our premium ${catName} collection.`,
-              image: data.image || '/images/product/ard-coco-oil.png',
+              image: metaImage || data.image || data.featuredImage || '/images/product/ard-coco-oil.png',
+              metaImage, // Pass this to determine if an admin explicitly uploaded an image
               link: `/product#${key.replace(/\s+/g, '-')}`
             });
           }
@@ -66,12 +84,27 @@ export function getLayoutData() {
 
       // If we have a custom entry, use it, but fallback to dynamic data
       if (existing) {
-        return {
+        const merged = {
           ...dynamicCat,
           ...existing,
         };
+        // 1. If an admin explicitly uploaded a category image, it is the highest priority.
+        if (dynamicCat.metaImage) {
+          merged.image = dynamicCat.metaImage;
+        } else if (existing.image) {
+          // 2. Otherwise, if header.md has a hardcoded image, keep it (already done by ...existing spread)
+          merged.image = existing.image;
+        } else {
+          // 3. Fallback to product image (already done by ...dynamicCat spread)
+          merged.image = dynamicCat.image;
+        }
+        delete merged.metaImage;
+        return merged;
       }
-      return dynamicCat;
+      
+      const toReturn = { ...dynamicCat };
+      delete toReturn.metaImage;
+      return toReturn;
     });
 
     return { headerContent, headerData, footerContent, footerData  };
