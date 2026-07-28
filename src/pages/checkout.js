@@ -146,24 +146,9 @@ function CheckoutFormContent({ total }) {
             initialData={profileAddress} 
             onSubmit={(values) => { 
               setShippingDetails(values); 
-              setStep('Payment'); 
+              setStep('Review'); 
             }} 
           />
-        </Box>
-
-        <Box sx={{ display: step === 'Payment' ? 'block' : 'none' }}>
-          <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid #eee' }}>
-            <Typography variant="h5" sx={{ fontWeight: 800, mb: 4 }}>Payment Method</Typography>
-            <PaymentElement />
-            {message && <Typography color="error" sx={{ mt: 2 }}>{message}</Typography>}
-            
-            <Box sx={{ mt: 4, display: 'flex', justifyContent: 'space-between' }}>
-              <Button onClick={() => setStep('Address')} sx={{ color: 'text.secondary', fontWeight: 600 }}>← Back to Address</Button>
-              <Button variant="contained" onClick={() => setStep('Review')} sx={{ bgcolor: '#1a1a1a', color: '#fff', px: 6, py: 1.5, borderRadius: '50px', fontWeight: 700, textTransform: 'none', '&:hover': { bgcolor: '#333' } }}>
-                Review Order
-              </Button>
-            </Box>
-          </Paper>
         </Box>
 
         <Box sx={{ display: step === 'Review' ? 'block' : 'none' }}>
@@ -180,7 +165,22 @@ function CheckoutFormContent({ total }) {
             </Box>
 
             <Box sx={{ mt: 4, mb: 4, display: 'flex', justifyContent: 'space-between' }}>
-              <Button onClick={() => setStep('Payment')} sx={{ color: 'text.secondary', fontWeight: 600 }}>← Back to Payment</Button>
+              <Button onClick={() => setStep('Address')} sx={{ color: 'text.secondary', fontWeight: 600 }}>← Back to Address</Button>
+              <Button variant="contained" onClick={() => setStep('Payment')} sx={{ bgcolor: '#1a1a1a', color: '#fff', px: 6, py: 1.5, borderRadius: '50px', fontWeight: 700, textTransform: 'none', '&:hover': { bgcolor: '#333' } }}>
+                Proceed to Payment
+              </Button>
+            </Box>
+          </Paper>
+        </Box>
+
+        <Box sx={{ display: step === 'Payment' ? 'block' : 'none' }}>
+          <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid #eee' }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, mb: 4 }}>Payment Method</Typography>
+            <PaymentElement />
+            {message && <Typography color="error" sx={{ mt: 2 }}>{message}</Typography>}
+            
+            <Box sx={{ mt: 4, mb: 4, display: 'flex', justifyContent: 'space-between' }}>
+              <Button onClick={() => setStep('Review')} sx={{ color: 'text.secondary', fontWeight: 600 }}>← Back to Review</Button>
             </Box>
 
             <Button
@@ -195,7 +195,7 @@ function CheckoutFormContent({ total }) {
                 '&:hover': { bgcolor: "#e5a700", boxShadow: "0 10px 20px rgba(250, 183, 0, 0.4)" }
               }}
             >
-              {isLoading ? <CircularProgress size={24} color="inherit" /> : `Place Order • ₹${total}`}
+              {isLoading ? <CircularProgress size={24} color="inherit" /> : `Pay Now • ₹${total}`}
             </Button>
           </Paper>
         </Box>

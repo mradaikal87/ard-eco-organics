@@ -1,23 +1,15 @@
-const fs = require('fs');
-const envStr = fs.readFileSync('.env.local', 'utf8');
-const env = envStr.split('\n').reduce((acc, line) => {
-  const [key, ...val] = line.split('=');
-  if (key && val.length) acc[key.trim()] = val.join('=').trim().replace(/^['"]|['"]$/g, '');
-  return acc;
-}, {});
-
-const stripe = require("stripe")(env.STRIPE_SECRET_KEY);
+const stripe = require("stripe")("sk_test_51TvtoRAscPiWy1ibSuWOwUqCDeyQE3HgxawwAuQSUglk1w33JZ5Yrx2bT2BvAxz8Ek6SUdBzP95HVn579MOFE6J500HgR71ibQ");
 
 async function test() {
   try {
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: 30000,
+      amount: 5000,
       currency: "inr",
       payment_method_types: ["card", "upi"],
     });
-    console.log("Success! Client Secret:", paymentIntent.client_secret);
+    console.log("Success:", paymentIntent.client_secret);
   } catch (error) {
-    console.error("Error creating payment intent:", error.message);
+    console.error("Error:", error.message);
   }
 }
 test();
