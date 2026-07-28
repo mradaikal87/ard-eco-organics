@@ -60,8 +60,11 @@ function CheckoutFormContent({ total }) {
   const shippingCost = (cartItems && cartItems.length > 0) ? 50 : 0;
 
   const processOrder = async (orderData, paymentIntent) => {
-    try {
-      await fetch('/api/orders', {
+    const promises = [];
+
+    // 1. Save Order
+    promises.push(
+      fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -72,11 +75,12 @@ function CheckoutFormContent({ total }) {
           status: paymentIntent.status === 'processing' ? 'Processing' : 'Paid',
           items: orderData.items
         })
-      });
-    } catch (err) { console.error("Error saving order:", err); }
+      }).catch(err => console.error("Error saving order:", err))
+    );
 
-    try {
-      await fetch('/api/sendEmail', {
+    // 2. Send Confirmation Email
+    promises.push(
+      fetch('/api/sendEmail', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -88,16 +92,23 @@ function CheckoutFormContent({ total }) {
           enquiry: `Order successfully placed and paid. Order ID: ${paymentIntent.id}`,
           OrderProduct: orderData.items
         })
-      });
-    } catch (e) { console.error("Error sending confirmation email:", e); }
+      }).catch(e => console.error("Error sending confirmation email:", e))
+    );
+
+    // 3. Clear Cart in Backend
+    promises.push(
+      fetch('/api/cart', { 
+        method: 'POST', 
+        headers: { 'Content-Type': 'application/json' }, 
+        body: JSON.stringify({ cart: [] }) 
+      }).catch(e => {})
+    );
+
+    // Run all APIs concurrently. Even if one times out on Vercel (10s), the total wait is max 10s.
+    await Promise.allSettled(promises);
 
     dispatch(clearCart());
     sessionStorage.removeItem('pendingOrder');
-
-    try {
-      await fetch('/api/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cart: [] }) });
-    } catch(e) {}
-
     window.location.href = '/thank-you';
   };
 
