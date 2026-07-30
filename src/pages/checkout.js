@@ -135,12 +135,6 @@ function CheckoutFormContent({ total }) {
     sessionStorage.setItem('pendingOrder', JSON.stringify(orderData));
 
     try {
-      const { error: submitError } = await elements.submit();
-      if (submitError) {
-        setMessage(submitError.message || "Please fix the payment details and try again.");
-        setIsLoading(false);
-        return;
-      }
 
       const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
