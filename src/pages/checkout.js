@@ -201,7 +201,9 @@ function CheckoutFormContent({ total }) {
           <Box>
             <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid #eee' }}>
               <Typography variant="h5" sx={{ fontWeight: 800, mb: 4 }}>Payment Method</Typography>
-              <PaymentElement />
+              <div style={{ minHeight: '300px', width: '100%' }}>
+                <PaymentElement />
+              </div>
               {message && <Typography color="error" sx={{ mt: 2 }}>{message}</Typography>}
               
               <Box sx={{ mt: 4, mb: 4, display: 'flex', justifyContent: 'space-between' }}>
