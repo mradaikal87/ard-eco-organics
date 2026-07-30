@@ -126,24 +126,36 @@ function CheckoutFormContent({ total }) {
     };
     sessionStorage.setItem('pendingOrder', JSON.stringify(orderData));
 
-    const { error, paymentIntent } = await stripe.confirmPayment({
-      elements,
-      confirmParams: { return_url: `${window.location.origin}/thank-you` },
-      redirect: 'if_required',
-    });
+    try {
+      // Required by new Stripe Elements API to validate form before confirmPayment
+      const { error: submitError } = await elements.submit();
+      if (submitError) {
+        setMessage(submitError.message);
+        setIsLoading(false);
+        return;
+      }
 
-    if (error && (error.type === "card_error" || error.type === "validation_error")) {
-      setMessage(error.message);
+      const { error, paymentIntent } = await stripe.confirmPayment({
+        elements,
+        confirmParams: { return_url: `${window.location.origin}/thank-you` },
+        redirect: 'if_required',
+      });
+
+      if (error) {
+        setMessage(error.message || "An unexpected error occurred.");
+        sessionStorage.removeItem('pendingOrder');
+        setStep('Payment');
+      } else if (paymentIntent && (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing')) {
+        await processOrder(orderData, paymentIntent);
+        return; // processOrder handles the redirect
+      }
+    } catch (err) {
+      console.error("Payment error:", err);
+      setMessage(err.message || "Something went wrong during payment. Please try again.");
       sessionStorage.removeItem('pendingOrder');
       setStep('Payment');
-    } else if (error) {
-      setMessage("An unexpected error occurred.");
-      sessionStorage.removeItem('pendingOrder');
-      setStep('Payment');
-    } else if (paymentIntent && (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing')) {
-      await processOrder(orderData, paymentIntent);
-      return;
     }
+
     setIsLoading(false);
   };
 
