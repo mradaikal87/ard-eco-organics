@@ -3,14 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack",
-    "build": "next build --webpack",
+"dev": "next dev",
+"build": "next build",
     "start": "next start",
     "lint": "next lint"
   },
   "dependencies": {
     "@cloudcannon/react-connector": "^2.0.0",
-    "@ducanh2912/next-pwa": "^10.2.9",
+    "@ducanh2912/next-pwa": "^10.2.6",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
     "@fortawesome/fontawesome-svg-core": "^6.3.0",
@@ -48,7 +48,7 @@
     "mongodb": "^6.16.0",
     "mongoose": "^9.8.0",
     "multer": "^1.4.5-lts.2",
-    "next": "^16.2.11",
+    "next": "^14.2.15",
     "next-auth": "^4.24.14",
     "next-connect": "^1.0.0",
     "next-i18next": "^15.3.1",
@@ -67,7 +67,7 @@
     "slick-carousel": "^1.8.1",
     "stripe": "^22.3.2",
     "unified": "^11.0.4",
-    "universal-cookie": "^4.0.4",
+    "universal-cookie": "^8.1.2",
     "yup": "^1.6.1"
   },
   "devDependencies": {

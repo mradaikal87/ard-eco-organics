@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { selectCartItems, removeFromCart, clearCart } from "../../redux/slice/cartSlice";
 import {
@@ -17,7 +17,15 @@ import AddressForm from "@/components/Checkout/AddressForm";
 import OrderSummary from "@/components/Checkout/OrderSummary";
 import { useSession } from "next-auth/react";
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+const stripePromise = stripeKey ? loadStripe(stripeKey) : null;
+
+const fetchWithTimeout = (url, options, timeout = 8000) => {
+  return Promise.race([
+    fetch(url, options),
+    new Promise((_, reject) => setTimeout(() => reject(new Error(`Request to ${url} timed out`)), timeout))
+  ]);
+};
 
 function CheckoutFormContent({ total }) {
   const cartItems = useSelector(selectCartItems);
@@ -64,7 +72,7 @@ function CheckoutFormContent({ total }) {
 
     // 1. Save Order
     promises.push(
-      fetch('/api/orders', {
+      fetchWithTimeout('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -80,7 +88,7 @@ function CheckoutFormContent({ total }) {
 
     // 2. Send Confirmation Email
     promises.push(
-      fetch('/api/sendEmail', {
+      fetchWithTimeout('/api/sendEmail', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -97,14 +105,14 @@ function CheckoutFormContent({ total }) {
 
     // 3. Clear Cart in Backend
     promises.push(
-      fetch('/api/cart', { 
+      fetchWithTimeout('/api/cart', { 
         method: 'POST', 
         headers: { 'Content-Type': 'application/json' }, 
         body: JSON.stringify({ cart: [] }) 
       }).catch(e => {})
     );
 
-    // Run all APIs concurrently. Even if one times out on Vercel (10s), the total wait is max 10s.
+    // Run all APIs concurrently with timeout protection
     await Promise.allSettled(promises);
 
     dispatch(clearCart());
@@ -127,6 +135,13 @@ function CheckoutFormContent({ total }) {
     sessionStorage.setItem('pendingOrder', JSON.stringify(orderData));
 
     try {
+      const { error: submitError } = await elements.submit();
+      if (submitError) {
+        setMessage(submitError.message || "Please fix the payment details and try again.");
+        setIsLoading(false);
+        return;
+      }
+
       const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: { return_url: `${window.location.origin}/thank-you` },
@@ -238,7 +253,7 @@ export default function CheckoutPage({ layoutData }) {
   useEffect(() => {
     if (total > 0) {
       setPaymentSetupError(null);
-      fetch("/api/create-payment-intent", {
+      fetchWithTimeout("/api/create-payment-intent", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ amount: total }),
       })
         .then(async (res) => {
@@ -252,14 +267,24 @@ export default function CheckoutPage({ layoutData }) {
     }
   }, [total]);
 
-  if (!mounted) return null;
-
-  const options = {
+  const options = useMemo(() => ({
     clientSecret,
     appearance: { theme: 'stripe', variables: { colorPrimary: '#fab700', borderRadius: '12px' } },
-  };
+  }), [clientSecret]);
+
+  const noStripeKey = !stripeKey;
+
+  if (!mounted) return null;
 
   const renderContent = () => {
+    if (noStripeKey) {
+      return (
+        <Box sx={{ textAlign: 'center', py: 10 }}>
+          <Typography color="error" variant="h6" gutterBottom>Payment Not Configured</Typography>
+          <Typography color="text.secondary" sx={{ mb: 3 }}>Stripe publishable key is missing. Please contact support.</Typography>
+        </Box>
+      );
+    }
     if (!cartItems || cartItems.length === 0) {
       return (
         <Box sx={{ textAlign: 'center', py: 10 }}>
@@ -279,7 +304,7 @@ export default function CheckoutPage({ layoutData }) {
     }
     if (clientSecret) {
       return (
-        <Elements stripe={stripePromise} options={options}>
+        <Elements key={clientSecret} stripe={stripePromise} options={options}>
           <CheckoutFormContent total={total} />
         </Elements>
       );
