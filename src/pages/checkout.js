@@ -197,32 +197,34 @@ function CheckoutFormContent({ total }) {
           </Paper>
         </Box>
 
-        <Box sx={{ display: step === 'Payment' ? 'block' : 'none' }}>
-          <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid #eee' }}>
-            <Typography variant="h5" sx={{ fontWeight: 800, mb: 4 }}>Payment Method</Typography>
-            <PaymentElement />
-            {message && <Typography color="error" sx={{ mt: 2 }}>{message}</Typography>}
-            
-            <Box sx={{ mt: 4, mb: 4, display: 'flex', justifyContent: 'space-between' }}>
-              <Button onClick={() => setStep('Review')} sx={{ color: 'text.secondary', fontWeight: 600 }}>← Back to Review</Button>
-            </Box>
+        {step === 'Payment' && (
+          <Box>
+            <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid #eee' }}>
+              <Typography variant="h5" sx={{ fontWeight: 800, mb: 4 }}>Payment Method</Typography>
+              <PaymentElement />
+              {message && <Typography color="error" sx={{ mt: 2 }}>{message}</Typography>}
+              
+              <Box sx={{ mt: 4, mb: 4, display: 'flex', justifyContent: 'space-between' }}>
+                <Button onClick={() => setStep('Review')} sx={{ color: 'text.secondary', fontWeight: 600 }}>← Back to Review</Button>
+              </Box>
 
-            <Button
-              onClick={handleCheckout}
-              disabled={isLoading || !stripe || !elements}
-              variant="contained"
-              fullWidth
-              size="large"
-              sx={{
-                bgcolor: "#fab700", color: "#fff", py: 2, fontWeight: 800, borderRadius: '50px', fontSize: "1.1rem", textTransform: "none",
-                boxShadow: "0 8px 16px rgba(250, 183, 0, 0.3)",
-                '&:hover': { bgcolor: "#e5a700", boxShadow: "0 10px 20px rgba(250, 183, 0, 0.4)" }
-              }}
-            >
-              {isLoading ? <CircularProgress size={24} color="inherit" /> : `Pay Now • ₹${total}`}
-            </Button>
-          </Paper>
-        </Box>
+              <Button
+                onClick={handleCheckout}
+                disabled={isLoading || !stripe || !elements}
+                variant="contained"
+                fullWidth
+                size="large"
+                sx={{
+                  bgcolor: "#fab700", color: "#fff", py: 2, fontWeight: 800, borderRadius: '50px', fontSize: "1.1rem", textTransform: "none",
+                  boxShadow: "0 8px 16px rgba(250, 183, 0, 0.3)",
+                  '&:hover': { bgcolor: "#e5a700", boxShadow: "0 10px 20px rgba(250, 183, 0, 0.4)" }
+                }}
+              >
+                {isLoading ? <CircularProgress size={24} color="inherit" /> : `Pay Now • ₹${total}`}
+              </Button>
+            </Paper>
+          </Box>
+        )}
       </Grid>
 
       <Grid item xs={12} lg={5}>
