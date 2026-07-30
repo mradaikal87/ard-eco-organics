@@ -127,14 +127,6 @@ function CheckoutFormContent({ total }) {
     sessionStorage.setItem('pendingOrder', JSON.stringify(orderData));
 
     try {
-      // Required by new Stripe Elements API to validate form before confirmPayment
-      const { error: submitError } = await elements.submit();
-      if (submitError) {
-        setMessage(submitError.message);
-        setIsLoading(false);
-        return;
-      }
-
       const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: { return_url: `${window.location.origin}/thank-you` },
