@@ -64,6 +64,8 @@ function CheckoutFormContent({ total }) {
     }
   }, [session]);
 
+  const [isStripeReady, setIsStripeReady] = useState(false);
+
   const getSubtotal = () => cartItems?.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0) || 0;
   const shippingCost = (cartItems && cartItems.length > 0) ? 50 : 0;
 
@@ -122,6 +124,12 @@ function CheckoutFormContent({ total }) {
 
   const handleCheckout = async () => {
     if (!stripe || !elements) return;
+    
+    if (!isStripeReady) {
+      setMessage("Stripe is still loading or failed to connect. Please check your API keys or refresh.");
+      return;
+    }
+
     setIsLoading(true);
     setMessage(null);
 
@@ -201,8 +209,14 @@ function CheckoutFormContent({ total }) {
           <Box>
             <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid #eee' }}>
               <Typography variant="h5" sx={{ fontWeight: 800, mb: 4 }}>Payment Method</Typography>
-              <div style={{ minHeight: '300px', width: '100%' }}>
-                <PaymentElement />
+              <div style={{ minHeight: '300px', width: '100%', position: 'relative' }}>
+                {!isStripeReady && (
+                  <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: '#fff', zIndex: 1 }}>
+                    <CircularProgress sx={{ color: '#fab700' }} />
+                    <Typography color="text.secondary" sx={{ mt: 2 }}>Connecting to Stripe...</Typography>
+                  </Box>
+                )}
+                <PaymentElement onReady={() => setIsStripeReady(true)} />
               </div>
               {message && <Typography color="error" sx={{ mt: 2 }}>{message}</Typography>}
               
