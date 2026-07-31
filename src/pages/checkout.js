@@ -65,6 +65,16 @@ function CheckoutFormContent({ total }) {
   }, [session]);
 
   const [isStripeReady, setIsStripeReady] = useState(false);
+  const [stripeReadyTimedOut, setStripeReadyTimedOut] = useState(false);
+  const [paymentElementKey, setPaymentElementKey] = useState(0);
+
+  useEffect(() => {
+    if (step === 'Payment' && !isStripeReady) {
+      setStripeReadyTimedOut(false);
+      const timer = setTimeout(() => setStripeReadyTimedOut(true), 15000);
+      return () => clearTimeout(timer);
+    }
+  }, [step, isStripeReady]);
 
   const getSubtotal = () => cartItems?.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0) || 0;
   const shippingCost = (cartItems && cartItems.length > 0) ? 50 : 0;
@@ -144,11 +154,18 @@ function CheckoutFormContent({ total }) {
 
     try {
 
-      const { error, paymentIntent } = await stripe.confirmPayment({
+      let { error, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: { return_url: `${window.location.origin}/thank-you` },
         redirect: 'if_required',
       });
+
+      // Complete any required next actions (e.g. 3DS) before checking the final status.
+      if (!error && paymentIntent?.status === 'requires_action') {
+        const next = await stripe.handleNextAction({ clientSecret: paymentIntent.client_secret });
+        error = next.error;
+        paymentIntent = next.paymentIntent;
+      }
 
       if (error) {
         setMessage(error.message || "An unexpected error occurred.");
@@ -210,18 +227,24 @@ function CheckoutFormContent({ total }) {
             <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid #eee' }}>
               <Typography variant="h5" sx={{ fontWeight: 800, mb: 4 }}>Payment Method</Typography>
               <div style={{ minHeight: '300px', width: '100%', position: 'relative' }}>
-                {!isStripeReady && (
+                {!isStripeReady && !stripeReadyTimedOut && (
                   <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: '#fff', zIndex: 1 }}>
                     <CircularProgress sx={{ color: '#fab700' }} />
                     <Typography color="text.secondary" sx={{ mt: 2 }}>Connecting to Stripe...</Typography>
                   </Box>
                 )}
-                <PaymentElement onReady={() => setIsStripeReady(true)} />
+                {stripeReadyTimedOut && (
+                  <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: '#fff', zIndex: 1 }}>
+                    <Typography color="error" sx={{ textAlign: 'center' }}>Could not load the payment form. Please check your connection and try again.</Typography>
+                    <Button variant="outlined" onClick={() => { setIsStripeReady(false); setStripeReadyTimedOut(false); setPaymentElementKey((k) => k + 1); }} sx={{ mt: 2, borderRadius: '50px', textTransform: 'none' }}>Retry</Button>
+                  </Box>
+                )}
+                <PaymentElement key={paymentElementKey} onReady={() => setIsStripeReady(true)} />
               </div>
               {message && <Typography color="error" sx={{ mt: 2 }}>{message}</Typography>}
               
               <Box sx={{ mt: 4, mb: 4, display: 'flex', justifyContent: 'space-between' }}>
-                <Button onClick={() => setStep('Review')} sx={{ color: 'text.secondary', fontWeight: 600 }}>← Back to Review</Button>
+                <Button onClick={() => setStep('Review')} disabled={isLoading} sx={{ color: 'text.secondary', fontWeight: 600 }}>← Back to Review</Button>
               </Box>
 
               <Button
