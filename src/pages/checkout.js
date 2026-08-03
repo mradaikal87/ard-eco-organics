@@ -18,7 +18,8 @@ import OrderSummary from "@/components/Checkout/OrderSummary";
 import { useSession } from "next-auth/react";
 
 const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
-const stripePromise = stripeKey ? loadStripe(stripeKey) : null;
+const isValidStripeKey = typeof stripeKey === "string" && (stripeKey.startsWith("pk_test_") || stripeKey.startsWith("pk_live_"));
+const stripePromise = isValidStripeKey ? loadStripe(stripeKey) : null;
 
 const fetchWithTimeout = (url, options, timeout = 8000) => {
   return Promise.race([
@@ -66,15 +67,16 @@ function CheckoutFormContent({ total }) {
 
   const [isStripeReady, setIsStripeReady] = useState(false);
   const [stripeReadyTimedOut, setStripeReadyTimedOut] = useState(false);
+  const [stripeLoadError, setStripeLoadError] = useState(null);
   const [paymentElementKey, setPaymentElementKey] = useState(0);
 
   useEffect(() => {
-    if (step === 'Payment' && !isStripeReady) {
+    if (step === 'Payment' && !isStripeReady && !stripeLoadError) {
       setStripeReadyTimedOut(false);
       const timer = setTimeout(() => setStripeReadyTimedOut(true), 15000);
       return () => clearTimeout(timer);
     }
-  }, [step, isStripeReady]);
+  }, [step, isStripeReady, stripeLoadError]);
 
   const getSubtotal = () => cartItems?.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0) || 0;
   const shippingCost = (cartItems && cartItems.length > 0) ? 50 : 0;
@@ -227,19 +229,31 @@ function CheckoutFormContent({ total }) {
             <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid #eee' }}>
               <Typography variant="h5" sx={{ fontWeight: 800, mb: 4 }}>Payment Method</Typography>
               <div style={{ minHeight: '300px', width: '100%', position: 'relative' }}>
-                {!isStripeReady && !stripeReadyTimedOut && (
+                {!isStripeReady && !stripeReadyTimedOut && !stripeLoadError && (
                   <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: '#fff', zIndex: 1 }}>
                     <CircularProgress sx={{ color: '#fab700' }} />
                     <Typography color="text.secondary" sx={{ mt: 2 }}>Connecting to Stripe...</Typography>
                   </Box>
                 )}
-                {stripeReadyTimedOut && (
-                  <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: '#fff', zIndex: 1 }}>
-                    <Typography color="error" sx={{ textAlign: 'center' }}>Could not load the payment form. Please check your connection and try again.</Typography>
-                    <Button variant="outlined" onClick={() => { setIsStripeReady(false); setStripeReadyTimedOut(false); setPaymentElementKey((k) => k + 1); }} sx={{ mt: 2, borderRadius: '50px', textTransform: 'none' }}>Retry</Button>
+                {(stripeReadyTimedOut || stripeLoadError) && (
+                  <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: '#fff', zIndex: 1, p: 3, textAlign: 'center' }}>
+                    <Typography color="error" sx={{ mb: 1, fontWeight: 600 }}>
+                      {stripeLoadError || "Could not load the payment form. Please check your connection and try again."}
+                    </Typography>
+                    <Button variant="outlined" onClick={() => { setIsStripeReady(false); setStripeReadyTimedOut(false); setStripeLoadError(null); setPaymentElementKey((k) => k + 1); }} sx={{ mt: 2, borderRadius: '50px', textTransform: 'none' }}>Retry</Button>
                   </Box>
                 )}
-                <PaymentElement key={paymentElementKey} onReady={() => setIsStripeReady(true)} />
+                <PaymentElement 
+                  key={paymentElementKey} 
+                  onReady={() => {
+                    setIsStripeReady(true);
+                    setStripeLoadError(null);
+                  }}
+                  onLoadError={(event) => {
+                    console.error("Stripe PaymentElement onLoadError:", event);
+                    setStripeLoadError(event.error?.message || "Failed to load payment form from Stripe. Please verify your Stripe API keys.");
+                  }}
+                />
               </div>
               {message && <Typography color="error" sx={{ mt: 2 }}>{message}</Typography>}
               
@@ -307,16 +321,16 @@ export default function CheckoutPage({ layoutData }) {
     appearance: { theme: 'stripe', variables: { colorPrimary: '#fab700', borderRadius: '12px' } },
   }), [clientSecret]);
 
-  const noStripeKey = !stripeKey;
-
-  if (!mounted) return null;
-
   const renderContent = () => {
-    if (noStripeKey) {
+    if (!isValidStripeKey) {
       return (
         <Box sx={{ textAlign: 'center', py: 10 }}>
-          <Typography color="error" variant="h6" gutterBottom>Payment Not Configured</Typography>
-          <Typography color="text.secondary" sx={{ mb: 3 }}>Stripe publishable key is missing. Please contact support.</Typography>
+          <Typography color="error" variant="h6" gutterBottom>Payment Configuration Error</Typography>
+          <Typography color="text.secondary" sx={{ mb: 3 }}>
+            {!stripeKey 
+              ? "Stripe publishable key is missing. Please configure NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY."
+              : "Invalid Stripe publishable key format. The key must start with 'pk_test_' or 'pk_live_'."}
+          </Typography>
         </Box>
       );
     }
@@ -350,6 +364,8 @@ export default function CheckoutPage({ layoutData }) {
       </Box>
     );
   };
+
+  if (!mounted) return null;
 
   return (
     <Layout layoutData={layoutData}>

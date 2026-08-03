@@ -14,6 +14,7 @@ export default async function handler(req, res) {
     const paymentIntent = await stripe.paymentIntents.create({
       amount: Math.round(Number(amount) * 100),
       currency: "inr",
+      description: "ARD Eco Organics - Order Payment",
       automatic_payment_methods: { enabled: true },
     });
 
