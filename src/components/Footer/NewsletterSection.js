@@ -1,13 +1,48 @@
 import React, { useState } from 'react';
-import { Box, Typography, Container, TextField, Button, Grid, Paper } from '@mui/material';
+import { Box, Typography, Container, TextField, Button, Grid, Paper, CircularProgress, Alert, Snackbar } from '@mui/material';
 
 const NewsletterSection = ({ data }) => {
   const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [alertInfo, setAlertInfo] = useState({ open: false, message: '', severity: 'success' });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert(`Subscribed: ${email}`);
-    setEmail('');
+    if (!email) return;
+
+    setLoading(true);
+    try {
+      const res = await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const result = await res.json();
+
+      if (res.ok && result.success) {
+        setAlertInfo({
+          open: true,
+          message: result.message || 'Thank you for subscribing to ARD Eco Organics!',
+          severity: 'success'
+        });
+        setEmail('');
+      } else {
+        setAlertInfo({
+          open: true,
+          message: result.message || 'Failed to subscribe. Please try again.',
+          severity: 'warning'
+        });
+      }
+    } catch (err) {
+      console.error("Subscription error:", err);
+      setAlertInfo({
+        open: true,
+        message: 'Something went wrong. Please check your connection and try again.',
+        severity: 'error'
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -29,10 +64,10 @@ const NewsletterSection = ({ data }) => {
           <Grid container spacing={4} alignItems="center" justifyContent="center">
             <Grid item xs={12} md={6}>
               <Typography variant="h3" sx={{ fontWeight: 800, mb: 2, fontFamily: '"Outfit", sans-serif' }}>
-                {data?.heading}
+                {data?.heading || "Stay Connected With Nature"}
               </Typography>
               <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.7)' }}>
-                {data?.description}
+                {data?.description || "Subscribe for new organic products, exclusive offers, and healthy lifestyle tips."}
               </Typography>
             </Grid>
             <Grid item xs={12} md={6}>
@@ -45,6 +80,7 @@ const NewsletterSection = ({ data }) => {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   type="email"
+                  disabled={loading}
                   sx={{ 
                     bgcolor: '#fff', 
                     borderRadius: '50px',
@@ -54,6 +90,7 @@ const NewsletterSection = ({ data }) => {
                 <Button 
                   type="submit"
                   variant="contained" 
+                  disabled={loading}
                   sx={{ 
                     bgcolor: '#fab700', 
                     color: '#1a1a1a', 
@@ -65,13 +102,28 @@ const NewsletterSection = ({ data }) => {
                     '&:hover': { bgcolor: '#e5a700' }
                   }}
                 >
-                  Subscribe
+                  {loading ? <CircularProgress size={24} color="inherit" /> : 'Subscribe'}
                 </Button>
               </Box>
             </Grid>
           </Grid>
         </Paper>
       </Container>
+
+      <Snackbar 
+        open={alertInfo.open} 
+        autoHideDuration={5000} 
+        onClose={() => setAlertInfo({ ...alertInfo, open: false })}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert 
+          onClose={() => setAlertInfo({ ...alertInfo, open: false })} 
+          severity={alertInfo.severity} 
+          sx={{ width: '100%', borderRadius: '12px', fontWeight: 600 }}
+        >
+          {alertInfo.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };
