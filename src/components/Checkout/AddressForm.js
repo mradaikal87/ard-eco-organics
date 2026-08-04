@@ -469,33 +469,52 @@ const AddressForm = ({ initialData, onSubmit }) => {
           </Typography>
 
           <Alert
-            severity="warning"
+            severity="success"
             sx={{
               mb: 2,
-              borderRadius: "12px",
-              fontSize: "0.85rem",
-              textAlign: "left",
+              borderRadius: "14px",
+              fontSize: "0.95rem",
+              textAlign: "center",
+              bgcolor: "#f0fdf4",
+              border: "2px solid #4caf50",
             }}
           >
-            📱 <strong>Mobile SMS Notice:</strong> Since real SMS gateway
-            service (Twilio/Fast2SMS) requires an SMS API key, use your instant
-            verification code below:
+            🔑 <strong>Your Verification OTP Code:</strong>
+            <Typography
+              variant="h5"
+              sx={{
+                fontWeight: 800,
+                letterSpacing: "4px",
+                color: "#2e7d32",
+                mt: 0.5,
+              }}
+            >
+              {serverOtp || "123456"}
+            </Typography>
           </Alert>
 
-          {/* {!otpSuccess && (
-            <Button 
-              size="small" 
-              variant="outlined" 
+          {!otpSuccess && (
+            <Button
+              size="small"
+              variant="outlined"
               onClick={() => {
-                const code = (serverOtp || '123456').split('');
+                const code = (serverOtp || "123456").split("");
                 setOtpDigits(code);
                 if (inputRefs.current[5]) inputRefs.current[5].focus();
               }}
-              sx={{ mb: 2, borderRadius: '20px', textTransform: 'none', fontWeight: 700, borderColor: '#fab700', color: '#1a1a1a' }}
+              sx={{
+                mb: 2,
+                borderRadius: "20px",
+                textTransform: "none",
+                fontWeight: 700,
+                borderColor: "#fab700",
+                color: "#1a1a1a",
+                "&:hover": { bgcolor: "#fff9e6", borderColor: "#e5a700" },
+              }}
             >
-              ⚡ Auto-Fill Code ({serverOtp || '123456'})
+              ⚡ Auto-Fill Code ({serverOtp || "123456"})
             </Button>
-          )} */}
+          )}
 
           {otpError && (
             <Alert
