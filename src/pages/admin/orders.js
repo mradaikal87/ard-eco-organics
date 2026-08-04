@@ -4,13 +4,17 @@ import AdminLayout from '@/components/Admin/Layout/AdminLayout';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded';
 import FileDownloadRoundedIcon from '@mui/icons-material/FileDownloadRounded';
+import PictureAsPdfRoundedIcon from '@mui/icons-material/PictureAsPdfRounded';
 import Head from 'next/head';
+import { PDFDownloadLink } from '@react-pdf/renderer';
+import InvoicePDF from '@/components/Invoice/InvoicePDF';
 
 export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
+  const [isClient, setIsClient] = useState(false);
 
   // Manual Order Form State
   const [openManualOrder, setOpenManualOrder] = useState(false);
@@ -28,6 +32,7 @@ export default function AdminOrders() {
   const [submittingManual, setSubmittingManual] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
     fetchOrders();
   }, []);
 
@@ -104,10 +109,10 @@ export default function AdminOrders() {
         address: manualOrderForm.address,
       },
       items: [{
-        name: manualOrderForm.productName,
+        title: manualOrderForm.productName,
         category: manualOrderForm.category,
-        quantity: manualOrderForm.quantity,
-        price: Number(manualOrderForm.totalPrice)
+        quantity: Number(manualOrderForm.quantity),
+        price: Number(manualOrderForm.totalPrice) / (Number(manualOrderForm.quantity) || 1)
       }]
     };
 
@@ -143,6 +148,33 @@ export default function AdminOrders() {
       case 'Shipped': return { bg: '#e3f2fd', text: '#1565c0' };
       default: return { bg: '#f5f5f5', text: '#666' };
     }
+  };
+
+  const prepareOrderForInvoice = (order) => {
+    return {
+      formData: {
+        firstName: order.customerName || '',
+        email: order.email || '',
+        phone: order.phone || '',
+        address: order.shippingDetails?.address || '',
+        city: order.shippingDetails?.city || '',
+        state: order.shippingDetails?.state || '',
+        zip: order.shippingDetails?.zip || ''
+      },
+      customerName: order.customerName,
+      email: order.email,
+      phone: order.phone,
+      items: (order.items || []).map(item => ({
+        title: item.title || item.name || item.productName || 'Product',
+        price: Number(item.price || 0),
+        quantity: Number(item.quantity || 1)
+      })),
+      subtotal: Number(order.subtotal || order.amount || 0),
+      shippingCost: Number(order.shippingCost || 0),
+      total: Number(order.amount || 0),
+      orderId: order.orderId,
+      date: order.date
+    };
   };
 
   return (
@@ -185,67 +217,142 @@ export default function AdminOrders() {
                 <TableCell sx={{ fontWeight: 700, color: '#666' }}>Order ID</TableCell>
                 <TableCell sx={{ fontWeight: 700, color: '#666' }}>Date</TableCell>
                 <TableCell sx={{ fontWeight: 700, color: '#666' }}>Customer</TableCell>
+                <TableCell sx={{ fontWeight: 700, color: '#666' }}>Products Ordered</TableCell>
                 <TableCell sx={{ fontWeight: 700, color: '#666' }}>Amount</TableCell>
                 <TableCell sx={{ fontWeight: 700, color: '#666' }}>Status</TableCell>
+                <TableCell sx={{ fontWeight: 700, color: '#666', textAlign: 'center' }}>Invoice</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={5} align="center" sx={{ py: 4 }}>Loading orders...</TableCell></TableRow>
-              ) : filteredOrders.map((order) => (
-                <TableRow key={order._id} hover sx={{ '&:last-child td': { border: 0 }, bgcolor: (order.orderType === 'Manual' && order.balanceAmount > 0) ? '#fff3e0' : 'inherit' }}>
-                  <TableCell sx={{ fontWeight: 600 }}>{order.orderId}</TableCell>
-                  <TableCell>{new Date(order.date).toLocaleDateString()}</TableCell>
-                  <TableCell>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>{order.customerName}</Typography>
-                    <Typography variant="caption" color="text.secondary">{order.email}</Typography>
-                    {order.phone && <Typography variant="caption" display="block" color="text.secondary">Phone: {order.phone}</Typography>}
-                  </TableCell>
-                  <TableCell>
-                    <Typography sx={{ fontWeight: 600 }}>₹{order.amount}</Typography>
-                    {order.orderType === 'Manual' && (
-                      <Box sx={{ mt: 0.5 }}>
-                        <Chip label="Manual" size="small" sx={{ fontSize: '10px', height: '20px', mr: 1, bgcolor: '#f0f0f0' }} />
-                        <Typography variant="caption" display="block" sx={{ color: 'success.main', fontWeight: 600 }}>Paid: ₹{order.paidAmount || 0}</Typography>
-                        <Typography variant="caption" display="block" sx={{ color: 'error.main', fontWeight: 600 }}>Balance: ₹{order.balanceAmount || 0}</Typography>
-                        {order.balanceAmount > 0 && (
-                          <Button size="small" variant="outlined" color="success" onClick={() => handleClearBalance(order)} sx={{ mt: 1, textTransform: 'none', fontSize: '11px', p: '2px 8px' }}>
-                            Clear Payment
-                          </Button>
+                <TableRow><TableCell colSpan={7} align="center" sx={{ py: 4 }}>Loading orders...</TableCell></TableRow>
+              ) : filteredOrders.map((order) => {
+                const formattedOrderForPdf = prepareOrderForInvoice(order);
+                return (
+                  <TableRow key={order._id} hover sx={{ '&:last-child td': { border: 0 }, bgcolor: (order.orderType === 'Manual' && order.balanceAmount > 0) ? '#fff3e0' : 'inherit' }}>
+                    <TableCell sx={{ fontWeight: 600 }}>#{order.orderId}</TableCell>
+                    <TableCell>{new Date(order.date).toLocaleDateString()}</TableCell>
+                    <TableCell>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{order.customerName}</Typography>
+                      <Typography variant="caption" color="text.secondary" display="block">{order.email}</Typography>
+                      {order.phone && <Typography variant="caption" display="block" color="text.secondary">Phone: {order.phone}</Typography>}
+                      {order.shippingDetails?.address && (
+                        <Typography variant="caption" display="block" color="text.secondary" sx={{ fontStyle: 'italic', maxWidth: 160 }}>
+                          Addr: {order.shippingDetails.address}
+                        </Typography>
+                      )}
+                    </TableCell>
+
+                    {/* Products Ordered Column */}
+                    <TableCell>
+                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, maxWidth: 240 }}>
+                        {order.items && order.items.length > 0 ? (
+                          order.items.map((item, idx) => (
+                            <Box key={idx} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                              <Chip 
+                                label={`${item.quantity || 1}x`} 
+                                size="small" 
+                                sx={{ height: 20, fontSize: '11px', fontWeight: 700, bgcolor: '#f0f0f0' }} 
+                              />
+                              <Typography variant="body2" sx={{ fontSize: '0.85rem', fontWeight: 500 }}>
+                                {item.title || item.name || item.productName || 'Product'}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                (₹{item.price})
+                              </Typography>
+                            </Box>
+                          ))
+                        ) : (
+                          <Typography variant="caption" color="text.secondary">No items listed</Typography>
                         )}
                       </Box>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <Select
-                      value={order.status}
-                      onChange={(e) => handleStatusChange(order.orderId, e.target.value)}
-                      size="small"
-                      sx={{ 
-                        bgcolor: getStatusColor(order.status).bg, 
-                        color: getStatusColor(order.status).text,
-                        fontWeight: 700,
-                        borderRadius: '8px',
-                        '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
-                        '& .MuiSelect-select': { py: 0.5, px: 2 }
-                      }}
-                    >
-                      <MenuItem value="Pending">Pending</MenuItem>
-                      <MenuItem value="Paid">Paid</MenuItem>
-                      <MenuItem value="Shipped">Shipped</MenuItem>
-                      <MenuItem value="Delivered">Delivered</MenuItem>
-                      <MenuItem value="Cancelled">Cancelled</MenuItem>
-                    </Select>
-                    {order.status === 'Cancelled' && order.cancelReason && (
-                      <Typography variant="caption" display="block" sx={{ mt: 1, color: '#d32f2f', fontWeight: 500, maxWidth: 200, lineHeight: 1.2 }}>
-                        Note: {order.cancelReason}
-                      </Typography>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
+                    </TableCell>
+
+                    <TableCell>
+                      <Typography sx={{ fontWeight: 700 }}>₹{order.amount}</Typography>
+                      {order.shippingCost ? (
+                        <Typography variant="caption" display="block" color="text.secondary">
+                          (Shipping: ₹{order.shippingCost})
+                        </Typography>
+                      ) : null}
+                      {order.orderType === 'Manual' && (
+                        <Box sx={{ mt: 0.5 }}>
+                          <Chip label="Manual" size="small" sx={{ fontSize: '10px', height: '20px', mr: 1, bgcolor: '#f0f0f0' }} />
+                          <Typography variant="caption" display="block" sx={{ color: 'success.main', fontWeight: 600 }}>Paid: ₹{order.paidAmount || 0}</Typography>
+                          <Typography variant="caption" display="block" sx={{ color: 'error.main', fontWeight: 600 }}>Balance: ₹{order.balanceAmount || 0}</Typography>
+                          {order.balanceAmount > 0 && (
+                            <Button size="small" variant="outlined" color="success" onClick={() => handleClearBalance(order)} sx={{ mt: 1, textTransform: 'none', fontSize: '11px', p: '2px 8px' }}>
+                              Clear Payment
+                            </Button>
+                          )}
+                        </Box>
+                      )}
+                    </TableCell>
+
+                    <TableCell>
+                      <Select
+                        value={order.status}
+                        onChange={(e) => handleStatusChange(order.orderId, e.target.value)}
+                        size="small"
+                        sx={{ 
+                          bgcolor: getStatusColor(order.status).bg, 
+                          color: getStatusColor(order.status).text,
+                          fontWeight: 700,
+                          borderRadius: '8px',
+                          '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                          '& .MuiSelect-select': { py: 0.5, px: 2 }
+                        }}
+                      >
+                        <MenuItem value="Pending">Pending</MenuItem>
+                        <MenuItem value="Paid">Paid</MenuItem>
+                        <MenuItem value="Shipped">Shipped</MenuItem>
+                        <MenuItem value="Delivered">Delivered</MenuItem>
+                        <MenuItem value="Cancelled">Cancelled</MenuItem>
+                      </Select>
+                      {order.status === 'Cancelled' && order.cancelReason && (
+                        <Typography variant="caption" display="block" sx={{ mt: 1, color: '#d32f2f', fontWeight: 500, maxWidth: 200, lineHeight: 1.2 }}>
+                          Note: {order.cancelReason}
+                        </Typography>
+                      )}
+                    </TableCell>
+
+                    {/* PDF Download Action Cell */}
+                    <TableCell align="center">
+                      {isClient ? (
+                        <PDFDownloadLink
+                          document={<InvoicePDF orderDetails={formattedOrderForPdf} orderId={order.orderId} />}
+                          fileName={`Invoice-${order.orderId || 'Order'}.pdf`}
+                          style={{ textDecoration: 'none' }}
+                        >
+                          {({ loading }) => (
+                            <Button
+                              disabled={loading}
+                              variant="outlined"
+                              size="small"
+                              startIcon={<PictureAsPdfRoundedIcon />}
+                              sx={{ 
+                                borderRadius: '20px', 
+                                textTransform: 'none', 
+                                fontSize: '0.75rem',
+                                fontWeight: 600,
+                                borderColor: '#fab700',
+                                color: '#1a1a1a',
+                                '&:hover': { bgcolor: '#fff9e6', borderColor: '#e5a700' }
+                              }}
+                            >
+                              {loading ? 'PDF...' : 'Download PDF'}
+                            </Button>
+                          )}
+                        </PDFDownloadLink>
+                      ) : (
+                        <Typography variant="caption" color="text.secondary">Loading...</Typography>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
               {!loading && filteredOrders.length === 0 && (
-                <TableRow><TableCell colSpan={5} align="center" sx={{ py: 4 }}>No orders found.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} align="center" sx={{ py: 4 }}>No orders found.</TableCell></TableRow>
               )}
             </TableBody>
           </Table>

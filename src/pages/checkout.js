@@ -91,16 +91,20 @@ function CheckoutFormContent({ total }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           orderId: paymentIntent.id,
-          customerName: `${orderData.formData.firstName} ${orderData.formData.lastName}`.trim() || 'Guest',
+          customerName: `${orderData.formData.firstName || ''} ${orderData.formData.lastName || ''}`.trim() || 'Guest',
           email: orderData.formData.email || 'customer@example.com',
+          phone: orderData.formData.phone || '',
           amount: orderData.total,
+          subtotal: orderData.subtotal,
+          shippingCost: orderData.shippingCost,
+          shippingDetails: orderData.formData,
           status: paymentIntent.status === 'processing' ? 'Processing' : 'Paid',
           items: orderData.items
         })
       }).catch(err => console.error("Error saving order:", err))
     );
 
-    // 2. Send Confirmation Email
+    // 2. Send Confirmation Email with PDF invoice
     promises.push(
       fetchWithTimeout('/api/sendEmail', {
         method: 'POST',
@@ -131,7 +135,7 @@ function CheckoutFormContent({ total }) {
 
     dispatch(clearCart());
     sessionStorage.removeItem('pendingOrder');
-    window.location.href = '/thank-you';
+    window.location.href = `/thank-you?payment_intent=${paymentIntent.id}`;
   };
 
   const handleCheckout = async () => {

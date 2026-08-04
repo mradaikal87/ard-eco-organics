@@ -1,5 +1,7 @@
 import nodemailer from "nodemailer";
 import { sanitize as sanitizeHtml } from '@/utils/sanitize';
+import { renderToBuffer } from '@react-pdf/renderer';
+import InvoicePDF from '@/components/Invoice/InvoicePDF';
 
 export default async function handler(req, res) {
   if (req.method === "POST") {
@@ -47,6 +49,40 @@ export default async function handler(req, res) {
       <strong>Total: ₹${sanitizeHtml(String(totalAmount || 0))}</strong></p>
     `;
 
+    // Generate Invoice PDF attachment
+    let pdfBuffer = null;
+    try {
+      const orderDetailsForPdf = {
+        formData: {
+          firstName: safeFirstName,
+          lastName: safeLastName,
+          email: safeEmail,
+          phone: safePhone,
+          address: safeAddress,
+          apartment: safeApartment,
+          city: safeCity,
+          state: safeState,
+          zip: safeZip,
+          country: safeCountry
+        },
+        items: OrderProduct || [],
+        subtotal: Number(subtotal || 0),
+        shippingCost: Number(shippingCost || 0),
+        total: Number(totalAmount || 0)
+      };
+      pdfBuffer = await renderToBuffer(<InvoicePDF orderDetails={orderDetailsForPdf} orderId={safeOrderId} />);
+    } catch (pdfErr) {
+      console.error("Failed to generate PDF invoice attachment:", pdfErr);
+    }
+
+    const emailAttachments = pdfBuffer ? [
+      {
+        filename: `ARD-Invoice-${safeOrderId || 'order'}.pdf`,
+        content: pdfBuffer,
+        contentType: 'application/pdf'
+      }
+    ] : [];
+
     // Mail to Admin
     const adminMailOptions = {
       from: process.env.EMAIL_USER,
@@ -81,6 +117,7 @@ export default async function handler(req, res) {
         ${orderTotalsHtml}
         <p>Thank you for your submission!</p>
       `,
+      attachments: emailAttachments
     };
 
     // Reply to Customer
@@ -91,6 +128,7 @@ export default async function handler(req, res) {
       html: `
         <p>Dear ${safeFirstName} ${safeLastName},</p>
         <p>Thank you for your order. We have received your payment and will process your items shortly.</p>
+        <p>We have attached your official PDF Invoice for your records.</p>
         ${shippingAddressHtml}
         <p><strong>Ordered Products:</strong></p>
         <ul>
@@ -109,6 +147,7 @@ export default async function handler(req, res) {
         
         <p>Best regards,<br/>The ARD Team</p>
       `,
+      attachments: emailAttachments
     };
 
     try {

@@ -13,6 +13,11 @@ export default function ThankYouPage({ layoutData }) {
   const [error, setError] = useState(null);
   const [orderId, setOrderId] = useState("");
   const [orderDetails, setOrderDetails] = useState(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -37,7 +42,8 @@ export default function ThankYouPage({ layoutData }) {
             items: dbOrder.items || [],
             subtotal: dbOrder.subtotal,
             shippingCost: dbOrder.shippingCost,
-            total: dbOrder.amount
+            total: dbOrder.amount,
+            date: dbOrder.date
           });
         } else {
           setError("Order details not found. Please contact support.");
@@ -71,7 +77,7 @@ export default function ThankYouPage({ layoutData }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             orderId: paymentIntentId,
-            customerName: `${orderData.formData.firstName} ${orderData.formData.lastName}`.trim() || 'Guest',
+            customerName: `${orderData.formData.firstName || ''} ${orderData.formData.lastName || ''}`.trim() || 'Guest',
             email: orderData.formData.email || 'customer@example.com',
             amount: orderData.total,
             subtotal: orderData.subtotal,
@@ -203,7 +209,7 @@ export default function ThankYouPage({ layoutData }) {
 
               {/* Action Buttons */}
               <Box id="action-buttons" sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
-                {orderDetails ? (
+                {orderDetails && isClient ? (
                   <PDFDownloadLink 
                     document={<InvoicePDF orderDetails={orderDetails} orderId={orderId} />} 
                     fileName={`ARD-Eco-Invoice-${orderId || "Guest"}.pdf`}
