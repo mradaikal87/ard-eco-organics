@@ -20,12 +20,8 @@ const NewsletterSection = ({ data }) => {
       const result = await res.json();
 
       if (res.ok && result.success) {
-        setAlertInfo({
-          open: true,
-          message: result.message || 'Thank you for subscribing to ARD Eco Organics!',
-          severity: 'success'
-        });
-        setEmail('');
+        window.location.href = `/thanks-for-subscribe?email=${encodeURIComponent(email)}`;
+        return;
       } else {
         setAlertInfo({
           open: true,
