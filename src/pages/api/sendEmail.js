@@ -27,11 +27,14 @@ export default async function handler(req, res) {
     const safeCountry = sanitizeHtml(country || '');
     const safeOrderId = sanitizeHtml(orderId || '');
 
+    const emailUser = (process.env.EMAIL_USER || '').replace(/['"]/g, '').trim();
+    const emailPass = (process.env.EMAIL_PASS || '').replace(/['"]/g, '').trim();
+
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
+        user: emailUser,
+        pass: emailPass,
       },
     });
 

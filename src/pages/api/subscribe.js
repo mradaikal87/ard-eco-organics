@@ -29,19 +29,22 @@ export default async function handler(req, res) {
       const newSubscriber = new Subscriber({ email: cleanEmail });
       await newSubscriber.save();
 
+      const emailUser = (process.env.EMAIL_USER || "").replace(/['"]/g, "").trim();
+      const emailPass = (process.env.EMAIL_PASS || "").replace(/['"]/g, "").trim();
+
       // Optionally send welcome email via Nodemailer
-      if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+      if (emailUser && emailPass) {
         try {
           const transporter = nodemailer.createTransport({
             service: "gmail",
             auth: {
-              user: process.env.EMAIL_USER,
-              pass: process.env.EMAIL_PASS,
+              user: emailUser,
+              pass: emailPass,
             },
           });
 
           const mailOptions = {
-            from: process.env.EMAIL_USER,
+            from: emailUser,
             to: cleanEmail,
             subject: "Welcome to ARD Eco Organics Newsletter! 🌿",
             html: `

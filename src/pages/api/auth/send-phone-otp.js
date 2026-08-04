@@ -15,19 +15,22 @@ export default async function handler(req, res) {
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
   try {
+    const emailUser = (process.env.EMAIL_USER || "").replace(/['"]/g, "").trim();
+    const emailPass = (process.env.EMAIL_PASS || "").replace(/['"]/g, "").trim();
+
     // If email is provided, send email notification
-    if (email && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+    if (email && emailUser && emailPass) {
       const transporter = nodemailer.createTransport({
         service: "gmail",
         auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASS,
+          user: emailUser,
+          pass: emailPass,
         },
       });
 
       const mailOptions = {
-        from: process.env.EMAIL_USER,
-        to: email,
+        from: emailUser,
+        to: email.trim(),
         subject: `Your Verification Code for ARD Eco Organics Checkout`,
         html: `
           <div style="font-family: Arial, sans-serif; padding: 30px; background-color: #fbfbfb; border-radius: 16px; border: 1px solid #eee; text-align: center; max-width: 500px; margin: 0 auto;">
@@ -41,7 +44,8 @@ export default async function handler(req, res) {
         `,
       };
 
-      await transporter.sendMail(mailOptions);
+      const info = await transporter.sendMail(mailOptions);
+      console.log("OTP Email sent successfully:", info.messageId);
     }
 
     return res.status(200).json({
