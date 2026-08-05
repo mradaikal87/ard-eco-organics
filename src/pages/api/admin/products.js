@@ -1,17 +1,20 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
+import connectToDatabase from '../../../../lib/mongodb';
+import ProductOverride from '../../../../models/ProductOverride';
 
 const GITHUB_REPO = process.env.GITHUB_REPO || 'mradaikal87/ard-eco-organics';
 const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
 
 // Storage mode:
-// - 'github': production — commits markdown changes back to the repo so Vercel
-//   redeploys with the updates (serverless filesystem is read-only).
-// - 'local':  development — writes directly to src/_product on the local machine.
+// - 'github':  production with GITHUB_TOKEN — commits markdown changes back to repo.
+// - 'mongodb': production with MONGODB_URI  — saves updates to MongoDB (no token needed).
+// - 'local':   development                  — writes directly to local filesystem.
 function storageMode() {
   if (process.env.GITHUB_TOKEN) return 'github';
   if (process.env.NODE_ENV !== 'production') return 'local';
+  if (process.env.MONGODB_URI) return 'mongodb';
   return null;
 }
 
@@ -131,7 +134,7 @@ export default async function handler(req, res) {
   const mode = storageMode();
   if (!mode) {
     return res.status(500).json({
-      message: 'GITHUB_TOKEN is not configured. Add GITHUB_TOKEN to your .env.local and Vercel environment variables so product changes can be committed to the repository.',
+      message: 'No storage configured. Add GITHUB_TOKEN or MONGODB_URI to your Vercel environment variables.',
     });
   }
 
@@ -148,6 +151,16 @@ export default async function handler(req, res) {
         if (fileContent === null) {
           return res.status(404).json({ message: 'Product file not found in repository' });
         }
+      } else if (mode === 'mongodb') {
+        // Save the updated fields as an override in MongoDB
+        await connectToDatabase();
+        const slug = updatedData.slug || repoPath.split('/').pop().replace('.md', '');
+        await ProductOverride.findOneAndUpdate(
+          { slug },
+          { ...updatedData, slug, filePath: repoPath },
+          { upsert: true, new: true }
+        );
+        return res.status(200).json({ success: true, message: 'Product updated in database' });
       } else {
         absolutePath = path.join(process.cwd(), repoPath);
         if (!fs.existsSync(absolutePath)) {
@@ -189,6 +202,13 @@ export default async function handler(req, res) {
 
         if (mode === 'github') {
           await commitFile(repoPath, fileContent, `Add product: ${fileName}`);
+        } else if (mode === 'mongodb') {
+          await connectToDatabase();
+          await ProductOverride.findOneAndUpdate(
+            { slug: slug || fileName },
+            { ...productData, filePath: repoPath },
+            { upsert: true, new: true }
+          );
         } else {
           if (!fs.existsSync(dirPath)) {
             fs.mkdirSync(dirPath, { recursive: true });
@@ -215,6 +235,14 @@ export default async function handler(req, res) {
 
       if (mode === 'github') {
         await deleteFile(repoPath, `Delete product: ${repoPath.split('/').pop()}`);
+      } else if (mode === 'mongodb') {
+        await connectToDatabase();
+        const slug = repoPath.split('/').pop().replace('.md', '');
+        await ProductOverride.findOneAndUpdate(
+          { slug },
+          { isDeleted: true },
+          { upsert: true }
+        );
       } else {
         if (!fs.existsSync(absolutePath)) {
           return res.status(404).json({ message: 'Product file not found' });
