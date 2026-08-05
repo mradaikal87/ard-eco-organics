@@ -63,14 +63,14 @@ const HeroCinematic = () => {
             variant="h1"
             sx={{
               fontWeight: 800,
-              fontSize: { xs: "3rem", md: "5rem" },
-              lineHeight: 1.1,
+              fontSize: { xs: "2.8rem", md: "4.8rem" },
+              lineHeight: 1.15,
               mb: 2,
               fontFamily: '"Outfit", "Inter", sans-serif',
               textShadow: "0 4px 20px rgba(0,0,0,0.5)",
             }}
           >
-            Pure Cold Pressed Coconut Goodness
+            100% Pure & Natural Coconut Products
           </Typography>
 
           <Typography
@@ -83,7 +83,7 @@ const HeroCinematic = () => {
               letterSpacing: "1px",
             }}
           >
-            Farm Fresh • Chemical Free • Traditionally Extracted
+            100% Natural • Farm Fresh • Traditionally Cold-Pressed
           </Typography>
 
           <Box

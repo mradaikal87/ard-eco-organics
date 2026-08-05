@@ -17,11 +17,11 @@ const FeaturedProducts = ({ products }) => {
       <Container maxWidth="xl">
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 6 }} data-aos="fade-up">
           <Box>
-            <Typography variant="overline" sx={{ color: '#fab700', fontWeight: 800, fontSize: '1rem' }}>BEST SELLERS</Typography>
-            <Typography variant="h2" sx={{ fontWeight: 800, fontFamily: '"Outfit", sans-serif' }}>Customer Favorites</Typography>
+            <Typography variant="overline" sx={{ color: '#fab700', fontWeight: 800, fontSize: '1rem', letterSpacing: '1.5px' }}>🔥 TRENDING NOW</Typography>
+            <Typography variant="h2" sx={{ fontWeight: 800, fontFamily: '"Outfit", sans-serif' }}>Customer Favorite Coconut Products</Typography>
           </Box>
           <Link href="/product" passHref>
-            <Button sx={{ color: '#1a1a1a', fontWeight: 600, textDecoration: 'underline' }}>View All</Button>
+            <Button sx={{ color: '#1a1a1a', fontWeight: 600, textDecoration: 'underline' }}>View All Products →</Button>
           </Link>
         </Box>
 
@@ -49,8 +49,8 @@ const FeaturedProducts = ({ products }) => {
                   <Box sx={{ position: 'relative', height: '300px', mb: 3, bgcolor: '#eee', borderRadius: '16px', overflow: 'hidden' }}>
                     {/* Product Image */}
                     <Box sx={{ position: 'absolute', inset: 0, backgroundImage: `url(${product.featuredImage || '/images/product/ard-coco-oil.png'})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center', transition: 'transform 0.5s ease', '&:hover': { transform: 'scale(1.05)' } }} />
-                    <Box sx={{ position: 'absolute', top: 16, left: 16, bgcolor: '#fab700', color: '#000', px: 1.5, py: 0.5, borderRadius: '8px', fontWeight: 700, fontSize: '0.8rem', zIndex: 1 }}>
-                      BEST SELLER
+                    <Box sx={{ position: 'absolute', top: 16, left: 16, bgcolor: idx === 0 ? '#fab700' : idx === 1 ? '#2e7d32' : '#1a1a1a', color: '#fff', px: 1.5, py: 0.5, borderRadius: '8px', fontWeight: 700, fontSize: '0.8rem', zIndex: 1 }}>
+                      {idx === 0 ? '🔥 TRENDING' : idx === 1 ? '🌱 100% PURE' : '⭐ BEST SELLER'}
                     </Box>
                   </Box>
                   
