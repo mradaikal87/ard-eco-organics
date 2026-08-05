@@ -1,4 +1,5 @@
 import { v2 as cloudinary } from 'cloudinary';
+import multer from 'multer';
 
 // Configure Cloudinary from environment variables
 cloudinary.config({
@@ -7,7 +8,10 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// Disable Next.js body parser so we can read raw stream
+// Use multer with MEMORY storage — no disk writes, works on Vercel
+const upload = multer({ storage: multer.memoryStorage() });
+
+// Disable Next.js body parser so multer can handle it
 export const config = {
   api: {
     bodyParser: false,
@@ -15,27 +19,26 @@ export const config = {
 };
 
 /**
- * Reads the raw request body into a Buffer.
+ * Promisify the multer middleware
  */
-function getRawBody(req) {
+function runMiddleware(req, res, fn) {
   return new Promise((resolve, reject) => {
-    const chunks = [];
-    req.on('data', (chunk) => chunks.push(chunk));
-    req.on('end', () => resolve(Buffer.concat(chunks)));
-    req.on('error', reject);
+    fn(req, res, (result) => {
+      if (result instanceof Error) return reject(result);
+      resolve(result);
+    });
   });
 }
 
 /**
- * Uploads a buffer to Cloudinary using upload_stream.
+ * Upload a buffer directly to Cloudinary using upload_stream.
+ * Only 'folder' is a signed param — simplest valid signature.
  */
 function uploadToCloudinary(buffer) {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       {
         folder: 'ard-products',
-        resource_type: 'image',
-        allowed_formats: ['jpg', 'jpeg', 'png', 'webp', 'gif'],
       },
       (error, result) => {
         if (error) return reject(error);
@@ -46,66 +49,33 @@ function uploadToCloudinary(buffer) {
   });
 }
 
-/**
- * Parses a multipart/form-data body manually to extract the image file buffer.
- */
-function parseMultipart(req, rawBody) {
-  const contentType = req.headers['content-type'] || '';
-  const boundaryMatch = contentType.match(/boundary=(.+)$/);
-  if (!boundaryMatch) throw new Error('No boundary found in content-type');
-
-  const boundary = boundaryMatch[1];
-  const parts = rawBody.toString('binary').split(`--${boundary}`);
-
-  for (const part of parts) {
-    if (!part.includes('Content-Disposition')) continue;
-    if (!part.includes('filename=')) continue;
-
-    // Extract filename
-    const filenameMatch = part.match(/filename="([^"]+)"/);
-    const filename = filenameMatch ? filenameMatch[1] : 'upload';
-
-    // Find where the file data starts (after double CRLF)
-    const dataStart = part.indexOf('\r\n\r\n');
-    if (dataStart === -1) continue;
-
-    // Remove trailing boundary markers (--\r\n or just \r\n)
-    let fileData = part.slice(dataStart + 4);
-    // Remove trailing \r\n
-    if (fileData.endsWith('\r\n')) {
-      fileData = fileData.slice(0, -2);
-    }
-
-    return {
-      filename,
-      buffer: Buffer.from(fileData, 'binary'),
-    };
-  }
-
-  throw new Error('No image file found in form data');
-}
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
   // Check Cloudinary is configured
-  if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+  if (
+    !process.env.CLOUDINARY_CLOUD_NAME ||
+    !process.env.CLOUDINARY_API_KEY ||
+    !process.env.CLOUDINARY_API_SECRET
+  ) {
     return res.status(500).json({
-      error: 'Cloudinary is not configured. Please add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET to your environment variables.',
+      error:
+        'Cloudinary is not configured. Please add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET to your environment variables.',
     });
   }
 
   try {
-    // Read the raw body
-    const rawBody = await getRawBody(req);
+    // Parse the multipart form using multer (memory storage — no disk writes)
+    await runMiddleware(req, res, upload.single('image'));
 
-    // Parse the multipart form to get the image buffer
-    const { buffer } = parseMultipart(req, rawBody);
+    if (!req.file) {
+      return res.status(400).json({ error: 'No image file provided.' });
+    }
 
-    // Upload to Cloudinary
-    const result = await uploadToCloudinary(buffer);
+    // Upload the in-memory buffer directly to Cloudinary
+    const result = await uploadToCloudinary(req.file.buffer);
 
     return res.status(200).json({
       success: true,
