@@ -1,7 +1,7 @@
 import { v2 as cloudinary } from 'cloudinary';
 import multer from 'multer';
 
-// Use multer memory storage — no disk writes
+// Multer: memory storage — no disk writes, works on Vercel
 const upload = multer({ storage: multer.memoryStorage() });
 
 // Disable Next.js body parser so multer handles multipart
@@ -25,36 +25,30 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
-
-  if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
+  // CLOUDINARY_URL is automatically read by the SDK from environment.
+  // Format: cloudinary://API_KEY:API_SECRET@CLOUD_NAME
+  if (!process.env.CLOUDINARY_URL) {
     return res.status(500).json({
-      error: 'Cloudinary environment variables are missing. Add them to .env.local and Vercel settings.',
+      error: 'CLOUDINARY_URL environment variable is missing. Add it to .env.local and Vercel settings.',
     });
   }
 
-  // Configure Cloudinary fresh on each request using current env vars
-  cloudinary.config({
-    cloud_name: CLOUDINARY_CLOUD_NAME,
-    api_key: CLOUDINARY_API_KEY,
-    api_secret: CLOUDINARY_API_SECRET,
-    secure: true,
-  });
+  // Let the SDK configure itself from CLOUDINARY_URL
+  cloudinary.config(true); // re-read from CLOUDINARY_URL on every request
 
   try {
-    // Parse the multipart form using multer (in memory)
+    // Parse multipart form data (multer stores file in memory buffer)
     await runMiddleware(req, res, upload.single('image'));
 
     if (!req.file) {
       return res.status(400).json({ error: 'No image file received.' });
     }
 
-    // Convert buffer to base64 data URI — simplest reliable upload method
+    // Convert buffer to base64 data URI
     const b64 = Buffer.from(req.file.buffer).toString('base64');
     const dataURI = `data:${req.file.mimetype};base64,${b64}`;
 
-    // Upload to Cloudinary using the simple upload() method
-    // Only 'folder' param → cleanest possible signature
+    // Upload to Cloudinary — only 'folder' parameter, cleanest possible signature
     const result = await cloudinary.uploader.upload(dataURI, {
       folder: 'ard-products',
     });
