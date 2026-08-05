@@ -83,6 +83,7 @@ export async function getStaticProps({ params }) {
           html: content.value,
         },
       },
+      revalidate: 1,
     };
   }
 

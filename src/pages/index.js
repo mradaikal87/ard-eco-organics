@@ -53,6 +53,7 @@ export async function getStaticProps() {
       layoutData,
       product,
     },
+    revalidate: 1,
   };
 }
 

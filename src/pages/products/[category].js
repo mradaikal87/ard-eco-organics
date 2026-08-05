@@ -61,6 +61,7 @@ export async function getStaticProps({ params }) {
         product: categoryProducts,
         page,
       },
+      revalidate: 1,
     };
   }
 

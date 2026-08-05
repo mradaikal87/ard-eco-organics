@@ -3,6 +3,7 @@ import path from 'path';
 import matter from 'gray-matter';
 import connectToDatabase from '../../../../lib/mongodb';
 import ProductOverride from '../../../../models/ProductOverride';
+import { getAllProducts } from '../../../../lib/product';
 
 const GITHUB_REPO = process.env.GITHUB_REPO || 'mradaikal87/ard-eco-organics';
 const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
@@ -110,20 +111,7 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     try {
-      if (!fs.existsSync(productsDir)) {
-        return res.status(200).json([]);
-      }
-
-      const files = getAllFiles(productsDir);
-      const products = files.map((file) => {
-        const fileContent = fs.readFileSync(file, 'utf8');
-        const { data } = matter(fileContent);
-        return {
-          ...data,
-          filePath: toRepoPath(file.replace(process.cwd(), ''))
-        };
-      });
-
+      const products = await getAllProducts();
       return res.status(200).json(products);
     } catch (error) {
       console.error(error);
