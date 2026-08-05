@@ -88,6 +88,16 @@ export default function AdminProducts() {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    // 1. Instant Data URL conversion for reliable client-side preview & saving
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      if (event.target?.result) {
+        setFormData((prev) => ({ ...prev, featuredImage: event.target.result }));
+      }
+    };
+    reader.readAsDataURL(file);
+
+    // 2. Attempt server storage upload
     const formDataUpload = new FormData();
     formDataUpload.append('image', file);
 
@@ -102,13 +112,10 @@ export default function AdminProducts() {
         if (data.imageUrl) {
           setFormData((prev) => ({ ...prev, featuredImage: data.imageUrl }));
         }
-      } else {
-        console.error("Upload failed", await res.text());
       }
     } catch (error) {
-      console.error("Error uploading image:", error);
+      console.warn("Server upload notice (using Data URL):", error);
     } finally {
-      // Clear the input value so selecting the same file again triggers onChange
       e.target.value = '';
     }
   };
@@ -280,16 +287,46 @@ export default function AdminProducts() {
             <TabPanel value={tabValue} index={2}>
               <Grid container spacing={3}>
                 <Grid item xs={12}>
-                  <Box sx={{ p: 2, border: '1px dashed #ccc', borderRadius: '12px', textAlign: 'center' }}>
+                  <TextField 
+                    fullWidth 
+                    label="Image URL or Path" 
+                    value={formData.featuredImage || ''} 
+                    onChange={(e) => setFormData({...formData, featuredImage: e.target.value})} 
+                    placeholder="e.g. /images/product/ard-coco-oil.png or paste any image URL"
+                    helperText="Upload a file below or paste an image link directly"
+                    sx={{ mb: 2 }}
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <Box sx={{ p: 4, border: '2px dashed #ccc', borderRadius: '16px', textAlign: 'center', bgcolor: '#fafafa' }}>
                     {formData.featuredImage ? (
-                      <Box sx={{ mb: 2 }}>
-                        <img src={formData.featuredImage} alt="Product Preview" style={{ maxWidth: '100%', maxHeight: 200, borderRadius: '8px' }} />
+                      <Box sx={{ mb: 3 }}>
+                        <img 
+                          src={formData.featuredImage} 
+                          alt="Product Preview" 
+                          style={{ maxWidth: '100%', maxHeight: 220, borderRadius: '12px', objectFit: 'contain', boxShadow: '0 8px 20px rgba(0,0,0,0.1)' }} 
+                        />
                       </Box>
                     ) : (
-                      <Typography color="text.secondary" sx={{ mb: 2 }}>No image uploaded</Typography>
+                      <Typography color="text.secondary" sx={{ mb: 3, fontWeight: 500 }}>
+                        No product image selected yet
+                      </Typography>
                     )}
-                    <Button variant="outlined" component="label" sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}>
-                      Upload Image
+                    <Button 
+                      variant="contained" 
+                      component="label" 
+                      sx={{ 
+                        textTransform: 'none', 
+                        fontWeight: 700, 
+                        borderRadius: '12px', 
+                        bgcolor: '#fab700', 
+                        color: '#1a1a1a', 
+                        px: 4, py: 1.5, 
+                        fontSize: '1rem',
+                        '&:hover': { bgcolor: '#e5a700' } 
+                      }}
+                    >
+                      📁 Upload New Image
                       <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
                     </Button>
                   </Box>
