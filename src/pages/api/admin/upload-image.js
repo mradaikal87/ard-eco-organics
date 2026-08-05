@@ -36,10 +36,6 @@ function uploadToCloudinary(buffer) {
         folder: 'ard-products',
         resource_type: 'image',
         allowed_formats: ['jpg', 'jpeg', 'png', 'webp', 'gif'],
-        transformation: [
-          { quality: 'auto:good' },
-          { fetch_format: 'auto' },
-        ],
       },
       (error, result) => {
         if (error) return reject(error);
