@@ -33,9 +33,24 @@ export default function AdminProducts() {
     title: '', slug: '', category: 'coconut', mrp: '', price: '', stock: '', weight: '', content: '', featuredImage: ''
   });
 
+  const [existingImages, setExistingImages] = useState([]);
+
   useEffect(() => {
     fetchProducts();
+    fetchExistingImages();
   }, []);
+
+  const fetchExistingImages = async () => {
+    try {
+      const res = await fetch('/api/admin/existing-images');
+      if (res.ok) {
+        const data = await res.json();
+        setExistingImages(data);
+      }
+    } catch (e) {
+      console.error("Error fetching existing images:", e);
+    }
+  };
 
   const fetchProducts = async () => {
     setLoading(true);
@@ -287,28 +302,93 @@ export default function AdminProducts() {
             <TabPanel value={tabValue} index={2}>
               <Grid container spacing={3}>
                 <Grid item xs={12}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: '#1a1a1a' }}>
+                    1. Select Image Path from Server:
+                  </Typography>
+                  <Autocomplete
+                    options={existingImages}
+                    value={formData.featuredImage || null}
+                    onChange={(e, newValue) => {
+                      if (newValue) {
+                        setFormData((prev) => ({ ...prev, featuredImage: newValue }));
+                      }
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Select Existing Image Path"
+                        placeholder="Choose from /images/product/..."
+                        sx={{ bgcolor: '#fff' }}
+                      />
+                    )}
+                  />
+                </Grid>
+
+                {existingImages.length > 0 && (
+                  <Grid item xs={12}>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}>
+                      Or click an image path from gallery below:
+                    </Typography>
+                    <Box sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 1 }}>
+                      {existingImages.map((imgPath) => (
+                        <Paper
+                          key={imgPath}
+                          elevation={0}
+                          onClick={() => setFormData((prev) => ({ ...prev, featuredImage: imgPath }))}
+                          sx={{
+                            p: 0.5,
+                            border: formData.featuredImage === imgPath ? '2px solid #fab700' : '1px solid #eee',
+                            borderRadius: '12px',
+                            cursor: 'pointer',
+                            bgcolor: formData.featuredImage === imgPath ? '#fff9e6' : '#fff',
+                            minWidth: 80,
+                            height: 80,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            transition: 'all 0.2s',
+                            '&:hover': { transform: 'scale(1.05)', borderColor: '#fab700' }
+                          }}
+                        >
+                          <img src={imgPath} alt="Product" style={{ maxWidth: '100%', maxHeight: '100%', borderRadius: '8px', objectFit: 'contain' }} />
+                        </Paper>
+                      ))}
+                    </Box>
+                  </Grid>
+                )}
+
+                <Grid item xs={12}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: '#1a1a1a' }}>
+                    2. Or Enter Custom Path / URL:
+                  </Typography>
                   <TextField 
                     fullWidth 
                     label="Image URL or Path" 
                     value={formData.featuredImage || ''} 
                     onChange={(e) => setFormData({...formData, featuredImage: e.target.value})} 
                     placeholder="e.g. /images/product/ard-coco-oil.png or paste any image URL"
-                    helperText="Upload a file below or paste an image link directly"
-                    sx={{ mb: 2 }}
+                    helperText="Selected or uploaded path will automatically populate here"
                   />
                 </Grid>
+
                 <Grid item xs={12}>
-                  <Box sx={{ p: 4, border: '2px dashed #ccc', borderRadius: '16px', textAlign: 'center', bgcolor: '#fafafa' }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: '#1a1a1a' }}>
+                    3. Or Upload New File from Device:
+                  </Typography>
+                  <Box sx={{ p: 3, border: '2px dashed #ccc', borderRadius: '16px', textAlign: 'center', bgcolor: '#fafafa' }}>
                     {formData.featuredImage ? (
-                      <Box sx={{ mb: 3 }}>
+                      <Box sx={{ mb: 2 }}>
                         <img 
                           src={formData.featuredImage} 
                           alt="Product Preview" 
-                          style={{ maxWidth: '100%', maxHeight: 220, borderRadius: '12px', objectFit: 'contain', boxShadow: '0 8px 20px rgba(0,0,0,0.1)' }} 
+                          style={{ maxWidth: '100%', maxHeight: 180, borderRadius: '12px', objectFit: 'contain', boxShadow: '0 8px 20px rgba(0,0,0,0.1)' }} 
                         />
+                        <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1, fontWeight: 600 }}>
+                          Active Path: {formData.featuredImage.slice(0, 50)}...
+                        </Typography>
                       </Box>
                     ) : (
-                      <Typography color="text.secondary" sx={{ mb: 3, fontWeight: 500 }}>
+                      <Typography color="text.secondary" sx={{ mb: 2, fontWeight: 500 }}>
                         No product image selected yet
                       </Typography>
                     )}
@@ -326,7 +406,7 @@ export default function AdminProducts() {
                         '&:hover': { bgcolor: '#e5a700' } 
                       }}
                     >
-                      📁 Upload New Image
+                      📁 Choose File from Device
                       <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
                     </Button>
                   </Box>
