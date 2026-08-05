@@ -270,56 +270,6 @@ export default function AdminProducts() {
           <Box sx={{ px: 3, pb: 3 }}>
             <TabPanel value={tabValue} index={0}>
               <Grid container spacing={3}>
-                {/* Device Image Select & Upload Section */}
-                <Grid item xs={12}>
-                  <Paper elevation={0} sx={{ p: 3, border: '2px dashed #fab700', borderRadius: '16px', bgcolor: '#fffdf5', textAlign: 'center' }}>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#1a1a1a', mb: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-                      <CloudUploadRoundedIcon sx={{ color: '#fab700' }} /> Product Image (Select from Device)
-                    </Typography>
-
-                    {formData.featuredImage ? (
-                      <Box sx={{ my: 2, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                        <img 
-                          src={formData.featuredImage} 
-                          alt="Selected Product" 
-                          style={{ maxWidth: '100%', maxHeight: 180, borderRadius: '12px', objectFit: 'contain', border: '1px solid #eee', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }} 
-                        />
-                        <Chip 
-                          label={`Image Ready (${formData.featuredImage.slice(0, 35)}...)`} 
-                          size="small" 
-                          onDelete={() => setFormData(prev => ({ ...prev, featuredImage: '' }))}
-                          sx={{ mt: 1.5, bgcolor: '#fff', fontWeight: 700, borderColor: '#fab700' }}
-                          variant="outlined"
-                        />
-                      </Box>
-                    ) : (
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontWeight: 500 }}>
-                        Click below to choose an image from your computer or mobile phone.
-                      </Typography>
-                    )}
-
-                    <Button
-                      variant="contained"
-                      component="label"
-                      startIcon={<CloudUploadRoundedIcon />}
-                      sx={{
-                        bgcolor: '#fab700',
-                        color: '#1a1a1a',
-                        px: 4, py: 1.5,
-                        borderRadius: '12px',
-                        fontWeight: 800,
-                        fontSize: '0.95rem',
-                        textTransform: 'none',
-                        boxShadow: '0 4px 12px rgba(250, 183, 0, 0.3)',
-                        '&:hover': { bgcolor: '#e5a700' }
-                      }}
-                    >
-                      {formData.featuredImage ? 'Change Image from Device' : 'Select Image from Device'}
-                      <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
-                    </Button>
-                  </Paper>
-                </Grid>
-
                 <Grid item xs={12} sm={4}>
                   <TextField 
                     fullWidth 
@@ -361,9 +311,59 @@ export default function AdminProducts() {
             </TabPanel>
             <TabPanel value={tabValue} index={2}>
               <Grid container spacing={3}>
+                {/* 1. Device Image Upload Section */}
+                <Grid item xs={12}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1, color: '#1a1a1a', display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <CloudUploadRoundedIcon sx={{ color: '#fab700' }} /> 1. Select & Upload Image from Device:
+                  </Typography>
+                  <Paper elevation={0} sx={{ p: 3, border: '2px dashed #fab700', borderRadius: '16px', bgcolor: '#fffdf5', textAlign: 'center' }}>
+                    {formData.featuredImage ? (
+                      <Box sx={{ mb: 2, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                        <img 
+                          src={formData.featuredImage} 
+                          alt="Selected Product" 
+                          style={{ maxWidth: '100%', maxHeight: 180, borderRadius: '12px', objectFit: 'contain', border: '1px solid #eee', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }} 
+                        />
+                        <Chip 
+                          label={`Selected: ${formData.featuredImage.slice(0, 40)}...`} 
+                          size="small" 
+                          onDelete={() => setFormData(prev => ({ ...prev, featuredImage: '' }))}
+                          sx={{ mt: 1.5, bgcolor: '#fff', fontWeight: 700, borderColor: '#fab700' }}
+                          variant="outlined"
+                        />
+                      </Box>
+                    ) : (
+                      <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontWeight: 500 }}>
+                        Click below to select an image from your computer or mobile phone.
+                      </Typography>
+                    )}
+
+                    <Button
+                      variant="contained"
+                      component="label"
+                      startIcon={<CloudUploadRoundedIcon />}
+                      sx={{
+                        bgcolor: '#fab700',
+                        color: '#1a1a1a',
+                        px: 4, py: 1.5,
+                        borderRadius: '12px',
+                        fontWeight: 800,
+                        fontSize: '0.95rem',
+                        textTransform: 'none',
+                        boxShadow: '0 4px 12px rgba(250, 183, 0, 0.3)',
+                        '&:hover': { bgcolor: '#e5a700' }
+                      }}
+                    >
+                      {formData.featuredImage ? 'Change Image from Device' : 'Select Image from Device'}
+                      <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
+                    </Button>
+                  </Paper>
+                </Grid>
+
+                {/* 2. Existing Server Image Path Selector */}
                 <Grid item xs={12}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: '#1a1a1a' }}>
-                    1. Select Image Path from Server:
+                    2. Or Pick Existing Image Path from Server:
                   </Typography>
                   <Autocomplete
                     options={existingImages}
@@ -387,7 +387,7 @@ export default function AdminProducts() {
                 {existingImages.length > 0 && (
                   <Grid item xs={12}>
                     <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}>
-                      Or click an image path from gallery below:
+                      Or click an image thumbnail below:
                     </Typography>
                     <Box sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 1 }}>
                       {existingImages.map((imgPath) => (
@@ -417,60 +417,6 @@ export default function AdminProducts() {
                   </Grid>
                 )}
 
-                <Grid item xs={12}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: '#1a1a1a' }}>
-                    2. Or Enter Custom Path / URL:
-                  </Typography>
-                  <TextField 
-                    fullWidth 
-                    label="Image URL or Path" 
-                    value={formData.featuredImage || ''} 
-                    onChange={(e) => setFormData({...formData, featuredImage: e.target.value})} 
-                    placeholder="e.g. /images/product/ard-coco-oil.png or paste any image URL"
-                    helperText="Selected or uploaded path will automatically populate here"
-                  />
-                </Grid>
-
-                <Grid item xs={12}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: '#1a1a1a' }}>
-                    3. Or Upload New File from Device:
-                  </Typography>
-                  <Box sx={{ p: 3, border: '2px dashed #ccc', borderRadius: '16px', textAlign: 'center', bgcolor: '#fafafa' }}>
-                    {formData.featuredImage ? (
-                      <Box sx={{ mb: 2 }}>
-                        <img 
-                          src={formData.featuredImage} 
-                          alt="Product Preview" 
-                          style={{ maxWidth: '100%', maxHeight: 180, borderRadius: '12px', objectFit: 'contain', boxShadow: '0 8px 20px rgba(0,0,0,0.1)' }} 
-                        />
-                        <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1, fontWeight: 600 }}>
-                          Active Path: {formData.featuredImage.slice(0, 50)}...
-                        </Typography>
-                      </Box>
-                    ) : (
-                      <Typography color="text.secondary" sx={{ mb: 2, fontWeight: 500 }}>
-                        No product image selected yet
-                      </Typography>
-                    )}
-                    <Button 
-                      variant="contained" 
-                      component="label" 
-                      sx={{ 
-                        textTransform: 'none', 
-                        fontWeight: 700, 
-                        borderRadius: '12px', 
-                        bgcolor: '#fab700', 
-                        color: '#1a1a1a', 
-                        px: 4, py: 1.5, 
-                        fontSize: '1rem',
-                        '&:hover': { bgcolor: '#e5a700' } 
-                      }}
-                    >
-                      📁 Choose File from Device
-                      <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
-                    </Button>
-                  </Box>
-                </Grid>
               </Grid>
             </TabPanel>
           </Box>
