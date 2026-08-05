@@ -15,7 +15,6 @@ import FeaturedProducts from "@/components/Home/FeaturedProducts";
 import HealthBenefits from "@/components/Home/HealthBenefits";
 import ComparisonTable from "@/components/Home/ComparisonTable";
 import VideoBanner from "@/components/Home/VideoBanner";
-import RecipeSection from "@/components/Home/RecipeSection";
 import FarmStory from "@/components/Home/FarmStory";
 import Testimonials from "@/components/Home/Testimonials";
 
@@ -39,7 +38,6 @@ function HomePage({ data, layoutData, product }) {
       <HealthBenefits />
       <ComparisonTable />
       <VideoBanner />
-      <RecipeSection />
       <FarmStory />
       <Testimonials />
     </Layout>
