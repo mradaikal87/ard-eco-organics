@@ -30,6 +30,7 @@ export default function AdminProducts() {
   const [isEditing, setIsEditing] = useState(false);
   const [currentFilePath, setCurrentFilePath] = useState(null);
   const [saveError, setSaveError] = useState('');
+  const [saveSuccess, setSaveSuccess] = useState('');
   const [uploadStatus, setUploadStatus] = useState('idle'); // idle | uploading | success | error
   const [uploadError, setUploadError] = useState('');
 
@@ -83,6 +84,7 @@ export default function AdminProducts() {
     setCurrentFilePath(null);
     setTabValue(0);
     setSaveError('');
+    setSaveSuccess('');
     setUploadStatus('idle');
     setUploadError('');
     setModalOpen(true);
@@ -104,6 +106,7 @@ export default function AdminProducts() {
     setCurrentFilePath(p.filePath);
     setTabValue(0);
     setSaveError('');
+    setSaveSuccess('');
     setUploadStatus('idle');
     setUploadError('');
     setModalOpen(true);
@@ -168,6 +171,7 @@ export default function AdminProducts() {
 
   const handleSaveProduct = async () => {
     setSaveError('');
+    setSaveSuccess('');
 
     // Guard: prevent saving a base64 data URL into the markdown file
     if (formData.featuredImage && formData.featuredImage.startsWith('data:')) {
@@ -201,8 +205,13 @@ export default function AdminProducts() {
       }
 
       if (res.ok) {
-        setModalOpen(false);
+        const data = await res.json().catch(() => ({}));
+        setSaveSuccess(data.message || 'Saved successfully. Changes will appear on the live site after the automatic redeploy (~1 minute).');
         fetchProducts();
+        setTimeout(() => {
+          setModalOpen(false);
+          setSaveSuccess('');
+        }, 2000);
       } else {
         const errData = await res.json();
         setSaveError(errData.message || 'Failed to save product. Please try again.');
@@ -481,6 +490,11 @@ export default function AdminProducts() {
           {saveError && (
             <Typography variant="body2" sx={{ color: '#f44336', fontWeight: 600, textAlign: 'center', px: 2 }}>
               {saveError}
+            </Typography>
+          )}
+          {saveSuccess && (
+            <Typography variant="body2" sx={{ color: '#2e7d32', fontWeight: 600, textAlign: 'center', px: 2 }}>
+              ✅ {saveSuccess}
             </Typography>
           )}
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
