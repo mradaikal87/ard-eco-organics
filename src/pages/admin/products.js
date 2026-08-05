@@ -29,6 +29,9 @@ export default function AdminProducts() {
   const [tabValue, setTabValue] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
   const [currentFilePath, setCurrentFilePath] = useState(null);
+  const [saveError, setSaveError] = useState('');
+  const [uploadStatus, setUploadStatus] = useState('idle'); // idle | uploading | success | error
+  const [uploadError, setUploadError] = useState('');
 
   const [formData, setFormData] = useState({
     title: '', slug: '', category: 'coconut', mrp: '', price: '', stock: '', weight: '', content: '', featuredImage: ''
@@ -79,6 +82,9 @@ export default function AdminProducts() {
     setIsEditing(false);
     setCurrentFilePath(null);
     setTabValue(0);
+    setSaveError('');
+    setUploadStatus('idle');
+    setUploadError('');
     setModalOpen(true);
   };
 
@@ -97,6 +103,9 @@ export default function AdminProducts() {
     setIsEditing(true);
     setCurrentFilePath(p.filePath);
     setTabValue(0);
+    setSaveError('');
+    setUploadStatus('idle');
+    setUploadError('');
     setModalOpen(true);
   };
 
@@ -104,16 +113,14 @@ export default function AdminProducts() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // 1. Instant Data URL conversion for reliable client-side preview & saving
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      if (event.target?.result) {
-        setFormData((prev) => ({ ...prev, featuredImage: event.target.result }));
-      }
-    };
-    reader.readAsDataURL(file);
+    setUploadStatus('uploading');
+    setUploadError('');
 
-    // 2. Attempt server storage upload
+    // Show a local preview immediately using a temporary object URL
+    const previewUrl = URL.createObjectURL(file);
+    setFormData((prev) => ({ ...prev, _previewUrl: previewUrl }));
+
+    // Upload the file to Cloudinary via our API
     const formDataUpload = new FormData();
     formDataUpload.append('image', file);
 
@@ -123,16 +130,25 @@ export default function AdminProducts() {
         body: formDataUpload,
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        if (data.imageUrl) {
-          setFormData((prev) => ({ ...prev, featuredImage: data.imageUrl }));
-        }
+      const data = await res.json();
+
+      if (res.ok && data.imageUrl) {
+        // Save the Cloudinary CDN URL as the featured image
+        setFormData((prev) => ({ ...prev, featuredImage: data.imageUrl, _previewUrl: undefined }));
+        setUploadStatus('success');
+      } else {
+        setUploadStatus('error');
+        setUploadError(data.error || 'Upload failed. Please try again.');
+        // Clear the preview since upload failed
+        setFormData((prev) => ({ ...prev, _previewUrl: undefined }));
       }
     } catch (error) {
-      console.warn("Server upload notice (using Data URL):", error);
+      setUploadStatus('error');
+      setUploadError('Network error during upload. Check your connection.');
+      setFormData((prev) => ({ ...prev, _previewUrl: undefined }));
     } finally {
       e.target.value = '';
+      URL.revokeObjectURL(previewUrl);
     }
   };
 
@@ -151,27 +167,49 @@ export default function AdminProducts() {
   };
 
   const handleSaveProduct = async () => {
+    setSaveError('');
+
+    // Guard: prevent saving a base64 data URL into the markdown file
+    if (formData.featuredImage && formData.featuredImage.startsWith('data:')) {
+      setSaveError('⚠️ Image upload is still in progress or failed. Please wait for the upload to complete or pick an existing image before saving.');
+      return;
+    }
+
+    // Guard: if upload is in progress, wait
+    if (uploadStatus === 'uploading') {
+      setSaveError('⏳ Image is still uploading. Please wait before saving.');
+      return;
+    }
+
     try {
       let res;
+      const dataToSave = { ...formData };
+      delete dataToSave._previewUrl; // Remove temp preview field
+
       if (isEditing) {
         res = await fetch('/api/admin/products', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ filePath: currentFilePath, updatedData: formData })
+          body: JSON.stringify({ filePath: currentFilePath, updatedData: dataToSave })
         });
       } else {
         res = await fetch('/api/admin/products', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
+          body: JSON.stringify(dataToSave)
         });
       }
+
       if (res.ok) {
         setModalOpen(false);
         fetchProducts();
+      } else {
+        const errData = await res.json();
+        setSaveError(errData.message || 'Failed to save product. Please try again.');
       }
     } catch (error) {
       console.error("Error saving product:", error);
+      setSaveError('Network error. Please check your connection and try again.');
     }
   };
 
@@ -314,33 +352,50 @@ export default function AdminProducts() {
                 {/* 1. Device Image Upload Section */}
                 <Grid item xs={12}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1, color: '#1a1a1a', display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <CloudUploadRoundedIcon sx={{ color: '#fab700' }} /> 1. Select & Upload Image from Device:
+                    <CloudUploadRoundedIcon sx={{ color: '#fab700' }} /> 1. Upload Image to Cloud (Cloudinary):
                   </Typography>
-                  <Paper elevation={0} sx={{ p: 3, border: '2px dashed #fab700', borderRadius: '16px', bgcolor: '#fffdf5', textAlign: 'center' }}>
-                    {formData.featuredImage ? (
+                  <Paper elevation={0} sx={{ p: 3, border: `2px dashed ${uploadStatus === 'error' ? '#f44336' : uploadStatus === 'success' ? '#4caf50' : '#fab700'}`, borderRadius: '16px', bgcolor: '#fffdf5', textAlign: 'center' }}>
+                    {/* Status messages */}
+                    {uploadStatus === 'uploading' && (
+                      <Typography variant="body2" sx={{ mb: 2, color: '#fab700', fontWeight: 700 }}>⏳ Uploading image to cloud... please wait.</Typography>
+                    )}
+                    {uploadStatus === 'success' && (
+                      <Typography variant="body2" sx={{ mb: 2, color: '#4caf50', fontWeight: 700 }}>✅ Image uploaded to Cloudinary successfully!</Typography>
+                    )}
+                    {uploadStatus === 'error' && (
+                      <Typography variant="body2" sx={{ mb: 2, color: '#f44336', fontWeight: 700 }}>❌ {uploadError}</Typography>
+                    )}
+
+                    {/* Preview */}
+                    {(formData.featuredImage || formData._previewUrl) && (
                       <Box sx={{ mb: 2, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                         <img 
-                          src={formData.featuredImage} 
+                          src={formData._previewUrl || formData.featuredImage} 
                           alt="Selected Product" 
-                          style={{ maxWidth: '100%', maxHeight: 180, borderRadius: '12px', objectFit: 'contain', border: '1px solid #eee', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }} 
+                          style={{ maxWidth: '100%', maxHeight: 180, borderRadius: '12px', objectFit: 'contain', border: '1px solid #eee', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', opacity: uploadStatus === 'uploading' ? 0.5 : 1 }} 
                         />
-                        <Chip 
-                          label={`Selected: ${formData.featuredImage.slice(0, 40)}...`} 
-                          size="small" 
-                          onDelete={() => setFormData(prev => ({ ...prev, featuredImage: '' }))}
-                          sx={{ mt: 1.5, bgcolor: '#fff', fontWeight: 700, borderColor: '#fab700' }}
-                          variant="outlined"
-                        />
+                        {formData.featuredImage && !formData.featuredImage.startsWith('data:') && (
+                          <Chip 
+                            label={formData.featuredImage.includes('cloudinary') ? '☁️ Cloudinary: ' + formData.featuredImage.split('/').pop() : formData.featuredImage.slice(0, 45) + '...'} 
+                            size="small" 
+                            onDelete={() => { setFormData(prev => ({ ...prev, featuredImage: '', _previewUrl: undefined })); setUploadStatus('idle'); }}
+                            sx={{ mt: 1.5, bgcolor: '#fff', fontWeight: 700, borderColor: '#4caf50', color: '#2e7d32' }}
+                            variant="outlined"
+                          />
+                        )}
                       </Box>
-                    ) : (
+                    )}
+
+                    {!formData.featuredImage && !formData._previewUrl && uploadStatus === 'idle' && (
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontWeight: 500 }}>
-                        Click below to select an image from your computer or mobile phone.
+                        Select an image — it will be uploaded to Cloudinary automatically.
                       </Typography>
                     )}
 
                     <Button
                       variant="contained"
                       component="label"
+                      disabled={uploadStatus === 'uploading'}
                       startIcon={<CloudUploadRoundedIcon />}
                       sx={{
                         bgcolor: '#fab700',
@@ -351,10 +406,11 @@ export default function AdminProducts() {
                         fontSize: '0.95rem',
                         textTransform: 'none',
                         boxShadow: '0 4px 12px rgba(250, 183, 0, 0.3)',
-                        '&:hover': { bgcolor: '#e5a700' }
+                        '&:hover': { bgcolor: '#e5a700' },
+                        '&:disabled': { bgcolor: '#ccc' }
                       }}
                     >
-                      {formData.featuredImage ? 'Change Image from Device' : 'Select Image from Device'}
+                      {uploadStatus === 'uploading' ? 'Uploading...' : (formData.featuredImage ? 'Change Image' : 'Select Image from Device')}
                       <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
                     </Button>
                   </Paper>
@@ -421,11 +477,23 @@ export default function AdminProducts() {
             </TabPanel>
           </Box>
         </DialogContent>
-        <DialogActions sx={{ p: 3, borderTop: '1px solid #eee' }}>
-          <Button onClick={() => setModalOpen(false)} sx={{ color: '#666', fontWeight: 600 }}>Cancel</Button>
-          <Button onClick={handleSaveProduct} variant="contained" sx={{ bgcolor: '#1a1a1a', borderRadius: '8px' }}>
-            {isEditing ? 'Update Product' : 'Save Product'}
-          </Button>
+        <DialogActions sx={{ p: 3, borderTop: '1px solid #eee', flexDirection: 'column', alignItems: 'stretch', gap: 1 }}>
+          {saveError && (
+            <Typography variant="body2" sx={{ color: '#f44336', fontWeight: 600, textAlign: 'center', px: 2 }}>
+              {saveError}
+            </Typography>
+          )}
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+            <Button onClick={() => setModalOpen(false)} sx={{ color: '#666', fontWeight: 600 }}>Cancel</Button>
+            <Button 
+              onClick={handleSaveProduct} 
+              variant="contained" 
+              disabled={uploadStatus === 'uploading'}
+              sx={{ bgcolor: '#1a1a1a', borderRadius: '8px', '&:disabled': { bgcolor: '#999' } }}
+            >
+              {isEditing ? 'Update Product' : 'Save Product'}
+            </Button>
+          </Box>
         </DialogActions>
       </Dialog>
     </AdminLayout>
