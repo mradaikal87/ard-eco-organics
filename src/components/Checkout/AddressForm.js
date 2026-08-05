@@ -468,7 +468,7 @@ const AddressForm = ({ initialData, onSubmit }) => {
             Email: {pendingValues?.email || ""}
           </Typography>
 
-          <Alert
+          {/* <Alert
             severity="success"
             sx={{
               mb: 2,
@@ -491,8 +491,8 @@ const AddressForm = ({ initialData, onSubmit }) => {
             >
               {serverOtp || "123456"}
             </Typography>
-          </Alert>
-
+          </Alert> */}
+          {/* 
           {!otpSuccess && (
             <Button
               size="small"
@@ -514,7 +514,7 @@ const AddressForm = ({ initialData, onSubmit }) => {
             >
               ⚡ Auto-Fill Code ({serverOtp || "123456"})
             </Button>
-          )}
+          )} */}
 
           {otpError && (
             <Alert
