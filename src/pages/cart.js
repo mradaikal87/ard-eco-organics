@@ -42,11 +42,16 @@ export default function CartPage({ layoutData }) {
         <Container maxWidth="xl">
           <Typography
             variant="h3"
+            align="center"
             sx={{ fontWeight: 800, mb: 1, fontFamily: '"Outfit", sans-serif' }}
           >
             Shopping Cart
           </Typography>
-          <Typography variant="body1" sx={{ color: "text.secondary", mb: 6 }}>
+          <Typography
+            variant="body1"
+            align="center"
+            sx={{ color: "text.secondary", mb: 6 }}
+          >
             {cartItems?.length || 0} items in your cart
           </Typography>
 
