@@ -9,6 +9,7 @@ import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import CloudUploadRoundedIcon from '@mui/icons-material/CloudUploadRounded';
 import Head from 'next/head';
 
 function TabPanel(props) {
@@ -269,8 +270,67 @@ export default function AdminProducts() {
           <Box sx={{ px: 3, pb: 3 }}>
             <TabPanel value={tabValue} index={0}>
               <Grid container spacing={3}>
+                {/* Device Image Select & Upload Section */}
+                <Grid item xs={12}>
+                  <Paper elevation={0} sx={{ p: 3, border: '2px dashed #fab700', borderRadius: '16px', bgcolor: '#fffdf5', textAlign: 'center' }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#1a1a1a', mb: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+                      <CloudUploadRoundedIcon sx={{ color: '#fab700' }} /> Product Image (Select from Device)
+                    </Typography>
+
+                    {formData.featuredImage ? (
+                      <Box sx={{ my: 2, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                        <img 
+                          src={formData.featuredImage} 
+                          alt="Selected Product" 
+                          style={{ maxWidth: '100%', maxHeight: 180, borderRadius: '12px', objectFit: 'contain', border: '1px solid #eee', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }} 
+                        />
+                        <Chip 
+                          label={`Image Ready (${formData.featuredImage.slice(0, 35)}...)`} 
+                          size="small" 
+                          onDelete={() => setFormData(prev => ({ ...prev, featuredImage: '' }))}
+                          sx={{ mt: 1.5, bgcolor: '#fff', fontWeight: 700, borderColor: '#fab700' }}
+                          variant="outlined"
+                        />
+                      </Box>
+                    ) : (
+                      <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontWeight: 500 }}>
+                        Click below to choose an image from your computer or mobile phone.
+                      </Typography>
+                    )}
+
+                    <Button
+                      variant="contained"
+                      component="label"
+                      startIcon={<CloudUploadRoundedIcon />}
+                      sx={{
+                        bgcolor: '#fab700',
+                        color: '#1a1a1a',
+                        px: 4, py: 1.5,
+                        borderRadius: '12px',
+                        fontWeight: 800,
+                        fontSize: '0.95rem',
+                        textTransform: 'none',
+                        boxShadow: '0 4px 12px rgba(250, 183, 0, 0.3)',
+                        '&:hover': { bgcolor: '#e5a700' }
+                      }}
+                    >
+                      {formData.featuredImage ? 'Change Image from Device' : 'Select Image from Device'}
+                      <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
+                    </Button>
+                  </Paper>
+                </Grid>
+
                 <Grid item xs={12} sm={4}>
-                  <TextField fullWidth label="Product Title" value={formData.title} onChange={(e) => setFormData({...formData, title: e.target.value})} />
+                  <TextField 
+                    fullWidth 
+                    label="Product Title" 
+                    value={formData.title} 
+                    onChange={(e) => {
+                      const newTitle = e.target.value;
+                      const autoSlug = newTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+                      setFormData(prev => ({ ...prev, title: newTitle, slug: isEditing ? prev.slug : autoSlug }));
+                    }} 
+                  />
                 </Grid>
                 <Grid item xs={12} sm={4}>
                   <TextField fullWidth label="URL Slug" value={formData.slug} onChange={(e) => setFormData({...formData, slug: e.target.value})} />
