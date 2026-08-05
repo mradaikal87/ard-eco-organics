@@ -2,6 +2,92 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 
+const GITHUB_REPO = process.env.GITHUB_REPO || 'mradaikal87/ard-eco-organics';
+const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
+
+// Storage mode:
+// - 'github': production — commits markdown changes back to the repo so Vercel
+//   redeploys with the updates (serverless filesystem is read-only).
+// - 'local':  development — writes directly to src/_product on the local machine.
+function storageMode() {
+  if (process.env.GITHUB_TOKEN) return 'github';
+  if (process.env.NODE_ENV !== 'production') return 'local';
+  return null;
+}
+
+// Convert a local file path (e.g. "\src/_product/Coconut Oil/x.md") to a
+// repo-relative path (e.g. "src/_product/Coconut Oil/x.md")
+function toRepoPath(p) {
+  return String(p || '').replace(/\\/g, '/').replace(/^\/+/, '');
+}
+
+// URL-encode each path segment, preserving "/" separators
+function encodePath(p) {
+  return p
+    .split('/')
+    .map((seg) => encodeURIComponent(seg))
+    .join('/');
+}
+
+async function githubFetch(apiPath, options) {
+  const method = (options && options.method) || 'GET';
+  const refQuery = method === 'GET' ? `?ref=${GITHUB_BRANCH}` : '';
+  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${encodePath(toRepoPath(apiPath))}${refQuery}`;
+  const res = await fetch(url, {
+    method,
+    headers: {
+      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/vnd.github+json',
+    },
+    body: options && options.body ? JSON.stringify(options.body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  return { res, data };
+}
+
+async function getFileSha(repoPath) {
+  const { res, data } = await githubFetch(repoPath);
+  if (res.ok && data.sha) return data.sha;
+  return null;
+}
+
+async function getFileContent(repoPath) {
+  const { res, data } = await githubFetch(repoPath);
+  if (res.ok && data.content) {
+    return Buffer.from(data.content, 'base64').toString('utf8');
+  }
+  return null;
+}
+
+async function commitFile(repoPath, content, message) {
+  const sha = await getFileSha(repoPath);
+  const body = {
+    message,
+    content: Buffer.from(content, 'utf8').toString('base64'),
+    branch: GITHUB_BRANCH,
+  };
+  if (sha) body.sha = sha;
+
+  const { res, data } = await githubFetch(repoPath, { method: 'PUT', body });
+  if (!res.ok) {
+    throw new Error(data.message || 'GitHub commit failed');
+  }
+}
+
+async function deleteFile(repoPath, message) {
+  const sha = await getFileSha(repoPath);
+  if (!sha) return;
+
+  const { res, data } = await githubFetch(repoPath, {
+    method: 'DELETE',
+    body: { message, sha, branch: GITHUB_BRANCH },
+  });
+  if (!res.ok) {
+    throw new Error(data.message || 'GitHub delete failed');
+  }
+}
+
 // Helper function to recursively read files
 function getAllFiles(dirPath, arrayOfFiles) {
   const files = fs.readdirSync(dirPath);
@@ -16,7 +102,7 @@ function getAllFiles(dirPath, arrayOfFiles) {
   return arrayOfFiles;
 }
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
   const productsDir = path.join(process.cwd(), 'src/_product');
 
   if (req.method === 'GET') {
@@ -31,7 +117,7 @@ export default function handler(req, res) {
         const { data } = matter(fileContent);
         return {
           ...data,
-          filePath: file.replace(process.cwd(), '')
+          filePath: toRepoPath(file.replace(process.cwd(), ''))
         };
       });
 
@@ -42,51 +128,78 @@ export default function handler(req, res) {
     }
   }
 
+  const mode = storageMode();
+  if (!mode) {
+    return res.status(500).json({
+      message: 'GITHUB_TOKEN is not configured. Add GITHUB_TOKEN to your .env.local and Vercel environment variables so product changes can be committed to the repository.',
+    });
+  }
+
   if (req.method === 'PUT') {
     try {
       const { filePath, updatedData } = req.body;
-      const absolutePath = path.join(process.cwd(), filePath);
-      
-      if (!fs.existsSync(absolutePath)) {
-        return res.status(404).json({ message: 'Product file not found' });
+      const repoPath = toRepoPath(filePath);
+
+      let fileContent;
+      let absolutePath; // hoisted so it's accessible in both read & write blocks
+
+      if (mode === 'github') {
+        fileContent = await getFileContent(repoPath);
+        if (fileContent === null) {
+          return res.status(404).json({ message: 'Product file not found in repository' });
+        }
+      } else {
+        absolutePath = path.join(process.cwd(), repoPath);
+        if (!fs.existsSync(absolutePath)) {
+          return res.status(404).json({ message: 'Product file not found' });
+        }
+        fileContent = fs.readFileSync(absolutePath, 'utf8');
       }
 
-      const fileContent = fs.readFileSync(absolutePath, 'utf8');
       const { data, content } = matter(fileContent);
-      
+
       const newFrontmatter = { ...data, ...updatedData };
       if (newFrontmatter.featuredImage) {
         delete newFrontmatter.image;
       }
       const newFileContent = matter.stringify(content, newFrontmatter);
-      
-      fs.writeFileSync(absolutePath, newFileContent, 'utf8');
+
+      if (mode === 'github') {
+        await commitFile(repoPath, newFileContent, `Update product: ${repoPath.split('/').pop()}`);
+      } else {
+        fs.writeFileSync(absolutePath, newFileContent, 'utf8');
+      }
       return res.status(200).json({ success: true, message: 'Product updated' });
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ message: 'Error updating product' });
+      return res.status(500).json({ message: `Error updating product: ${error.message}` });
     }
   }
-  
+
   if (req.method === 'POST') {
       try {
         const { slug, category, ...rest } = req.body;
-        // Default to coconut category if not provided
         const cat = category || 'coconut';
+        const fileName = `${slug || Date.now()}.md`;
         const dirPath = path.join(productsDir, cat);
-        
-        if (!fs.existsSync(dirPath)) {
-          fs.mkdirSync(dirPath, { recursive: true });
-        }
-        
-        const absolutePath = path.join(dirPath, `${slug || Date.now()}.md`);
+        const repoPath = `src/_product/${cat}/${fileName}`;
+
         const productData = { category: cat, slug, ...rest };
         const fileContent = matter.stringify('', productData);
-        fs.writeFileSync(absolutePath, fileContent, 'utf8');
-        
+
+        if (mode === 'github') {
+          await commitFile(repoPath, fileContent, `Add product: ${fileName}`);
+        } else {
+          if (!fs.existsSync(dirPath)) {
+            fs.mkdirSync(dirPath, { recursive: true });
+          }
+          fs.writeFileSync(path.join(dirPath, fileName), fileContent, 'utf8');
+        }
+
         return res.status(201).json({ success: true, message: 'Product added' });
       } catch (error) {
-          return res.status(500).json({ message: 'Error adding product' });
+          console.error(error);
+          return res.status(500).json({ message: `Error adding product: ${error.message}` });
       }
   }
 
@@ -96,18 +209,22 @@ export default function handler(req, res) {
       if (!filePath) {
         return res.status(400).json({ message: 'filePath is required' });
       }
-      
-      const absolutePath = path.join(process.cwd(), filePath);
-      
-      if (!fs.existsSync(absolutePath)) {
-        return res.status(404).json({ message: 'Product file not found' });
-      }
 
-      fs.unlinkSync(absolutePath);
+      const repoPath = toRepoPath(filePath);
+      const absolutePath = path.join(process.cwd(), repoPath);
+
+      if (mode === 'github') {
+        await deleteFile(repoPath, `Delete product: ${repoPath.split('/').pop()}`);
+      } else {
+        if (!fs.existsSync(absolutePath)) {
+          return res.status(404).json({ message: 'Product file not found' });
+        }
+        fs.unlinkSync(absolutePath);
+      }
       return res.status(200).json({ success: true, message: 'Product deleted' });
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ message: 'Error deleting product' });
+      return res.status(500).json({ message: `Error deleting product: ${error.message}` });
     }
   }
 
