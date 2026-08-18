@@ -7,8 +7,9 @@ metaDescription: >-
   chemicals, preservatives, and artificial additives.
 metaKeyword: 'coconut oil, 250 ml, pure, wood pressed, chekku'
 sem: false
-Title: Premium Wood Pressed Coconut Oil (Chekku Oil)
+Title: 250 ml Premium Wood Pressed Coconut Oil (Chekku Oil)
 weight: 250 ml
+sortOrder: 1
 longDescription: >-
   100% pure wood-pressed (Chekku) coconut oil extracted using the traditional
   wooden press method from premium coconuts. Naturally rich in aroma and
@@ -20,7 +21,7 @@ slug: 250ml-coconut-oil
 tag: coconut oil
 featuredImage: >-
   https://res.cloudinary.com/kvhhpom0/image/upload/v1785954349/ard-products/j6y89px2lu8ohofen3zr.png
-title: Premium Wood Pressed Coconut Oil (Chekku Oil)
+title: 250 ml Premium Wood Pressed Coconut Oil (Chekku Oil)
 stock: '100'
 category: Coconut Oil
 content: >-
