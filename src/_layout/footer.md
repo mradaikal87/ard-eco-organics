@@ -7,10 +7,6 @@ columns:
     links:
       - label: "About Us"
         url: "/about-us"
-      - label: "Blog"
-        url: "#"
-      - label: "Careers"
-        url: "#"
   - title: "Shop"
     links:
       - label: "Coconut Oil"
@@ -26,20 +22,13 @@ columns:
       - label: "Contact Us"
         url: "/contact"
       - label: "Shipping Policy"
-        url: "#"
+        url: "/shipping-policy"
       - label: "Returns & Refunds"
-        url: "#"
+        url: "/returns-refunds"
       - label: "FAQs"
         url: "/contact"
 contact:
   address: "Thirumanamedu, Trichy, Tamil Nadu 621218"
   phone: "+91 9790520023"
   email: "ardecoorganics@gmail.com"
-socials:
-  - name: "Facebook"
-    url: "#"
-  - name: "Instagram"
-    url: "#"
-  - name: "YouTube"
-    url: "#"
 ---
