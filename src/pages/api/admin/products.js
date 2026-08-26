@@ -14,7 +14,8 @@ const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
 // - 'local':   development                  — writes directly to local filesystem.
 function storageMode() {
   if (process.env.NODE_ENV !== 'production') return 'local';
-  if (process.env.GITHUB_TOKEN) return 'github';
+  const ghToken = process.env.GITHUB_TOKEN;
+  if (ghToken && !ghToken.includes('your_') && ghToken.trim() !== '') return 'github';
   if (process.env.MONGODB_URI) return 'mongodb';
   return null;
 }
