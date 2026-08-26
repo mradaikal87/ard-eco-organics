@@ -13,11 +13,15 @@ const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
 // - 'mongodb': production with MONGODB_URI  — saves updates to MongoDB (no token needed).
 // - 'local':   development                  — writes directly to local filesystem.
 function storageMode() {
+  // In development, write directly to local filesystem
   if (process.env.NODE_ENV !== 'production') return 'local';
-  const ghToken = process.env.GITHUB_TOKEN;
-  const hasValidToken = ghToken && !ghToken.includes('your_') && !ghToken.startsWith('ghp_your') && ghToken.trim().length > 10;
-  if (hasValidToken) return 'github';
+  // In production on Vercel (read-only filesystem):
+  // Always prefer MongoDB — it's the most reliable option on serverless
   if (process.env.MONGODB_URI) return 'mongodb';
+  // Fall back to GitHub only if MongoDB is not available
+  const ghToken = process.env.GITHUB_TOKEN || '';
+  const hasValidToken = ghToken.length > 10 && !ghToken.includes('your_');
+  if (hasValidToken) return 'github';
   return null;
 }
 
@@ -121,7 +125,12 @@ export default async function handler(req, res) {
     }
   }
 
-  const mode = storageMode();
+  // Last resort: if storageMode() returned null but MONGODB_URI exists, force mongodb
+  let mode = storageMode();
+  if (!mode && process.env.MONGODB_URI) {
+    mode = 'mongodb';
+    console.warn('[admin/products] storageMode was null but MONGODB_URI found — forcing mongodb mode');
+  }
   console.log('[admin/products] storageMode =', mode, '| NODE_ENV =', process.env.NODE_ENV, '| HAS_GITHUB_TOKEN =', !!process.env.GITHUB_TOKEN, '| HAS_MONGODB =', !!process.env.MONGODB_URI);
 
   if (!mode) {
@@ -130,6 +139,7 @@ export default async function handler(req, res) {
       message: `No storage configured. NODE_ENV=${process.env.NODE_ENV}. GITHUB_TOKEN present: ${!!ghToken} (length: ${ghToken.length}). MONGODB_URI present: ${!!process.env.MONGODB_URI}. Fix: add MONGODB_URI to Vercel environment variables.`,
     });
   }
+
 
   if (req.method === 'PUT') {
     try {
