@@ -15,7 +15,8 @@ const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
 function storageMode() {
   if (process.env.NODE_ENV !== 'production') return 'local';
   const ghToken = process.env.GITHUB_TOKEN;
-  if (ghToken && !ghToken.includes('your_') && ghToken.trim() !== '') return 'github';
+  const hasValidToken = ghToken && !ghToken.includes('your_') && !ghToken.startsWith('ghp_your') && ghToken.trim().length > 10;
+  if (hasValidToken) return 'github';
   if (process.env.MONGODB_URI) return 'mongodb';
   return null;
 }
@@ -121,6 +122,8 @@ export default async function handler(req, res) {
   }
 
   const mode = storageMode();
+  console.log('[admin/products] storageMode =', mode, '| NODE_ENV =', process.env.NODE_ENV, '| HAS_GITHUB_TOKEN =', !!process.env.GITHUB_TOKEN, '| HAS_MONGODB =', !!process.env.MONGODB_URI);
+
   if (!mode) {
     return res.status(500).json({
       message: 'No storage configured. Add GITHUB_TOKEN or MONGODB_URI to your Vercel environment variables.',
@@ -144,12 +147,13 @@ export default async function handler(req, res) {
         // Save the updated fields as an override in MongoDB
         await connectToDatabase();
         const slug = updatedData.slug || repoPath.split('/').pop().replace('.md', '');
+        const { content: bodyContent, ...frontmatterFields } = updatedData;
         await ProductOverride.findOneAndUpdate(
           { slug },
-          { ...updatedData, slug, filePath: repoPath },
+          { ...frontmatterFields, content: bodyContent || '', slug, filePath: repoPath },
           { upsert: true, new: true }
         );
-        return res.status(200).json({ success: true, message: 'Product updated in database' });
+        return res.status(200).json({ success: true, message: 'Product updated successfully!' });
       } else {
         absolutePath = path.join(process.cwd(), repoPath);
         if (!fs.existsSync(absolutePath)) {
@@ -187,22 +191,39 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST') {
       try {
-        const { slug, category, ...rest } = req.body;
+        const { slug, category, content: bodyContent, ...rest } = req.body;
         const cat = category || 'coconut';
-        const fileName = `${slug || Date.now()}.md`;
+        const safeSlug = slug || `product-${Date.now()}`;
+        const fileName = `${safeSlug}.md`;
         const dirPath = path.join(productsDir, cat);
         const repoPath = `src/_product/${cat}/${fileName}`;
 
-        const productData = { category: cat, slug, ...rest };
-        const fileContent = matter.stringify('', productData);
+        // Keep content in frontmatter for MongoDB, but use it as body for file modes
+        const frontmatterData = { category: cat, slug: safeSlug, ...rest };
+        const fileContent = matter.stringify(bodyContent || '', frontmatterData);
 
         if (mode === 'github') {
-          await commitFile(repoPath, fileContent, `Add product: ${fileName}`);
+          try {
+            await commitFile(repoPath, fileContent, `Add product: ${fileName}`);
+          } catch (ghError) {
+            // If GitHub fails (e.g. bad token), fall back to MongoDB if available
+            if (process.env.MONGODB_URI && (ghError.message.includes('credentials') || ghError.message.includes('Bad') || ghError.message.includes('401') || ghError.message.includes('403'))) {
+              console.warn('[admin/products] GitHub commit failed, falling back to MongoDB:', ghError.message);
+              await connectToDatabase();
+              await ProductOverride.findOneAndUpdate(
+                { slug: safeSlug },
+                { ...frontmatterData, content: bodyContent || '', filePath: repoPath },
+                { upsert: true, new: true }
+              );
+              return res.status(201).json({ success: true, message: 'Product saved to database (GitHub token issue — update GITHUB_TOKEN on Vercel for full repo sync).' });
+            }
+            throw ghError;
+          }
         } else if (mode === 'mongodb') {
           await connectToDatabase();
           await ProductOverride.findOneAndUpdate(
-            { slug: slug || fileName },
-            { ...productData, filePath: repoPath },
+            { slug: safeSlug },
+            { ...frontmatterData, content: bodyContent || '', filePath: repoPath },
             { upsert: true, new: true }
           );
         } else {
@@ -212,9 +233,9 @@ export default async function handler(req, res) {
           fs.writeFileSync(path.join(dirPath, fileName), fileContent, 'utf8');
         }
 
-        return res.status(201).json({ success: true, message: 'Product added' });
+        return res.status(201).json({ success: true, message: 'Product added successfully!' });
       } catch (error) {
-          console.error(error);
+          console.error('[admin/products POST] error:', error);
           return res.status(500).json({ message: `Error adding product: ${error.message}` });
       }
   }
