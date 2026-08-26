@@ -160,10 +160,17 @@ export default async function handler(req, res) {
       const { data, content } = matter(fileContent);
 
       const newFrontmatter = { ...data, ...updatedData };
+
+      let newMarkdownBody = content;
+      if (newFrontmatter.content !== undefined) {
+        newMarkdownBody = newFrontmatter.content;
+        delete newFrontmatter.content;
+      }
+
       if (newFrontmatter.featuredImage) {
         delete newFrontmatter.image;
       }
-      const newFileContent = matter.stringify(content, newFrontmatter);
+      const newFileContent = matter.stringify(newMarkdownBody, newFrontmatter);
 
       if (mode === 'github') {
         await commitFile(repoPath, newFileContent, `Update product: ${repoPath.split('/').pop()}`);
