@@ -125,8 +125,9 @@ export default async function handler(req, res) {
   console.log('[admin/products] storageMode =', mode, '| NODE_ENV =', process.env.NODE_ENV, '| HAS_GITHUB_TOKEN =', !!process.env.GITHUB_TOKEN, '| HAS_MONGODB =', !!process.env.MONGODB_URI);
 
   if (!mode) {
+    const ghToken = process.env.GITHUB_TOKEN || '';
     return res.status(500).json({
-      message: 'No storage configured. Add GITHUB_TOKEN or MONGODB_URI to your Vercel environment variables.',
+      message: `No storage configured. NODE_ENV=${process.env.NODE_ENV}. GITHUB_TOKEN present: ${!!ghToken} (length: ${ghToken.length}). MONGODB_URI present: ${!!process.env.MONGODB_URI}. Fix: add MONGODB_URI to Vercel environment variables.`,
     });
   }
 
