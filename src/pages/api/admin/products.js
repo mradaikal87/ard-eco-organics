@@ -13,8 +13,8 @@ const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
 // - 'mongodb': production with MONGODB_URI  — saves updates to MongoDB (no token needed).
 // - 'local':   development                  — writes directly to local filesystem.
 function storageMode() {
-  if (process.env.GITHUB_TOKEN) return 'github';
   if (process.env.NODE_ENV !== 'production') return 'local';
+  if (process.env.GITHUB_TOKEN) return 'github';
   if (process.env.MONGODB_URI) return 'mongodb';
   return null;
 }
