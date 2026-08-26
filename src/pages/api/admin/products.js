@@ -195,8 +195,8 @@ export default async function handler(req, res) {
       }
       return res.status(200).json({ success: true, message: 'Product updated' });
     } catch (error) {
-      console.error(error);
-      return res.status(500).json({ message: `Error updating product: ${error.message}` });
+      console.error('[PUT error]', error.name, error.message);
+      return res.status(500).json({ message: `Error updating product: [${error.name}] ${error.message}` });
     }
   }
 
@@ -246,8 +246,8 @@ export default async function handler(req, res) {
 
         return res.status(201).json({ success: true, message: 'Product added successfully!' });
       } catch (error) {
-          console.error('[admin/products POST] error:', error);
-          return res.status(500).json({ message: `Error adding product: ${error.message}` });
+          console.error('[POST error]', error.name, error.message);
+          return res.status(500).json({ message: `Error adding product: [${error.name}] ${error.message}` });
       }
   }
 
