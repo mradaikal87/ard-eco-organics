@@ -157,11 +157,26 @@ export default async function handler(req, res) {
       } else if (mode === 'mongodb') {
         // Save the updated fields as an override in MongoDB
         await connectToDatabase();
-        const slug = updatedData.slug || repoPath.split('/').pop().replace('.md', '');
+
+        // Determine the ORIGINAL slug (used as the lookup key).
+        // Priority: filePath-derived slug > updatedData.slug.
+        // We intentionally avoid using updatedData.slug as the lookup key
+        // because the user may have changed it in the form.
+        const slugFromPath = repoPath ? repoPath.split('/').pop().replace('.md', '') : '';
+        const lookupSlug = slugFromPath || updatedData.slug;
+
+        if (!lookupSlug) {
+          return res.status(400).json({ message: 'Cannot determine product slug. Please re-open the product and try again.' });
+        }
+
         const { content: bodyContent, ...frontmatterFields } = updatedData;
+        // If the user changed the slug, update it; otherwise keep the original
+        const newSlug = updatedData.slug || lookupSlug;
+        const newFilePath = repoPath || `src/_product/${frontmatterFields.category || 'coconut'}/${newSlug}.md`;
+
         await ProductOverride.findOneAndUpdate(
-          { slug },
-          { ...frontmatterFields, content: bodyContent || '', slug, filePath: repoPath },
+          { slug: lookupSlug },
+          { ...frontmatterFields, content: bodyContent || '', slug: newSlug, filePath: newFilePath },
           { upsert: true, new: true }
         );
         return res.status(200).json({ success: true, message: 'Product updated successfully!' });
