@@ -2,12 +2,19 @@ import { v2 as cloudinary } from 'cloudinary';
 import multer from 'multer';
 
 // Multer: memory storage — no disk writes, works on Vercel
-const upload = multer({ storage: multer.memoryStorage() });
+// 10MB file size limit
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
+});
 
 // Disable Next.js body parser so multer handles multipart
+// Raise the body size limit to 10MB to allow large image uploads
 export const config = {
   api: {
     bodyParser: false,
+    sizeLimit: '10mb',
+    responseLimit: false,
   },
 };
 
