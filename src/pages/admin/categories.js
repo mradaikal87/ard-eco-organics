@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { 
   Typography, Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, 
   InputBase, IconButton, Button, Dialog, DialogTitle, DialogContent, DialogActions,
-  TextField, Avatar
+  TextField, Avatar, FormControl, InputLabel, Select, MenuItem, Chip
 } from '@mui/material';
 import AdminLayout from '@/components/Admin/Layout/AdminLayout';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
@@ -18,7 +18,7 @@ export default function AdminCategories() {
   const [modalOpen, setModalOpen] = useState(false);
   
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({ name: '', image: '' });
+  const [formData, setFormData] = useState({ name: '', image: '', status: 'publish' });
   const [originalName, setOriginalName] = useState('');
 
   useEffect(() => {
@@ -45,14 +45,14 @@ export default function AdminCategories() {
   });
 
   const handleOpenModal = () => {
-    setFormData({ name: '', image: '' });
+    setFormData({ name: '', image: '', status: 'publish' });
     setIsEditing(false);
     setOriginalName('');
     setModalOpen(true);
   };
 
   const handleEdit = (c) => {
-    setFormData({ name: c.name, image: c.image || '' });
+    setFormData({ name: c.name, image: c.image || '', status: c.status || 'publish' });
     setIsEditing(true);
     setOriginalName(c.name);
     setModalOpen(true);
@@ -116,14 +116,15 @@ export default function AdminCategories() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ 
              name: originalName, 
-             image: formData.image 
+             image: formData.image,
+             status: formData.status
           })
         });
       } else {
         res = await fetch('/api/admin/categories', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: formData.name.trim(), image: formData.image })
+          body: JSON.stringify({ name: formData.name.trim(), image: formData.image, status: formData.status })
         });
       }
       
@@ -192,7 +193,15 @@ export default function AdminCategories() {
                       <Avatar src={c.image} variant="rounded" sx={{ width: 48, height: 48, borderRadius: '12px', bgcolor: '#f0f0f0' }}>
                         {!c.image && c.name.charAt(0).toUpperCase()}
                       </Avatar>
-                      <Typography sx={{ fontWeight: 600 }}>{c.name}</Typography>
+                      <Box>
+                        <Typography sx={{ fontWeight: 600 }}>{c.name}</Typography>
+                        <Chip 
+                          label={c.status === 'draft' ? 'Draft' : 'Published'} 
+                          size="small" 
+                          color={c.status === 'draft' ? 'default' : 'success'} 
+                          sx={{ height: 20, fontSize: '0.7rem', mt: 0.5 }} 
+                        />
+                      </Box>
                     </Box>
                   </TableCell>
                   <TableCell sx={{ color: '#666' }}>
@@ -226,6 +235,17 @@ export default function AdminCategories() {
             sx={{ mt: 1, mb: 3 }}
             disabled={isEditing}
           />
+          <FormControl fullWidth sx={{ mb: 3 }}>
+            <InputLabel>Status</InputLabel>
+            <Select
+              value={formData.status || 'publish'}
+              label="Status"
+              onChange={(e) => setFormData({...formData, status: e.target.value})}
+            >
+              <MenuItem value="publish">Publish</MenuItem>
+              <MenuItem value="draft">Draft</MenuItem>
+            </Select>
+          </FormControl>
           <Box sx={{ p: 2, border: '1px dashed #ccc', borderRadius: '12px', textAlign: 'center' }}>
             {formData.image ? (
               <Box sx={{ mb: 2 }}>

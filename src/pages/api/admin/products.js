@@ -117,7 +117,7 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     try {
-      const products = await getAllProducts();
+      const products = await getAllProducts({ includeDrafts: true });
       return res.status(200).json(products);
     } catch (error) {
       console.error(error);

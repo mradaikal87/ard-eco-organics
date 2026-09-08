@@ -33,8 +33,12 @@ function getActiveCategories() {
         if (data.category) {
           const catName = data.category.trim();
           const key = catName.toLowerCase();
+          const metaData = metaDataMap.get(key) || {};
+          if (metaData.status === 'draft') {
+            continue;
+          }
           if (!categoriesMap.has(key)) {
-            const metaImage = metaDataMap.get(key)?.image || null;
+            const metaImage = metaData.image || null;
             categoriesMap.set(key, {
               title: catName.charAt(0).toUpperCase() + catName.slice(1),
               desc: `Explore our premium ${catName} collection.`,

@@ -34,14 +34,17 @@ export default function AdminDashboard() {
     const monthlySales = {};
 
     data.forEach(order => {
-      rev += Number(order.amount);
-      if (order.status !== 'Delivered') pending++;
-      
-      const d = new Date(order.date);
-      const monthYear = d.toLocaleString('default', { month: 'short', year: 'numeric' });
-      
-      if (!monthlySales[monthYear]) monthlySales[monthYear] = 0;
-      monthlySales[monthYear] += Number(order.amount);
+      if (order.status !== 'Cancelled') {
+        rev += Number(order.amount);
+        
+        const d = new Date(order.date);
+        const monthYear = d.toLocaleString('default', { month: 'short', year: 'numeric' });
+        
+        if (!monthlySales[monthYear]) monthlySales[monthYear] = 0;
+        monthlySales[monthYear] += Number(order.amount);
+      }
+
+      if (order.status !== 'Delivered' && order.status !== 'Cancelled') pending++;
     });
 
     const cData = Object.keys(monthlySales).map(key => ({
@@ -66,7 +69,7 @@ export default function AdminDashboard() {
             Overview
           </Typography>
           <Typography color="text.secondary">
-            Here's what's happening with your store today.
+            Here&apos;s what&apos;s happening with your store today.
           </Typography>
         </Box>
       </Box>

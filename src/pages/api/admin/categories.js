@@ -15,6 +15,7 @@ export default function handler(req, res) {
       ).map(name => {
         let count = 0;
         let image = '';
+        let status = 'publish';
         try {
             const mdFiles = fs.readdirSync(path.join(productsDir, name)).filter(f => f.endsWith('.md'));
             count = mdFiles.length;
@@ -22,6 +23,7 @@ export default function handler(req, res) {
             if (fs.existsSync(metaPath)) {
                 const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
                 image = meta.image || '';
+                status = meta.status || 'publish';
             }
             if (!image && mdFiles.length > 0) {
                 const firstFile = path.join(productsDir, name, mdFiles[0]);
@@ -41,7 +43,8 @@ export default function handler(req, res) {
             id: name,
             name: name,
             count,
-            image
+            image,
+            status
         };
       });
       
@@ -63,9 +66,8 @@ export default function handler(req, res) {
       }
       
       fs.mkdirSync(dirPath, { recursive: true });
-      if (image) {
-          fs.writeFileSync(path.join(dirPath, '_meta.json'), JSON.stringify({ image }, null, 2), 'utf8');
-      }
+      const statusValue = req.body.status || 'publish';
+      fs.writeFileSync(path.join(dirPath, '_meta.json'), JSON.stringify({ image: image || '', status: statusValue }, null, 2), 'utf8');
       return res.status(201).json({ success: true, message: 'Category added' });
     } catch (error) {
       console.error(error);
@@ -90,6 +92,7 @@ export default function handler(req, res) {
       }
       
       if (image !== undefined) meta.image = image;
+      if (req.body.status !== undefined) meta.status = req.body.status;
       
       fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2), 'utf8');
       
