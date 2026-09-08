@@ -48,18 +48,20 @@ export default function ProductListingPage({ pageData, layoutData, products }) {
   useEffect(() => {
     const hash = router.asPath.split('#')[1];
     if (hash) {
-      // Convert hash back to Title Case category string dynamically (e.g. "coconut-oil" -> "Coconut Oil")
-      const dynamicCategory = hash.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+      // Robustly find matching category by stripping special characters and lowercasing
+      const targetCategory = availableCategories.find(
+        cat => cat.toLowerCase().replace(/[^a-z0-9]/g, '') === hash.toLowerCase().replace(/[^a-z0-9]/g, '')
+      );
       
-      // We still support legacy specific mappings if needed, but fallback to dynamic
-      const mapping = {
+      // Fallback for legacy mappings if needed
+      const legacyMapping = {
         'fresh-coconut': 'Coconut',
       };
       
-      const targetCategory = mapping[hash] || dynamicCategory;
+      const activeCat = targetCategory || legacyMapping[hash];
       
-      if (availableCategories.includes(targetCategory)) {
-        setActiveCategory(targetCategory);
+      if (activeCat && availableCategories.includes(activeCat)) {
+        setActiveCategory(activeCat);
         setTimeout(() => {
           const el = document.getElementById('products');
           if(el) {
@@ -79,7 +81,7 @@ export default function ProductListingPage({ pageData, layoutData, products }) {
       setFilteredProducts(
         products.filter(
           (p) =>
-            p.category?.toLowerCase() === activeCategory.toLowerCase()
+            p.category && p.category.toLowerCase().replace(/[^a-z0-9]/g, '') === activeCategory.toLowerCase().replace(/[^a-z0-9]/g, '')
         )
       );
     }

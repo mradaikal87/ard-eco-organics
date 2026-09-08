@@ -22,6 +22,7 @@ const ProductOverrideSchema = new mongoose.Schema(
     metaDescription: String,
     metaKeyword: String,
     tag: String,
+    sortOrder: Number,
     isDeleted: { type: Boolean, default: false },
   },
   { timestamps: true }

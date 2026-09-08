@@ -10,6 +10,8 @@ import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import CloudUploadRoundedIcon from '@mui/icons-material/CloudUploadRounded';
+import DragIndicatorRoundedIcon from '@mui/icons-material/DragIndicatorRounded';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import Head from 'next/head';
 
 function TabPanel(props) {
@@ -176,6 +178,46 @@ export default function AdminProducts() {
     }
   };
 
+  const onDragEnd = async (result) => {
+    if (!result.destination) return;
+    
+    const items = Array.from(filteredProducts);
+    const [reorderedItem] = items.splice(result.source.index, 1);
+    items.splice(result.destination.index, 0, reorderedItem);
+
+    const updatedItems = items.map((item, index) => ({
+      ...item,
+      sortOrder: index
+    }));
+
+    const newProducts = [...products];
+    updatedItems.forEach((item) => {
+      const idx = newProducts.findIndex(p => p.slug === item.slug);
+      if (idx !== -1) {
+        newProducts[idx] = item;
+      }
+    });
+    
+    // Ensure newProducts remains sorted
+    newProducts.sort((a, b) => {
+      const orderA = a.sortOrder !== undefined ? Number(a.sortOrder) : 999;
+      const orderB = b.sortOrder !== undefined ? Number(b.sortOrder) : 999;
+      return orderA - orderB;
+    });
+
+    setProducts(newProducts);
+
+    try {
+      await fetch('/api/admin/products/reorder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderedSlugs: updatedItems.map(i => i.slug) })
+      });
+    } catch(err) {
+      console.error('Failed to save order:', err);
+    }
+  };
+
   const handleSaveProduct = async () => {
     setSaveError('');
     setSaveSuccess('');
@@ -278,24 +320,40 @@ export default function AdminProducts() {
           </Box>
         </Box>
 
-        <TableContainer>
-          <Table>
-            <TableHead sx={{ bgcolor: '#fbfbfb' }}>
-              <TableRow>
-                <TableCell sx={{ fontWeight: 700, color: '#666' }}>Product</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#666' }}>Category</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#666' }}>MRP</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#666' }}>Offer Price</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#666' }}>Stock</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 700, color: '#666' }}>Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {loading ? (
-                <TableRow><TableCell colSpan={6} align="center" sx={{ py: 4 }}>Loading products...</TableCell></TableRow>
-              ) : filteredProducts.map((p) => (
-                <TableRow key={p.slug} hover sx={{ '&:last-child td': { border: 0 } }}>
-                  <TableCell>
+        <DragDropContext onDragEnd={onDragEnd}>
+          <TableContainer>
+            <Table>
+              <TableHead sx={{ bgcolor: '#fbfbfb' }}>
+                <TableRow>
+                  <TableCell sx={{ width: 40 }}></TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#666' }}>Product</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#666' }}>Category</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#666' }}>MRP</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#666' }}>Offer Price</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: '#666' }}>Stock</TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 700, color: '#666' }}>Actions</TableCell>
+                </TableRow>
+              </TableHead>
+              <Droppable droppableId="productsList">
+                {(provided) => (
+                  <TableBody {...provided.droppableProps} ref={provided.innerRef}>
+                    {loading ? (
+                      <TableRow><TableCell colSpan={7} align="center" sx={{ py: 4 }}>Loading products...</TableCell></TableRow>
+                    ) : filteredProducts.map((p, index) => (
+                      <Draggable key={p.slug} draggableId={p.slug} index={index}>
+                        {(provided) => (
+                          <TableRow 
+                            ref={provided.innerRef} 
+                            {...provided.draggableProps} 
+                            hover 
+                            sx={{ '&:last-child td': { border: 0 }, bgcolor: '#fff' }}
+                          >
+                            <TableCell sx={{ width: 40, px: 1 }}>
+                              <Box {...provided.dragHandleProps} sx={{ display: 'flex', alignItems: 'center', cursor: 'grab', color: '#ccc', '&:hover': { color: '#666' } }}>
+                                <DragIndicatorRoundedIcon fontSize="small" />
+                              </Box>
+                            </TableCell>
+                            <TableCell>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                       <Avatar src={p.featuredImage || p.image} variant="rounded" sx={{ width: 48, height: 48, borderRadius: '12px' }} />
                       <Box>
@@ -314,15 +372,21 @@ export default function AdminProducts() {
                     ₹{p.price}
                   </TableCell>
                   <TableCell sx={{ fontWeight: 600, color: Number(p.stock) < 10 ? '#f44336' : 'inherit' }}>{p.stock}</TableCell>
-                  <TableCell align="right">
-                    <IconButton size="small" sx={{ mr: 1 }} onClick={() => handleEdit(p)}><EditRoundedIcon fontSize="small" /></IconButton>
-                    <IconButton size="small" color="error" onClick={() => handleDelete(p.filePath)}><DeleteRoundedIcon fontSize="small" /></IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+                            <TableCell align="right">
+                              <IconButton size="small" sx={{ mr: 1 }} onClick={() => handleEdit(p)}><EditRoundedIcon fontSize="small" /></IconButton>
+                              <IconButton size="small" color="error" onClick={() => handleDelete(p.filePath)}><DeleteRoundedIcon fontSize="small" /></IconButton>
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </Draggable>
+                    ))}
+                    {provided.placeholder}
+                  </TableBody>
+                )}
+              </Droppable>
+            </Table>
+          </TableContainer>
+        </DragDropContext>
       </Paper>
 
       {/* Add Product Modal */}
