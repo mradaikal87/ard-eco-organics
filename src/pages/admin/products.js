@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { 
   Typography, Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, 
   InputBase, IconButton, Button, Avatar, Chip, Dialog, DialogTitle, DialogContent, DialogActions,
-  Grid, TextField, Autocomplete, Tabs, Tab
+  Grid, TextField, Autocomplete, Tabs, Tab, FormControl, Select, MenuItem
 } from '@mui/material';
 import AdminLayout from '@/components/Admin/Layout/AdminLayout';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
@@ -25,6 +25,7 @@ export default function AdminProducts() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('All');
   const [modalOpen, setModalOpen] = useState(false);
   const [tabValue, setTabValue] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
@@ -71,11 +72,17 @@ export default function AdminProducts() {
     setLoading(false);
   };
 
+  const uniqueCategories = Array.from(new Set(products.map(p => p.category).filter(Boolean)));
+
   const filteredProducts = products.filter(p => {
     const searchLower = search.toLowerCase();
     const titleMatch = p.title ? p.title.toLowerCase().includes(searchLower) : false;
-    const categoryMatch = p.category ? p.category.toLowerCase().includes(searchLower) : false;
-    return titleMatch || categoryMatch;
+    const searchCategoryMatch = p.category ? p.category.toLowerCase().includes(searchLower) : false;
+    const matchesSearch = titleMatch || searchCategoryMatch;
+    
+    const matchesCategory = categoryFilter === 'All' || p.category === categoryFilter;
+    
+    return matchesSearch && matchesCategory;
   });
 
   const handleOpenModal = () => {
@@ -244,15 +251,30 @@ export default function AdminProducts() {
       </Box>
 
       <Paper elevation={0} sx={{ borderRadius: '24px', border: '1px solid #eee', overflow: 'hidden' }}>
-        <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee', bgcolor: '#fff' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: '#f5f5f5', borderRadius: '12px', px: 2, width: { xs: '100%', sm: 350 } }}>
-            <SearchRoundedIcon sx={{ color: '#999', mr: 1, fontSize: 20 }} />
-            <InputBase 
-              placeholder="Search products..." 
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              sx={{ width: '100%', fontSize: '0.9rem', py: 1 }} 
-            />
+        <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee', bgcolor: '#fff', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: { xs: '100%', sm: 'auto' }, flexDirection: { xs: 'column', sm: 'row' } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: '#f5f5f5', borderRadius: '12px', px: 2, width: { xs: '100%', sm: 350 } }}>
+              <SearchRoundedIcon sx={{ color: '#999', mr: 1, fontSize: 20 }} />
+              <InputBase 
+                placeholder="Search products..." 
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                sx={{ width: '100%', fontSize: '0.9rem', py: 1 }} 
+              />
+            </Box>
+            <FormControl size="small" sx={{ minWidth: 150, width: { xs: '100%', sm: 'auto' } }}>
+              <Select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                displayEmpty
+                sx={{ borderRadius: '12px', bgcolor: '#f5f5f5', '& fieldset': { border: 'none' } }}
+              >
+                <MenuItem value="All">All Categories</MenuItem>
+                {uniqueCategories.map(cat => (
+                  <MenuItem key={cat} value={cat}>{cat}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
           </Box>
         </Box>
 
