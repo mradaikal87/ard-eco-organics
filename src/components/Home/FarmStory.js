@@ -104,6 +104,24 @@ const FarmStory = () => {
                 Read Our Full Timeline
               </Button>
             </Link>
+            <Link href="/contact" passHref>
+              <Button
+                variant="contained"
+                size="large"
+                sx={{
+                  bgcolor: "#1a1a1a",
+                  color: "#fff",
+                  px: 4,
+                  py: 1.5,
+                  borderRadius: "30px",
+                  fontWeight: 600,
+                  textTransform: "none",
+                  "&:hover": { bgcolor: "#333" },
+                }}
+              >
+                Get in Touch
+              </Button>
+            </Link>
           </Grid>
         </Grid>
       </Container>
